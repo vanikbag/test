@@ -1,13 +1,19 @@
 package com.example.batteryinfo.ui.tools
 
+import android.Manifest
 import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.pm.PackageManager
+import android.content.res.ColorStateList
+import android.location.LocationManager
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.net.wifi.WifiManager
+import android.os.Build
 import android.text.InputType
+import android.view.Gravity
 import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
@@ -186,29 +192,90 @@ private fun saveNotes(activity: ToolsActivity, notes: List<String>) {
 
 fun ToolsActivity.showCalculator() {
     val root = content()
-    val input = EditText(this).apply {
-        hint = "2 + 2 * 2"
-        textSize = 18f
+    var expression = ""
+
+    val display = TextView(this).apply {
+        text = "0"
+        textSize = 34f
         setTextColor(palette.textPrimary)
-        setHintTextColor(palette.textSecondary)
-        inputType = InputType.TYPE_CLASS_TEXT
-    }
-    val result = TextView(this).apply {
-        textSize = 28f
-        setTextColor(palette.textPrimary)
-        setPadding(0, dp(12), 0, 0)
+        gravity = Gravity.END or Gravity.CENTER_VERTICAL
+        setPadding(dp(12), dp(12), dp(12), dp(4))
         setTextIsSelectable(true)
     }
+    val preview = TextView(this).apply {
+        text = ""
+        textSize = 18f
+        setTextColor(palette.textSecondary)
+        gravity = Gravity.END
+        setPadding(dp(12), 0, dp(12), dp(8))
+    }
 
-    root.addView(input)
-    root.addView(actionButton(getString(R.string.calc_equal)) {
-        result.text = try {
-            formatNumber(Calculator.evaluate(input.text.toString()))
+    val screen = card()
+    screen.setPadding(dp(8), dp(8), dp(8), dp(8))
+    screen.addView(display)
+    screen.addView(preview)
+    root.addView(screen, matchWrap(bottom = 8))
+
+    fun render() {
+        display.text = if (expression.isBlank()) "0" else expression
+        preview.text = ""
+    }
+
+    fun evaluate() {
+        try {
+            val value = Calculator.evaluate(
+                expression.replace("×", "*").replace("÷", "/").replace("−", "-")
+            )
+            preview.text = "= ${formatNumber(value)}"
         } catch (_: Exception) {
-            getString(R.string.calc_error)
+            preview.text = getString(R.string.calc_error)
         }
-    })
-    root.addView(result)
+    }
+
+    val rows = listOf(
+        listOf("C", "(", ")", "÷"),
+        listOf("7", "8", "9", "×"),
+        listOf("4", "5", "6", "−"),
+        listOf("1", "2", "3", "+"),
+        listOf("0", ".", "⌫", "=")
+    )
+    rows.forEach { tokens ->
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        tokens.forEach { token ->
+            val isEquals = token == "="
+            row.addView(Button(this).apply {
+                text = token
+                textSize = 18f
+                setTextColor(if (isEquals) 0xFFFFFFFF.toInt() else palette.textPrimary)
+                backgroundTintList = ColorStateList.valueOf(
+                    if (isEquals) palette.accent else palette.surface
+                )
+                setOnClickListener {
+                    when (token) {
+                        "C" -> {
+                            expression = ""
+                            render()
+                        }
+                        "⌫" -> {
+                            expression = expression.dropLast(1)
+                            render()
+                        }
+                        "=" -> evaluate()
+                        else -> {
+                            expression += token
+                            render()
+                        }
+                    }
+                }
+            }, LinearLayout.LayoutParams(0, dp(56), 1f).apply {
+                marginStart = dp(4)
+                marginEnd = dp(4)
+                topMargin = dp(4)
+            })
+        }
+        root.addView(row)
+    }
+
     open(getString(R.string.tool_calculator), root)
 }
 
@@ -482,64 +549,211 @@ private fun ToolsActivity.runSpeedTest(output: TextView) {
 
 fun ToolsActivity.showWeather() {
     val root = content()
+
+    val cityView = TextView(this).apply {
+        text = "…"
+        textSize = 20f
+        setTextColor(palette.textPrimary)
+    }
+    val temperatureView = TextView(this).apply {
+        text = "…"
+        textSize = 56f
+        setTextColor(palette.textPrimary)
+    }
+    val emojiView = TextView(this).apply { textSize = 38f }
+    val descriptionView = TextView(this).apply {
+        textSize = 15f
+        setTextColor(palette.textSecondary)
+    }
+    val detailsView = TextView(this).apply {
+        textSize = 14f
+        setTextColor(palette.textSecondary)
+        setPadding(0, dp(10), 0, 0)
+    }
+
+    val card = card()
+    card.setPadding(dp(20), dp(20), dp(20), dp(20))
+    card.addView(cityView)
+    card.addView(LinearLayout(this).apply {
+        orientation = LinearLayout.HORIZONTAL
+        gravity = Gravity.CENTER_VERTICAL
+        addView(temperatureView)
+        addView(emojiView, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { marginStart = dp(12) })
+    })
+    card.addView(descriptionView)
+    card.addView(detailsView)
+    root.addView(card, matchWrap(bottom = 8))
+
     val city = EditText(this).apply {
         hint = getString(R.string.weather_city_hint)
         setTextColor(palette.textPrimary)
         setHintTextColor(palette.textSecondary)
         inputType = InputType.TYPE_CLASS_TEXT
     }
-    val output = TextView(this).apply {
-        textSize = 15f
-        setTextColor(palette.textPrimary)
-        setPadding(0, dp(12), 0, 0)
-        setTextIsSelectable(true)
-    }
-
     root.addView(city)
     root.addView(actionButton(getString(R.string.weather_check)) {
-        fetchWeather(city.text.toString().trim(), output)
+        loadWeatherByCity(
+            city.text.toString().trim(),
+            cityView,
+            temperatureView,
+            emojiView,
+            descriptionView,
+            detailsView
+        )
     })
-    root.addView(output)
+    root.addView(actionButton(getString(R.string.weather_my_location)) {
+        loadWeatherByLocation(
+            cityView,
+            temperatureView,
+            emojiView,
+            descriptionView,
+            detailsView
+        )
+    })
+
     open(getString(R.string.tool_weather), root)
 }
 
-private fun ToolsActivity.fetchWeather(cityName: String, output: TextView) {
+private fun ToolsActivity.loadWeatherByCity(
+    cityName: String,
+    cityView: TextView,
+    temperatureView: TextView,
+    emojiView: TextView,
+    descriptionView: TextView,
+    detailsView: TextView
+) {
     if (cityName.isBlank()) return
-    output.text = "…"
+    cityView.text = "…"
+    descriptionView.text = ""
+    detailsView.text = ""
+
     Thread {
-        val result = try {
+        try {
             val encoded = URLEncoder.encode(cityName, "UTF-8")
             val geo = readJson("https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=1")
             val place = geo.optJSONArray("results")?.optJSONObject(0)
             if (place == null) {
-                getString(R.string.weather_not_found)
-            } else {
-                val lat = place.optDouble("latitude")
-                val lon = place.optDouble("longitude")
-                val name = place.optString("name")
-                val weather = readJson(
-                    "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-                            "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
-                )
-                val current = weather.optJSONObject("current")
-                if (current == null) {
-                    getString(R.string.weather_error)
-                } else {
-                    getString(
-                        R.string.weather_result,
-                        name,
-                        current.optDouble("temperature_2m"),
-                        current.optInt("relative_humidity_2m"),
-                        current.optDouble("wind_speed_10m"),
-                        weatherDescription(current.optInt("weather_code"))
-                    )
-                }
+                runOnUiThread { descriptionView.text = getString(R.string.weather_not_found) }
+                return@Thread
             }
+            fetchWeatherFor(
+                place.optDouble("latitude"),
+                place.optDouble("longitude"),
+                place.optString("name"),
+                cityView,
+                temperatureView,
+                emojiView,
+                descriptionView,
+                detailsView
+            )
         } catch (_: Exception) {
-            getString(R.string.weather_error)
+            runOnUiThread { descriptionView.text = getString(R.string.weather_error) }
         }
-        runOnUiThread { output.text = result }
     }.start()
+}
+
+private fun ToolsActivity.loadWeatherByLocation(
+    cityView: TextView,
+    temperatureView: TextView,
+    emojiView: TextView,
+    descriptionView: TextView,
+    detailsView: TextView
+) {
+    if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) !=
+        PackageManager.PERMISSION_GRANTED
+    ) {
+        requestPermissions(
+            arrayOf(Manifest.permission.ACCESS_COARSE_LOCATION),
+            ToolsActivity.REQUEST_LOCATION
+        )
+        return
+    }
+
+    val locationManager = getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return
+    cityView.text = "…"
+    descriptionView.text = ""
+    detailsView.text = ""
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        locationManager.getCurrentLocation(
+            LocationManager.NETWORK_PROVIDER,
+            null,
+            mainExecutor
+        ) { location ->
+            if (location == null) {
+                descriptionView.text = getString(R.string.weather_location_unavailable)
+            } else {
+                Thread {
+                    fetchWeatherFor(
+                        location.latitude,
+                        location.longitude,
+                        getString(R.string.weather_my_location),
+                        cityView,
+                        temperatureView,
+                        emojiView,
+                        descriptionView,
+                        detailsView
+                    )
+                }.start()
+            }
+        }
+    } else {
+        val last = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+            ?: locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+        if (last == null) {
+            descriptionView.text = getString(R.string.weather_location_unavailable)
+        } else {
+            Thread {
+                fetchWeatherFor(
+                    last.latitude,
+                    last.longitude,
+                    getString(R.string.weather_my_location),
+                    cityView,
+                    temperatureView,
+                    emojiView,
+                    descriptionView,
+                    detailsView
+                )
+            }.start()
+        }
+    }
+}
+
+private fun ToolsActivity.fetchWeatherFor(
+    lat: Double,
+    lon: Double,
+    name: String,
+    cityView: TextView,
+    temperatureView: TextView,
+    emojiView: TextView,
+    descriptionView: TextView,
+    detailsView: TextView
+) {
+    val weather = readJson(
+        "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
+                "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
+    )
+    val current = weather.optJSONObject("current")
+    runOnUiThread {
+        if (current == null) {
+            descriptionView.text = getString(R.string.weather_error)
+            return@runOnUiThread
+        }
+        val code = current.optInt("weather_code")
+        cityView.text = name
+        temperatureView.text =
+            String.format(Locale.US, "%.0f°", current.optDouble("temperature_2m"))
+        emojiView.text = weatherEmoji(code)
+        descriptionView.text = weatherDescription(code)
+        detailsView.text = getString(
+            R.string.weather_details,
+            current.optInt("relative_humidity_2m"),
+            current.optDouble("wind_speed_10m")
+        )
+    }
 }
 
 private fun readJson(url: String): JSONObject {
@@ -561,4 +775,15 @@ private fun ToolsActivity.weatherDescription(code: Int): String = when (code) {
     in 71..77, 85, 86 -> getString(R.string.weather_snow)
     in 95..99 -> getString(R.string.weather_storm)
     else -> getString(R.string.weather_unknown)
+}
+
+private fun weatherEmoji(code: Int): String = when (code) {
+    0 -> "☀️"
+    1, 2 -> "🌤️"
+    3 -> "☁️"
+    45, 48 -> "🌫️"
+    in 51..67, in 80..82 -> "🌧️"
+    in 71..77, 85, 86 -> "❄️"
+    in 95..99 -> "⛈️"
+    else -> "🌡️"
 }

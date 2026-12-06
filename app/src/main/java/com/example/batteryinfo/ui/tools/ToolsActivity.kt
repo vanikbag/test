@@ -73,6 +73,7 @@ class ToolsActivity : BaseActivity() {
         when (requestCode) {
             REQUEST_STEPS -> if (granted) showSteps()
             REQUEST_MIC -> if (granted) showVoiceRecorder()
+            REQUEST_LOCATION -> if (granted) showWeather()
         }
     }
 
@@ -262,5 +263,6 @@ class ToolsActivity : BaseActivity() {
         const val REQUEST_STEPS = 20
         const val REQUEST_MIC = 21
         const val REQUEST_RESTORE = 22
+        const val REQUEST_LOCATION = 23
     }
 }

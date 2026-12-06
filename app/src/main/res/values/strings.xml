@@ -223,6 +223,10 @@
     <string name="whats_new_title">Что нового</string>
 
     <!-- Списки изменений -->
+    <string-array name="changelog_1_8_5">
+        <item>Погода: новый экран с крупной температурой, иконкой и деталями; местоположение можно определить автоматически.</item>
+        <item>Калькулятор: кнопочная клавиатура и предпросмотр результата.</item>
+    </string-array>
     <string-array name="changelog_1_8_4">
         <item>Приложение снова называется BatteryInfo.</item>
         <item>Возвращена прежняя иконка с батареей.</item>
@@ -465,6 +469,9 @@
     <string name="weather_not_found">Город не найден.</string>
     <string name="weather_error">Не удалось получить погоду.</string>
     <string name="weather_result">%1$s: %2$.1f °C, влажность %3$d %%, ветер %4$.1f км/ч, %5$s</string>
+    <string name="weather_my_location">Моё местоположение</string>
+    <string name="weather_location_unavailable">Местоположение недоступно. Введите город вручную.</string>
+    <string name="weather_details">Влажность: %1$d %% · Ветер: %2$.1f км/ч</string>
     <string name="weather_clear">Ясно</string>
     <string name="weather_clouds">Облачно</string>
     <string name="weather_fog">Туман</string>

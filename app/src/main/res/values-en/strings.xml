@@ -223,6 +223,10 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_5">
+        <item>Weather: a new screen with a large temperature, icon and details; location can be detected automatically.</item>
+        <item>Calculator: a button keypad with a result preview.</item>
+    </string-array>
     <string-array name="changelog_1_8_4">
         <item>The app is called BatteryInfo again.</item>
         <item>The previous battery icon is back.</item>
@@ -465,6 +469,9 @@
     <string name="weather_not_found">City not found.</string>
     <string name="weather_error">Could not get the weather.</string>
     <string name="weather_result">%1$s: %2$.1f °C, humidity %3$d%%, wind %4$.1f km/h, %5$s</string>
+    <string name="weather_my_location">My location</string>
+    <string name="weather_location_unavailable">Location is unavailable. Enter the city manually.</string>
+    <string name="weather_details">Humidity: %1$d%% · Wind: %2$.1f km/h</string>
     <string name="weather_clear">Clear</string>
     <string name="weather_clouds">Cloudy</string>
     <string name="weather_fog">Fog</string>

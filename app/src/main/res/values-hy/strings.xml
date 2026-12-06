@@ -223,6 +223,10 @@
     <string name="whats_new_title">Ինչ նոր է</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_5">
+        <item>Եղանակ՝ նոր էկրան մեծ ջերմաստիճանով, պատկերակով և մանրամասներով; գտնվելու վայրը կարելի է որոշել ինքնաշխատ։</item>
+        <item>Հաշվիչ՝ կոճակներով ստեղնաշար և արդյունքի նախադիտում։</item>
+    </string-array>
     <string-array name="changelog_1_8_4">
         <item>Հավելվածը կրկին կոչվում է BatteryInfo։</item>
         <item>Վերադարձվել է նախկին մարտկոցի պատկերակը։</item>
@@ -465,6 +469,9 @@
     <string name="weather_not_found">Քաղաքը չի գտնվել։</string>
     <string name="weather_error">Չհաջողվեց ստանալ եղանակը։</string>
     <string name="weather_result">%1$s՝ %2$.1f °C, խոնավություն %3$d %%, քամի %4$.1f կմ/ժ, %5$s</string>
+    <string name="weather_my_location">Իմ գտնվելու վայրը</string>
+    <string name="weather_location_unavailable">Գտնվելու վայրը հասանելի չէ։ Մուտքագրե՛ք քաղաքը ձեռքով։</string>
+    <string name="weather_details">Խոնավություն՝ %1$d %% · Քամի՝ %2$.1f կմ/ժ</string>
     <string name="weather_clear">Պարզ</string>
     <string name="weather_clouds">Ամպամած</string>
     <string name="weather_fog">Մառախուղ</string>
