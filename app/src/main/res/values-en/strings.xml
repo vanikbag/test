@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MasterIO</string>
+    <string name="app_name">BatteryInfo</string>
 
     <!-- Menu -->
     <string name="menu_theme">Theme</string>
@@ -223,6 +223,11 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_4">
+        <item>The app is called BatteryInfo again.</item>
+        <item>The previous battery icon is back.</item>
+        <item>The APK is named BatteryInfo-&lt;version&gt;.apk again.</item>
+    </string-array>
     <string-array name="changelog_1_8_3">
         <item>The app is renamed to MasterIO with a new logo.</item>
         <item>Tools hub: sensors, compass, level, hardware test, step counter.</item>

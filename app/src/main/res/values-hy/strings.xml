@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">MasterIO</string>
+    <string name="app_name">BatteryInfo</string>
 
     <!-- Menu -->
     <string name="menu_theme">Թեմա</string>
@@ -223,6 +223,11 @@
     <string name="whats_new_title">Ինչ նոր է</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_4">
+        <item>Հավելվածը կրկին կոչվում է BatteryInfo։</item>
+        <item>Վերադարձվել է նախկին մարտկոցի պատկերակը։</item>
+        <item>APK-ն կրկին կոչվում է BatteryInfo-&lt;version&gt;.apk։</item>
+    </string-array>
     <string-array name="changelog_1_8_3">
         <item>Հավելվածը վերանվանվել է MasterIO և ստացել նոր լոգո։</item>
         <item>Գործիքների կենտրոն՝ սենսորներ, կողմնացույց, մակարդակ, սարքավորումների թեստ, քայլաչափ։</item>

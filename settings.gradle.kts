@@ -13,5 +13,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "MasterIO"
+rootProject.name = "BatteryInfo"
 include(":app")

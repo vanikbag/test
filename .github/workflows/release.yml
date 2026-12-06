@@ -42,10 +42,10 @@ jobs:
           gradle assembleRelease --stacktrace
 
       - name: Rename APK
-        run: cp app/build/outputs/apk/release/app-release.apk "MasterIO-${GITHUB_REF_NAME#v}.apk"
+        run: cp app/build/outputs/apk/release/app-release.apk "BatteryInfo-${GITHUB_REF_NAME#v}.apk"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: MasterIO-*.apk
+          files: BatteryInfo-*.apk
           generate_release_notes: true
