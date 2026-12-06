@@ -1,8 +1,6 @@
 package com.example.batteryinfo.ui.screen
 
 import android.app.AlertDialog
-import android.content.ClipData
-import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
@@ -10,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.util.TypedValue
+import android.view.ActionMode
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
@@ -25,6 +24,7 @@ import android.widget.Toast
 import com.example.batteryinfo.R
 import com.example.batteryinfo.ai.ChatClient
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.data.ChatMemory
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.ThemeHelper
@@ -41,6 +41,7 @@ class ChatActivity : BaseActivity() {
     private lateinit var scrollView: ScrollView
     private lateinit var inputField: EditText
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
+    private val conversation = mutableListOf<ChatMemory.Message>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val isDark = ThemeHelper.applyTheme(this)
@@ -123,7 +124,13 @@ class ChatActivity : BaseActivity() {
 
         setContentView(root)
 
-        addMessage(getString(R.string.chat_greeting), false)
+        val saved = ChatMemory.load(this)
+        if (saved.isEmpty()) {
+            addMessage(getString(R.string.chat_greeting), false)
+        } else {
+            conversation.addAll(saved)
+            saved.forEach { message -> addMessage(message.text, message.isUser) }
+        }
         showStartSuggestions()
     }
 
@@ -170,16 +177,27 @@ class ChatActivity : BaseActivity() {
         }
 
         addMessage(display, true)
+        remember(display, true)
+        val history = conversation.dropLast(1)
         val typingRow = addMessage(getString(R.string.chat_typing), false)
 
         executor.execute {
-            val reply = ChatClient.reply(this, command)
+            val reply = ChatClient.reply(this, command, history)
             runOnUiThread {
                 messagesLayout.removeView(typingRow)
                 addMessage(reply, false)
+                remember(reply, false)
                 showSuggestionsFor(command, reply)
             }
         }
+    }
+
+    private fun remember(text: String, isUser: Boolean) {
+        conversation.add(ChatMemory.Message(text, isUser))
+        while (conversation.size > 50) {
+            conversation.removeAt(0)
+        }
+        ChatMemory.save(this, conversation)
     }
 
     private fun showStartSuggestions() {
@@ -303,21 +321,47 @@ class ChatActivity : BaseActivity() {
             setPadding(0, dp(4), 0, dp(4))
         }
 
-        val bubble = TextView(this).apply {
-            text = message
-            textSize = 15f
-            setTextColor(if (isUser) 0xFFFFFFFF.toInt() else palette.textPrimary)
-            background = roundedBackground(
-                if (isUser) palette.accentAlt else palette.surface,
-                16
-            )
-            setPadding(dp(14), dp(10), dp(14), dp(10))
-            maxWidth = (resources.displayMetrics.widthPixels * 0.8f).toInt()
-            setOnLongClickListener {
-                showMessageActions(message)
-                true
+        val bubble = TextView(this)
+        bubble.text = message
+        bubble.textSize = 15f
+        bubble.setTextColor(if (isUser) 0xFFFFFFFF.toInt() else palette.textPrimary)
+        bubble.background = roundedBackground(
+            if (isUser) palette.accentAlt else palette.surface,
+            16
+        )
+        bubble.setPadding(dp(14), dp(10), dp(14), dp(10))
+        bubble.maxWidth = (resources.displayMetrics.widthPixels * 0.8f).toInt()
+        bubble.setTextIsSelectable(true)
+        bubble.setCustomSelectionActionModeCallback(object : ActionMode.Callback {
+            override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean = true
+
+            override fun onPrepareActionMode(mode: ActionMode, menu: Menu): Boolean {
+                if (menu.findItem(MENU_ASK_FRAGMENT) == null) {
+                    menu.add(
+                        Menu.NONE,
+                        MENU_ASK_FRAGMENT,
+                        0,
+                        this@ChatActivity.getString(R.string.msg_action_ask_fragment)
+                    )
+                }
+                return true
             }
-        }
+
+            override fun onActionItemClicked(mode: ActionMode, item: MenuItem): Boolean {
+                if (item.itemId == MENU_ASK_FRAGMENT) {
+                    val start = bubble.selectionStart
+                    val end = bubble.selectionEnd
+                    if (start >= 0 && end > start) {
+                        askAboutFragment(bubble.text.substring(start, end))
+                    }
+                    mode.finish()
+                    return true
+                }
+                return false
+            }
+
+            override fun onDestroyActionMode(mode: ActionMode) {}
+        })
 
         row.addView(bubble, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -332,47 +376,11 @@ class ChatActivity : BaseActivity() {
         scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
     }
 
-    private fun showMessageActions(message: String) {
-        val items = arrayOf(
-            getString(R.string.msg_action_copy),
-            getString(R.string.msg_action_ask_fragment),
-            getString(R.string.msg_action_share)
-        )
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.msg_actions_title))
-            .setItems(items) { _, which ->
-                when (which) {
-                    0 -> copyToClipboard(message)
-                    1 -> askAboutFragment(message)
-                    2 -> shareText(message)
-                }
-            }
-            .show()
-    }
-
-    private fun copyToClipboard(text: String) {
-        val clipboard = getSystemService(ClipboardManager::class.java)
-        clipboard?.setPrimaryClip(ClipData.newPlainText("BatteryInfo", text))
-        Toast.makeText(this, getString(R.string.msg_copied), Toast.LENGTH_SHORT).show()
-    }
-
     private fun askAboutFragment(text: String) {
         val fragment = text.take(300).replace("\n", " ")
         inputField.setText(getString(R.string.msg_quote_prefix, fragment))
         inputField.requestFocus()
         inputField.setSelection(inputField.text.length)
-    }
-
-    private fun shareText(text: String) {
-        startActivity(
-            Intent.createChooser(
-                Intent(Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(Intent.EXTRA_TEXT, text)
-                },
-                getString(R.string.msg_action_share)
-            )
-        )
     }
 
     private fun showContacts() {
@@ -433,6 +441,7 @@ class ChatActivity : BaseActivity() {
 
     companion object {
         private const val MENU_CONTACT = 1
+        private const val MENU_ASK_FRAGMENT = 100
         private const val SECRET_ADMIN_WORD = "admin"
     }
 }

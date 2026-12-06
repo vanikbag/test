@@ -168,6 +168,7 @@
     <string name="admin_field_repo">GitHub-репозиторий (owner/name)</string>
     <string name="admin_field_token">GitHub-токен (нужен для приватного репозитория)</string>
     <string name="admin_field_new_pin">Новый PIN (пусто — не менять)</string>
+    <string name="admin_field_system_prompt">Системный промпт AI (пусто — по умолчанию)</string>
 
     <!-- Обновления -->
     <string name="update_title">Обновления</string>
@@ -222,6 +223,13 @@
     <string name="whats_new_title">Что нового</string>
 
     <!-- Списки изменений -->
+    <string-array name="changelog_1_8_0">
+        <item>Системный промпт AI можно изменить в админ-панели.</item>
+        <item>Чат помнит переписку 30 минут после выхода.</item>
+        <item>AI получает контекст последних сообщений.</item>
+        <item>Текст в чате можно выделять, копировать и задавать вопрос по фрагменту.</item>
+        <item>После ответов AI предлагаются дополнительные вопросы.</item>
+    </string-array>
     <string-array name="changelog_1_7_0">
         <item>Выбор языка интерфейса: русский, английский, армянский.</item>
         <item>Полная локализация экранов, диалогов, уведомлений, виджета и справки.</item>

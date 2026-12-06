@@ -6,6 +6,7 @@ import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.data.BatteryEstimator
 import com.example.batteryinfo.data.BatteryStatus
 import com.example.batteryinfo.data.Changelog
+import com.example.batteryinfo.data.ChatMemory
 import com.example.batteryinfo.data.GitHubReleases
 import com.example.batteryinfo.ui.theme.LanguagePrefs
 import org.json.JSONArray
@@ -15,7 +16,11 @@ import java.net.URL
 
 object ChatClient {
 
-    fun reply(context: Context, userMessage: String): String {
+    fun reply(
+        context: Context,
+        userMessage: String,
+        history: List<ChatMemory.Message> = emptyList()
+    ): String {
         // Сначала отвечаем из локальной базы знаний.
         localReply(context, userMessage)?.let { return it }
 
@@ -25,7 +30,7 @@ object ChatClient {
             return noApiKeyAnswer(context)
         }
 
-        return when (val result = askAi(context, userMessage, apiKey)) {
+        return when (val result = askAi(context, userMessage, apiKey, history)) {
             is AiResult.Ok -> result.text
             is AiResult.Error -> context.getString(R.string.ai_error_with_reason, result.message)
         }
@@ -46,7 +51,12 @@ object ChatClient {
         data class Error(val message: String) : AiResult()
     }
 
-    private fun askAi(context: Context, userMessage: String, apiKey: String): AiResult {
+    private fun askAi(
+        context: Context,
+        userMessage: String,
+        apiKey: String,
+        history: List<ChatMemory.Message>
+    ): AiResult {
         var connection: HttpURLConnection? = null
         return try {
             val provider = AiProviders.byId(AppSettings.aiProvider(context))
@@ -68,6 +78,12 @@ object ChatClient {
                         put("role", "system")
                         put("content", systemPrompt(context))
                     })
+                    history.takeLast(10).forEach { message ->
+                        put(JSONObject().apply {
+                            put("role", if (message.isUser) "user" else "assistant")
+                            put("content", message.text)
+                        })
+                    }
                     put(JSONObject().apply {
                         put("role", "user")
                         put("content", userMessage)
@@ -201,13 +217,19 @@ object ChatClient {
     }
 
     private fun systemPrompt(context: Context): String {
-        val roadmap = AppSettings.roadmap(context).ifBlank { "не опубликованы" }
-        val announcement = AppSettings.announcement(context).ifBlank { "нет" }
         val language = when (LanguagePrefs.get(context)) {
             LanguagePrefs.LANG_EN -> "English"
             LanguagePrefs.LANG_HY -> "Armenian"
             else -> "Russian"
         }
+
+        val custom = AppSettings.systemPrompt(context).trim()
+        if (custom.isNotEmpty()) {
+            return "$custom\n\nОтвечай на языке пользователя: $language."
+        }
+
+        val roadmap = AppSettings.roadmap(context).ifBlank { "не опубликованы" }
+        val announcement = AppSettings.announcement(context).ifBlank { "нет" }
         return "Ты мини-помощник Android-приложения BatteryInfo (информация о батарее). " +
                 "Отвечай кратко, дружелюбно и на языке пользователя: $language. " +
                 "Текущее объявление: $announcement. Планы развития: $roadmap."

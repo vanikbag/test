@@ -168,6 +168,7 @@
     <string name="admin_field_repo">GitHub պահոց (owner/name)</string>
     <string name="admin_field_token">GitHub թոքեն (անհրաժեշտ է փակ պահոցի համար)</string>
     <string name="admin_field_new_pin">Նոր PIN (դատարկ՝ չփոխել)</string>
+    <string name="admin_field_system_prompt">AI համակարգի հրահանգ (դատարկ՝ լռելյայն)</string>
 
     <!-- Updates -->
     <string name="update_title">Թարմացումներ</string>
@@ -222,6 +223,13 @@
     <string name="whats_new_title">Ինչ նոր է</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_0">
+        <item>AI համակարգի հրահանգը կարելի է փոխել ադմին վահանակում։</item>
+        <item>Զրույցը հիշվում է դուրս գալուց հետո 30 րոպե։</item>
+        <item>AI-ն ստանում է վերջին հաղորդագրությունների համատեքստը։</item>
+        <item>Զրույցի տեքստը կարելի է ընտրել, պատճենել և հարց տալ հատվածի մասին։</item>
+        <item>AI-ի պատասխաններից հետո առաջարկվում են լրացուցիչ հարցեր։</item>
+    </string-array>
     <string-array name="changelog_1_7_0">
         <item>Ինտերֆեյսի լեզվի ընտրություն՝ ռուսերեն, անգլերեն, հայերեն։</item>
         <item>Էկրանների, երկխոսությունների, ծանուցումների, վիջետի և օգնության ամբողջական թարգմանություն։</item>

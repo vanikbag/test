@@ -168,6 +168,7 @@
     <string name="admin_field_repo">GitHub repository (owner/name)</string>
     <string name="admin_field_token">GitHub token (needed for a private repository)</string>
     <string name="admin_field_new_pin">New PIN (empty — do not change)</string>
+    <string name="admin_field_system_prompt">AI system prompt (empty — default)</string>
 
     <!-- Updates -->
     <string name="update_title">Updates</string>
@@ -222,6 +223,13 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_0">
+        <item>The AI system prompt can be changed in the admin panel.</item>
+        <item>Chat keeps the conversation for 30 minutes after you leave.</item>
+        <item>AI receives the context of recent messages.</item>
+        <item>Chat text can be selected, copied and questioned by fragment.</item>
+        <item>Follow-up questions are suggested after AI answers.</item>
+    </string-array>
     <string-array name="changelog_1_7_0">
         <item>Interface language selection: Russian, English, Armenian.</item>
         <item>Full localization of screens, dialogs, notifications, widget and help.</item>

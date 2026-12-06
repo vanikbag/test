@@ -153,6 +153,14 @@ class AdminActivity : BaseActivity() {
             password = true
         )
 
+        addSection(content, getString(R.string.section_ai))
+        val systemPrompt = addField(
+            content,
+            getString(R.string.admin_field_system_prompt),
+            AppSettings.systemPrompt(this),
+            multiline = true
+        )
+
         addSection(content, getString(R.string.admin_section_security))
         val pin = addField(
             content,
@@ -176,6 +184,7 @@ class AdminActivity : BaseActivity() {
                 AppSettings.setContactDiscord(this@AdminActivity, discord.text.toString().trim())
                 AppSettings.setGithubRepo(this@AdminActivity, githubRepo.text.toString().trim())
                 AppSettings.setGithubToken(this@AdminActivity, githubToken.text.toString().trim())
+                AppSettings.setSystemPrompt(this@AdminActivity, systemPrompt.text.toString().trim())
                 if (pin.text.isNotBlank()) {
                     AppSettings.setAdminPin(this@AdminActivity, pin.text.toString().trim())
                 }
