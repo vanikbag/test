@@ -1,0 +1,3 @@
+<resources>
+    <style name="Theme.BatteryInfo" parent="android:style/Theme.DeviceDefault" />
+</resources>
