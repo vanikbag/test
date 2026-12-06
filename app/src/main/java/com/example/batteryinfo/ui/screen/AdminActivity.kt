@@ -124,11 +124,6 @@ class AdminActivity : Activity() {
             multiline = true
         )
 
-        addSection(content, "AI-помощник")
-        val apiUrl = addField(content, "API URL (OpenAI-совместимый)", AppSettings.apiUrl(this))
-        val apiKey = addField(content, "API ключ", AppSettings.apiKey(this), password = true)
-        val model = addField(content, "Модель", AppSettings.model(this))
-
         addSection(content, "Контакты разработчика")
         val github = addField(content, "GitHub", AppSettings.contactGithub(this))
         val telegram = addField(content, "Telegram", AppSettings.contactTelegram(this))
@@ -147,9 +142,6 @@ class AdminActivity : Activity() {
             setOnClickListener {
                 AppSettings.setAnnouncement(this@AdminActivity, announcement.text.toString().trim())
                 AppSettings.setRoadmap(this@AdminActivity, roadmap.text.toString().trim())
-                AppSettings.setApiUrl(this@AdminActivity, apiUrl.text.toString().trim())
-                AppSettings.setApiKey(this@AdminActivity, apiKey.text.toString().trim())
-                AppSettings.setModel(this@AdminActivity, model.text.toString().trim())
                 AppSettings.setContactGithub(this@AdminActivity, github.text.toString().trim())
                 AppSettings.setContactTelegram(this@AdminActivity, telegram.text.toString().trim())
                 AppSettings.setContactEmail(this@AdminActivity, email.text.toString().trim())

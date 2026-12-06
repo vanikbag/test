@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.widget.Toast
 import com.example.batteryinfo.BuildConfig
 import org.json.JSONObject
 import java.io.File
@@ -26,37 +27,48 @@ object UpdateChecker {
         if (!force && now - prefs.getLong(KEY_LAST_CHECK, 0L) < CHECK_INTERVAL_MS) return
         prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
 
+        Toast.makeText(activity, "Проверяю обновления…", Toast.LENGTH_SHORT).show()
+
         Executors.newSingleThreadExecutor().execute {
             val release = fetchLatestRelease()
-            if (release == null) return@execute
-
-            if (!isNewerVersion(release.version, BuildConfig.VERSION_NAME)) {
-                if (!silentIfUpToDate) {
-                    activity.runOnUiThread {
-                        AlertDialog.Builder(activity)
-                            .setTitle("Обновления")
-                            .setMessage("У вас последняя версия (${BuildConfig.VERSION_NAME}).")
-                            .setPositiveButton(android.R.string.ok, null)
-                            .show()
-                    }
-                }
-                return@execute
-            }
-
             activity.runOnUiThread {
-                AlertDialog.Builder(activity)
-                    .setTitle("Доступно обновление ${release.version}")
-                    .setMessage(
-                        "Установлена версия ${BuildConfig.VERSION_NAME}. " +
-                                "Скачать и установить новую?"
+                if (release == null) {
+                    showMessage(
+                        activity,
+                        "Обновления",
+                        "Не удалось проверить обновления. Проверьте подключение к интернету и попробуйте позже."
                     )
-                    .setPositiveButton("Обновить") { _, _ ->
-                        downloadAndInstall(activity, release.apkUrl)
+                } else if (!isNewerVersion(release.version, BuildConfig.VERSION_NAME)) {
+                    if (!silentIfUpToDate) {
+                        showMessage(
+                            activity,
+                            "Обновления",
+                            "У вас последняя версия (${BuildConfig.VERSION_NAME})."
+                        )
                     }
-                    .setNegativeButton("Позже", null)
-                    .show()
+                } else {
+                    AlertDialog.Builder(activity)
+                        .setTitle("Доступно обновление ${release.version}")
+                        .setMessage(
+                            "Установлена версия ${BuildConfig.VERSION_NAME}. " +
+                                    "Скачать и установить новую?"
+                        )
+                        .setPositiveButton("Обновить") { _, _ ->
+                            downloadAndInstall(activity, release.apkUrl)
+                        }
+                        .setNegativeButton("Позже", null)
+                        .show()
+                }
             }
         }
+    }
+
+    private fun showMessage(activity: Activity, title: String, message: String) {
+        AlertDialog.Builder(activity)
+            .setTitle(title)
+            .setMessage(message)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
     }
 
     private data class Release(val version: String, val apkUrl: String)
@@ -67,8 +79,8 @@ object UpdateChecker {
             val http = URL(API_URL).openConnection() as HttpURLConnection
             connection = http
             http.requestMethod = "GET"
-            http.connectTimeout = 10000
-            http.readTimeout = 10000
+            http.connectTimeout = 15000
+            http.readTimeout = 15000
             http.setRequestProperty("Accept", "application/vnd.github+json")
             http.setRequestProperty("User-Agent", "BatteryInfo")
             if (http.responseCode != 200) return null
@@ -108,10 +120,15 @@ object UpdateChecker {
     }
 
     private fun downloadAndInstall(activity: Activity, apkUrl: String) {
+        Toast.makeText(activity, "Скачиваю обновление…", Toast.LENGTH_SHORT).show()
         Executors.newSingleThreadExecutor().execute {
             val apkFile = downloadApk(activity, apkUrl)
-            if (apkFile != null) {
-                activity.runOnUiThread { installApk(activity, apkFile) }
+            activity.runOnUiThread {
+                if (apkFile != null) {
+                    installApk(activity, apkFile)
+                } else {
+                    showMessage(activity, "Обновления", "Не удалось скачать обновление.")
+                }
             }
         }
     }
@@ -121,8 +138,8 @@ object UpdateChecker {
         return try {
             val http = URL(apkUrl).openConnection() as HttpURLConnection
             connection = http
-            http.connectTimeout = 15000
-            http.readTimeout = 15000
+            http.connectTimeout = 20000
+            http.readTimeout = 60000
             if (http.responseCode != 200) return null
 
             val apkFile = File(activity.cacheDir, APK_FILE_NAME)

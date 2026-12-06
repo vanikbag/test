@@ -8,7 +8,6 @@ import android.graphics.drawable.RippleDrawable
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -21,8 +20,7 @@ import com.example.batteryinfo.ui.views.BatteryGaugeView
 class BatteryScreen(
     private val context: Context,
     isDark: Boolean,
-    private val onMetricClick: (String, String, String) -> Unit,
-    private val onCheckUpdates: () -> Unit
+    private val onMetricClick: (String, String, String) -> Unit
 ) {
     private val palette: AppPalette = appPalette(isDark)
     private val valueViews = mutableMapOf<String, TextView>()
@@ -40,7 +38,6 @@ class BatteryScreen(
         content.addView(createSubtitle(), matchWrap(bottom = 16))
         content.addView(createGaugeCard(), matchWrap(bottom = 16))
         content.addView(createDetailsCard(), matchWrap(bottom = 16))
-        content.addView(createUpdateButton(), matchWrap(bottom = 12))
         content.addView(createVersionText())
 
         rootView = ScrollView(context).apply {
@@ -180,14 +177,6 @@ class BatteryScreen(
             dp(1)
         )
         setBackgroundColor(palette.divider)
-    }
-
-    private fun createUpdateButton(): Button = Button(context).apply {
-        text = "Проверить обновления"
-        textSize = 15f
-        setTextColor(0xFFFFFFFF.toInt())
-        backgroundTintList = ColorStateList.valueOf(palette.accentAlt)
-        setOnClickListener { onCheckUpdates() }
     }
 
     private fun createVersionText(): TextView = TextView(context).apply {

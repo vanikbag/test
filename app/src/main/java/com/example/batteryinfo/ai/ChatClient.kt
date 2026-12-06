@@ -22,7 +22,9 @@ object ChatClient {
     private fun askAi(context: Context, userMessage: String, apiKey: String): String? {
         var connection: HttpURLConnection? = null
         return try {
-            val baseUrl = AppSettings.apiUrl(context).trimEnd('/')
+            val provider = AiProviders.byId(AppSettings.aiProvider(context))
+            val model = AppSettings.aiModel(context).ifBlank { provider.models.first() }
+            val baseUrl = provider.baseUrl.trimEnd('/')
             val http = URL("$baseUrl/chat/completions").openConnection() as HttpURLConnection
             connection = http
             http.requestMethod = "POST"
@@ -33,7 +35,7 @@ object ChatClient {
             http.setRequestProperty("Authorization", "Bearer $apiKey")
 
             val body = JSONObject().apply {
-                put("model", AppSettings.model(context))
+                put("model", model)
                 put("messages", JSONArray().apply {
                     put(JSONObject().apply {
                         put("role", "system")

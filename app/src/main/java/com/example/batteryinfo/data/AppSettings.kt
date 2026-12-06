@@ -7,18 +7,15 @@ object AppSettings {
 
     private const val KEY_ANNOUNCEMENT = "announcement"
     private const val KEY_ROADMAP = "roadmap"
-    private const val KEY_API_URL = "ai_api_url"
+    private const val KEY_AI_PROVIDER = "ai_provider"
+    private const val KEY_AI_MODEL = "ai_model"
     private const val KEY_API_KEY = "ai_api_key"
-    private const val KEY_MODEL = "ai_model"
     private const val KEY_ADMIN_PIN = "admin_pin"
     private const val KEY_CONTACT_GITHUB = "contact_github"
     private const val KEY_CONTACT_TELEGRAM = "contact_telegram"
     private const val KEY_CONTACT_EMAIL = "contact_email"
     private const val KEY_CONTACT_VK = "contact_vk"
     private const val KEY_CONTACT_DISCORD = "contact_discord"
-
-    const val DEFAULT_API_URL = "https://api.openai.com/v1"
-    const val DEFAULT_MODEL = "gpt-4o-mini"
 
     private fun read(context: Context, key: String, defaultValue: String = ""): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -37,14 +34,14 @@ object AppSettings {
     fun roadmap(context: Context): String = read(context, KEY_ROADMAP)
     fun setRoadmap(context: Context, value: String) = write(context, KEY_ROADMAP, value)
 
-    fun apiUrl(context: Context): String = read(context, KEY_API_URL, DEFAULT_API_URL)
-    fun setApiUrl(context: Context, value: String) = write(context, KEY_API_URL, value)
+    fun aiProvider(context: Context): String = read(context, KEY_AI_PROVIDER, "openai")
+    fun setAiProvider(context: Context, value: String) = write(context, KEY_AI_PROVIDER, value)
+
+    fun aiModel(context: Context): String = read(context, KEY_AI_MODEL)
+    fun setAiModel(context: Context, value: String) = write(context, KEY_AI_MODEL, value)
 
     fun apiKey(context: Context): String = read(context, KEY_API_KEY)
     fun setApiKey(context: Context, value: String) = write(context, KEY_API_KEY, value)
-
-    fun model(context: Context): String = read(context, KEY_MODEL, DEFAULT_MODEL)
-    fun setModel(context: Context, value: String) = write(context, KEY_MODEL, value)
 
     fun adminPin(context: Context): String = read(context, KEY_ADMIN_PIN)
     fun setAdminPin(context: Context, value: String) = write(context, KEY_ADMIN_PIN, value)

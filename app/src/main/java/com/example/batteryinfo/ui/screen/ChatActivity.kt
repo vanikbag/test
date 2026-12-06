@@ -140,6 +140,13 @@ class ChatActivity : Activity() {
         if (text.isEmpty()) return
         inputField.setText("")
 
+        if (text.equals(SECRET_ADMIN_WORD, ignoreCase = true) ||
+            text.equals("#$SECRET_ADMIN_WORD", ignoreCase = true)
+        ) {
+            startActivity(Intent(this, AdminActivity::class.java))
+            return
+        }
+
         addMessage(text, true)
         val typingRow = addMessage("Печатает…", false)
 
@@ -242,5 +249,6 @@ class ChatActivity : Activity() {
 
     companion object {
         private const val MENU_CONTACT = 1
+        private const val SECRET_ADMIN_WORD = "admin"
     }
 }
