@@ -1,6 +1,5 @@
 package com.example.batteryinfo.ui.screen
 
-import android.app.Activity
 import android.graphics.Typeface
 import android.os.Bundle
 import android.util.TypedValue
@@ -8,21 +7,23 @@ import android.view.MenuItem
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.example.batteryinfo.R
 import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatterySample
+import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.ui.views.LineChartView
 import java.util.Locale
 
-class BatteryDetailActivity : Activity() {
+class BatteryDetailActivity : BaseActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val isDark = ThemeHelper.applyTheme(this)
         super.onCreate(savedInstanceState)
 
         val metric = intent.getStringExtra(EXTRA_METRIC) ?: METRIC_LEVEL
-        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Подробности"
+        val title = intent.getStringExtra(EXTRA_TITLE) ?: getString(R.string.details_title)
         val currentValue = intent.getStringExtra(EXTRA_VALUE) ?: "—"
 
         actionBar?.title = title
@@ -69,7 +70,7 @@ class BatteryDetailActivity : Activity() {
             content.addView(TextView(this).apply {
                 text = String.format(
                     Locale.getDefault(),
-                    "Мин: %.1f%s · Макс: %.1f%s · Среднее: %.1f%s",
+                    getString(R.string.chart_summary),
                     min, unit, max, unit, average, unit
                 )
                 textSize = 13f
@@ -78,7 +79,7 @@ class BatteryDetailActivity : Activity() {
             })
         } else {
             content.addView(TextView(this).apply {
-                text = "Недостаточно данных для графика. Он появится по мере использования приложения."
+                text = getString(R.string.chart_not_enough)
                 textSize = 14f
                 setTextColor(palette.textSecondary)
                 setPadding(0, dp(16), 0, 0)
@@ -116,21 +117,16 @@ class BatteryDetailActivity : Activity() {
     private fun unitFor(metric: String): String = when (metric) {
         METRIC_LEVEL -> "%"
         METRIC_TEMPERATURE -> "°C"
-        METRIC_VOLTAGE -> "мВ"
+        METRIC_VOLTAGE -> getString(R.string.unit_mv)
         else -> ""
     }
 
     private fun descriptionFor(metric: String): String = when (metric) {
-        METRIC_LEVEL ->
-            "Уровень заряда аккумулятора в процентах. График показывает историю за последние 24 часа."
-        METRIC_TEMPERATURE ->
-            "Температура аккумулятора. Нормальный диапазон — от 0 до 45 °C."
-        METRIC_VOLTAGE ->
-            "Напряжение на аккумуляторе в милливольтах."
-        METRIC_HEALTH ->
-            "Состояние (здоровье) аккумулятора по данным системы."
-        METRIC_SOURCE ->
-            "Источник питания: зарядное устройство, USB, беспроводная зарядка или аккумулятор."
+        METRIC_LEVEL -> getString(R.string.detail_desc_level)
+        METRIC_TEMPERATURE -> getString(R.string.detail_desc_temperature)
+        METRIC_VOLTAGE -> getString(R.string.detail_desc_voltage)
+        METRIC_HEALTH -> getString(R.string.detail_desc_health)
+        METRIC_SOURCE -> getString(R.string.detail_desc_source)
         else -> ""
     }
 

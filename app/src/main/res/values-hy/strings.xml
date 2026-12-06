@@ -1,0 +1,327 @@
+<resources>
+    <string name="app_name">BatteryInfo</string>
+
+    <!-- Menu -->
+    <string name="menu_theme">Թեմա</string>
+    <string name="theme_system">Համակարգային</string>
+    <string name="theme_light">Բաց</string>
+    <string name="theme_dark">Մուգ</string>
+    <string name="menu_assistant">Օգնական</string>
+    <string name="menu_settings">Կարգավորումներ</string>
+    <string name="menu_admin">Ադմին վահանակ</string>
+
+    <!-- Common -->
+    <string name="cancel">Չեղարկել</string>
+    <string name="save">Պահպանել</string>
+    <string name="saved">Պահպանված է</string>
+    <string name="close">Փակել</string>
+    <string name="retry">Կրկնել</string>
+    <string name="later">Ավելի ուշ</string>
+    <string name="got_it">Հասկանալի է</string>
+    <string name="open_site">Բացել կայքը</string>
+    <string name="link_open_failed">Չհաջողվեց բացել հղումը</string>
+    <string name="version_label">Տարբերակ %1$s</string>
+    <string name="unit_mv">մՎ</string>
+    <string name="value_millivolt">%1$d մՎ</string>
+    <string name="time_hours_minutes">%1$d ժ %2$d ր</string>
+    <string name="time_hours">%1$d ժ</string>
+    <string name="time_minutes">%1$d ր</string>
+
+    <!-- Main screen -->
+    <string name="main_subtitle">Մարտկոցի վիճակը իրական ժամանակում</string>
+    <string name="loading_data">Տվյալների բեռնում…</string>
+    <string name="details_title">Մանրամասներ</string>
+    <string name="status_charging">Լիցքավորվում է</string>
+    <string name="status_discharging">Լիցքաթափվում է</string>
+    <string name="status_plugged">Միացված է սնուցմանը</string>
+    <string name="status_on_battery">Աշխատում է մարտկոցից</string>
+    <string name="eta_full">Մինչև լրիվ լիցք՝ ≈ %1$s</string>
+    <string name="metric_level">Լիցք</string>
+    <string name="metric_temperature">Ջերմաստիճան</string>
+    <string name="metric_voltage">Լարում</string>
+    <string name="metric_health">Վիճակ</string>
+    <string name="metric_source">Սնուցման աղբյուր</string>
+
+    <!-- Battery -->
+    <string name="battery_unknown">Անհայտ</string>
+    <string name="battery_source_ac">Լիցքավորիչ (ցանց)</string>
+    <string name="battery_source_usb">USB</string>
+    <string name="battery_source_wireless">Անլար</string>
+    <string name="battery_source_none">Չի լիցքավորվում</string>
+    <string name="battery_health_good">Լավ</string>
+    <string name="battery_health_overheat">Գերտաքացում</string>
+    <string name="battery_health_dead">Անաշխատունակ</string>
+    <string name="battery_health_overvoltage">Գերլարում</string>
+    <string name="battery_health_normal">Նորմալ</string>
+
+    <!-- Details screen -->
+    <string name="chart_summary">Նվազ.՝ %1$.1f%2$s · Առավ.՝ %3$.1f%4$s · Միջին՝ %5$.1f%6$s</string>
+    <string name="chart_not_enough">Բավարար տվյալներ չկան գրաֆիկի համար։ Այն կհայտնվի հավելվածից օգտվելիս։</string>
+    <string name="chart_no_data">Բավարար տվյալներ չկան</string>
+    <string name="detail_desc_level">Մարտկոցի լիցքի մակարդակը տոկոսով։ Գրաֆիկը ցույց է տալիս վերջին 24 ժամվա պատմությունը։</string>
+    <string name="detail_desc_temperature">Մարտկոցի ջերմաստիճանը։ Նորմալ միջակայքը՝ 0-ից 45 °C։</string>
+    <string name="detail_desc_voltage">Մարտկոցի լարումը միլիվոլտերով։</string>
+    <string name="detail_desc_health">Մարտկոցի վիճակը (առողջությունը) ըստ համակարգի տվյալների։</string>
+    <string name="detail_desc_source">Սնուցման աղբյուրը՝ լիցքավորիչ, USB, անլար լիցքավորում կամ մարտկոց։</string>
+
+    <!-- Chat -->
+    <string name="chat_title">Օգնական</string>
+    <string name="chat_input_hint">Հարցրե՛ք պլանների կամ փոփոխությունների մասին…</string>
+    <string name="chat_greeting">Ողջույն։ Ես BatteryInfo-ի փոքր օգնականն եմ։ Կարող եմ պատմել պլանների, վերջին փոփոխությունների և մշակողի կապի մասին։</string>
+    <string name="chat_menu_contact">Կապ</string>
+    <string name="chat_typing">Մուտքագրում է…</string>
+    <string name="chip_whats_new">Ինչ նոր է?</string>
+    <string name="chip_show_battery">Ցույց տալ լիցքը</string>
+    <string name="chip_check_updates">Ստուգել թարմացումները</string>
+    <string name="chip_open_settings">Բացել կարգավորումները</string>
+    <string name="chip_contact_dev">Կապվել մշակողի հետ</string>
+    <string name="chip_api_keys">API բանալիներ</string>
+    <string name="chip_get_key">Ինչպես ստանալ բանալի?</string>
+    <string name="chip_ai_settings">AI կարգավորումներ</string>
+    <string name="chip_settings">Կարգավորումներ</string>
+    <string name="chip_contact">Կապ</string>
+    <string name="chip_roadmap">Ինչ է պլանավորվում?</string>
+    <string name="msg_actions_title">Հաղորդագրություն</string>
+    <string name="msg_action_copy">Պատճենել</string>
+    <string name="msg_action_ask_fragment">Հարցնել հատվածի մասին</string>
+    <string name="msg_action_share">Կիսվել</string>
+    <string name="msg_copied">Պատճենված է</string>
+    <string name="msg_quote_prefix">Ըստ հատվածի՝ «%1$s»\nՀարց՝ </string>
+    <string name="contacts_title">Կապ</string>
+    <string name="contacts_empty">Կապի տվյալները դեռ կարգավորված չեն։</string>
+    <string name="contacts_dev_title">Կապվել մշակողի հետ</string>
+    <string name="contacts_prefix">Կապվել մշակողի հետ՝\n%1$s</string>
+
+    <!-- Assistant answers -->
+    <string name="roadmap_empty">Պլանները դեռ հրապարակված չեն։ Ստուգե՛ք ավելի ուշ կամ կապվե՛ք մշակողի հետ։</string>
+    <string name="roadmap_prefix">Ինչ է պլանավորվում՝\n%1$s</string>
+    <string name="changelog_version">Տարբերակ %1$s (%2$s)՝</string>
+    <string name="changelog_prefix">Վերջին թարմացումները՝\n\n%1$s</string>
+    <string name="changelog_recent">Վերջին փոփոխությունները՝</string>
+    <string name="changelog_empty">Փոփոխությունների ցանկը դատարկ է՝ դեռ թողարկումներ չկան։</string>
+    <string name="changelog_error">Չհաջողվեց ստանալ փոփոխությունների ցանկը։\n%1$s</string>
+    <string name="announcement_prefix">Հայտարարություն՝ %1$s\n\n</string>
+    <string name="battery_line_level">Լիցք՝ %1$d%%</string>
+    <string name="battery_line_temperature">Ջերմաստիճան՝ %1$s °C</string>
+    <string name="battery_line_voltage">Լարում՝ %1$d մՎ</string>
+    <string name="battery_line_health">Վիճակ՝ %1$s</string>
+    <string name="battery_line_source">Սնուցում՝ %1$s</string>
+    <string name="ai_no_key">Սա իմ տեղական գիտելիքների բազայում չկա։\n\nԱվելացրե՛ք AI մատակարարի API բանալին կարգավորումներում (Կարգավորումներ → AI օգնական) լրիվ ֆունկցիոնալության համար՝ այն ժամանակ ես կկարողանամ պատասխանել ցանկացած հարցի։\n\nԱռայժմ կարող եմ պատմել թարմացումների, պլանների և մշակողի կապի մասին։</string>
+    <string name="ai_error_with_reason">Չհաջողվեց ստանալ AI-ի պատասխանը։\n%1$s\n\nՍտուգե՛ք API բանալին, ընտրված մոդելը և ինտերնետը (Կարգավորումներ → AI օգնական)։</string>
+    <string name="ai_empty_response">Մատակարարը վերադարձրեց դատարկ պատասխան։</string>
+    <string name="ai_network_error">Ցանցի սխալ՝ %1$s</string>
+    <string name="ai_hint_key_rejected">Մատակարարը մերժեց բանալին։</string>
+    <string name="ai_hint_model_not_found">Մոդելը կամ API հասցեն չի գտնվել։</string>
+    <string name="ai_hint_rate_limit">Հարցումների սահմանաչափը գերազանցված է։</string>
+    <string name="ai_hint_provider_error">Սխալ մատակարարի կողմից։</string>
+    <string name="key_check_failed">Բանալին չի աշխատում։\n%1$s</string>
+    <string name="key_check_ok_models">Բանալին աշխատում է։ Մատակարար՝ %1$s, հասանելի մոդելներ՝ %2$d։</string>
+    <string name="key_check_ok">Բանալին ընդունվել է %1$s մատակարարի կողմից։</string>
+    <string name="key_check_error">Չհաջողվեց ստուգել բանալին՝ %1$s</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Կարգավորումներ</string>
+    <string name="section_appearance">Ձևավորում</string>
+    <string name="section_language">Լեզու</string>
+    <string name="section_updates">Թարմացումներ</string>
+    <string name="section_ai">AI օգնական</string>
+    <string name="settings_theme">Թեմա</string>
+    <string name="settings_language">Լեզու</string>
+    <string name="settings_check_updates">Ստուգել թարմացումները</string>
+    <string name="settings_whats_new">Ինչ նոր է</string>
+    <string name="settings_latest_updates">Վերջին թարմացումները</string>
+    <string name="settings_provider">Մատակարար</string>
+    <string name="settings_model">Մոդել</string>
+    <string name="settings_api_key_hint">API բանալի</string>
+    <string name="settings_check_key">Ստուգել բանալին և բեռնել մոդելները</string>
+    <string name="settings_how_to_get_key">Ինչպես ստանալ բանալի?</string>
+    <string name="settings_api_help">API բանալիների օգնություն</string>
+    <string name="settings_all_providers">Բոլոր մատակարարները</string>
+    <string name="settings_key_note">Բանալին պահվում է միայն այս սարքում։</string>
+    <string name="settings_provider_dialog">AI մատակարար</string>
+    <string name="settings_model_dialog">Մոդել</string>
+    <string name="settings_enter_key_first">Նախ մուտքագրե՛ք API բանալին</string>
+    <string name="settings_checking_key">Ստուգում եմ %1$s բանալին…</string>
+    <string name="settings_key_check_title">API բանալու ստուգում</string>
+    <string name="settings_key_for_provider">%1$s բանալի</string>
+
+    <!-- API help -->
+    <string name="api_keys_title">API բանալիներ</string>
+    <string name="api_help_intro">Բանալին պահվում է միայն այս սարքում և ուղարկվում է միայն ընտրված AI մատակարարին։ Կարգավորումներում ընտրե՛ք մատակարարին, ստացե՛ք բանալին ստորև բերված հրահանգով և տեղադրե՛ք այն API բանալու դաշտում։</string>
+    <string name="api_help_image_desc">Պատկերազարդում՝ API բանալու ստացում %1$s-ի համար</string>
+
+    <!-- Admin panel -->
+    <string name="admin_title">Ադմին վահանակ</string>
+    <string name="admin_checking">Մուտքի ստուգում…</string>
+    <string name="admin_enter_pin">Մուտքագրե՛ք PIN</string>
+    <string name="admin_login">Մուտք</string>
+    <string name="admin_wrong_pin">Սխալ PIN</string>
+    <string name="admin_new_pin_hint">Նոր PIN (առնվազն 4 թվանշան)</string>
+    <string name="admin_create_pin">Մտածե՛ք PIN</string>
+    <string name="admin_pin_note">PIN-ը պաշտպանում է հավելվածի ադմին վահանակը։</string>
+    <string name="admin_pin_too_short">PIN-ը պետք է պարունակի առնվազն 4 թվանշան</string>
+    <string name="admin_section_announcements">Հայտարարություն և պլաններ</string>
+    <string name="admin_section_contacts">Մշակողի կապ</string>
+    <string name="admin_section_security">Անվտանգություն</string>
+    <string name="admin_field_announcement">Հայտարարություն օգտվողների համար</string>
+    <string name="admin_field_roadmap">Զարգացման պլաններ (roadmap)</string>
+    <string name="admin_field_repo">GitHub պահոց (owner/name)</string>
+    <string name="admin_field_token">GitHub թոքեն (անհրաժեշտ է փակ պահոցի համար)</string>
+    <string name="admin_field_new_pin">Նոր PIN (դատարկ՝ չփոխել)</string>
+
+    <!-- Updates -->
+    <string name="update_title">Թարմացումներ</string>
+    <string name="update_checking">Ստուգում եմ թարմացումները…</string>
+    <string name="update_up_to_date">Դուք ունեք վերջին տարբերակը (%1$s)։</string>
+    <string name="update_available_title">Հասանելի է %1$s թարմացումը</string>
+    <string name="update_installed_version">Տեղադրված տարբերակը՝ %1$s։</string>
+    <string name="update_download_question">Ներբեռնե՞լ և տեղադրել %1$s։</string>
+    <string name="update_whats_new_block">Ինչ նոր է՝\n%1$s</string>
+    <string name="update_play_protect_note">Play Protect-ը կարող է զգուշացնել Play Market-ից դուրս APK տեղադրելու մասին՝ դա նորմալ է։</string>
+    <string name="update_button">Թարմացնել</string>
+    <string name="update_all_button">Բոլոր թարմացումները</string>
+    <string name="update_downloading">Ներբեռնում եմ թարմացումը…</string>
+    <string name="update_no_connection">Կապ չկա</string>
+    <string name="update_github_error">GitHub սխալ</string>
+    <string name="update_bad_release">Սխալ թողարկում</string>
+    <string name="update_no_tag">Վերջին թողարկումը չունի տարբերակ (tag)։</string>
+    <string name="update_no_apk">APK ֆայլ չկա</string>
+    <string name="update_no_apk_message">Վերջին թողարկումը (%1$s) չունի APK։ Ավելացրե՛ք APK-ն թողարկմանը և կրկնե՛ք։</string>
+    <string name="update_bad_response">Սխալ պատասխան</string>
+    <string name="update_no_download_url">Սերվերը չվերադարձրեց ներբեռնման հասցե։</string>
+    <string name="update_download_code">Չհաջողվեց ներբեռնել թարմացումը՝ սերվերը պատասխանեց %1$d կոդով։</string>
+    <string name="update_installer_error">Չհաջողվեց բացել տեղադրիչը։ Թույլատրե՛ք BatteryInfo-ի համար անհայտ աղբյուրներից տեղադրումը Android-ի կարգավորումներում։</string>
+
+    <!-- GitHub -->
+    <string name="github_no_internet">Ինտերնետ կապ չկա կամ GitHub սերվերը չի գտնվել։</string>
+    <string name="github_timeout">GitHub-ը ժամանակին չպատասխանեց։ Փորձե՛ք կրկին։</string>
+    <string name="github_ssl_error">Ապահով կապի սխալ։ Ստուգե՛ք սարքի ամսաթիվը և ժամը։</string>
+    <string name="github_network_error">Ցանցի սխալ՝ %1$s</string>
+    <string name="github_rate_limited">GitHub-ը ժամանակավորապես սահմանափակել է հարցումների քանակը։ Փորձե՛ք ավելի ուշ կամ ավելացրե՛ք GitHub թոքեն ադմին վահանակում։</string>
+    <string name="github_unauthorized">GitHub-ը մերժեց հարցումը (401)։ Ստուգե՛ք GitHub թոքենը ադմին վահանակում։</string>
+    <string name="github_forbidden">GitHub-ը արգելեց մուտքը (403)։ Ստուգե՛ք թոքենի իրավունքները ադմին վահանակում։</string>
+    <string name="github_not_found">«%1$s» պահոցը չի գտնվել կամ թողարկումներ չունի։ Եթե պահոցը փակ է, ավելացրե՛ք GitHub թոքեն ադմին վահանակում։</string>
+    <string name="github_server_error">GitHub-ի կողմից սխալ (կոդ %1$d)։ Փորձե՛ք ավելի ուշ։</string>
+    <string name="github_http_error">GitHub-ը պատասխանեց %1$d կոդով։</string>
+    <string name="github_bad_response">GitHub-ը վերադարձրեց անսպասելի պատասխան։ Փորձե՛ք ավելի ուշ։</string>
+
+    <!-- Notifications -->
+    <string name="notif_channel_name">Մարտկոց</string>
+    <string name="notif_channel_description">Ցածր լիցք և գերտաքացում</string>
+    <string name="notif_low_title">Ցածր լիցք</string>
+    <string name="notif_low_text">Մնացել է %1$d%%։ Միացրե՛ք լիցքավորիչը։</string>
+    <string name="notif_hot_title">Մարտկոցը գերտաքանում է</string>
+    <string name="notif_hot_text">Ջերմաստիճանը՝ %1$s °C։ Անջատե՛ք լիցքավորիչը կամ փակե՛ք ծանր հավելվածները։</string>
+
+    <!-- Widget -->
+    <string name="widget_charging">Լիցքավորվում է · %1$s</string>
+    <string name="widget_discharging">Լիցքաթափվում է</string>
+    <string name="widget_eta">Մինչև 100%%՝ %1$s</string>
+
+    <!-- What's new -->
+    <string name="whats_new_title">Ինչ նոր է</string>
+
+    <!-- Changelog -->
+    <string-array name="changelog_1_7_0">
+        <item>Ինտերֆեյսի լեզվի ընտրություն՝ ռուսերեն, անգլերեն, հայերեն։</item>
+        <item>Էկրանների, երկխոսությունների, ծանուցումների, վիջետի և օգնության ամբողջական թարգմանություն։</item>
+        <item>AI օգնականը պատասխանում է ընտրված լեզվով։</item>
+        <item>Կարգավորումները բաժանված են՝ «Ձևավորում», «Լեզու», «Թարմացումներ» և «AI օգնական»։</item>
+    </string-array>
+    <string-array name="changelog_1_6_0">
+        <item>Ծանուցումներ մարտկոցի ցածր լիցքի և գերտաքացման մասին։</item>
+        <item>Մինչև լրիվ լիցք մնացած ժամանակի գնահատում գլխավոր էկրանին։</item>
+        <item>Արագ հրամաններ զրույցում՝ ստուգել թարմացումները, բացել կարգավորումները, ցույց տալ լիցքը։</item>
+        <item>API բանալին պահվում է գաղտնագրված (Android Keystore)։</item>
+        <item>Մարտկոցի վիջետը գլխավոր էկրանի համար։</item>
+        <item>Բանալու ստուգման կոճակ և մատակարարի իրական մոդելների ցանկի բեռնում։</item>
+        <item>Հաղորդագրության պատճենում, կիսվել և հարց հատվածի մասին զրույցում։</item>
+        <item>Ավելի շատ մոդելներ յուրաքանչյուր AI մատակարարի համար։</item>
+    </string-array>
+    <string-array name="changelog_1_5_2">
+        <item>Զրույցը ցույց է տալիս AI-ի սխալի իրական պատճառը՝ պատասխանի կոդ և մատակարարի հաղորդագրություն։</item>
+        <item>Կարգավորումներում ավելացել է API բանալու ստուգում մատակարարին փորձնական հարցումով։</item>
+        <item>API բանալին պահպանվում է անմիջապես մուտքագրելիս, ոչ միայն կարգավորումներից դուրս գալիս։</item>
+        <item>Տեղական գիտելիքների բազան պատասխանում է միայն ճշգրիտ թեմաներին, մնացած հարցերը գնում են AI-ին։</item>
+    </string-array>
+    <string-array name="changelog_1_5_1">
+        <item>Զրույցը սկզբում պատասխանում է տեղական գիտելիքների բազայից, անծանոթ հարցերը փոխանցում է AI-ին։</item>
+        <item>Եթե API բանալին կարգավորված չէ, օգնականը կհուշի ավելացնել այն լրիվ ֆունկցիոնալության համար։</item>
+        <item>Հասկանալի հաղորդագրություն, եթե AI մատակարարը չի պատասխանել։</item>
+    </string-array>
+    <string-array name="changelog_1_5_0">
+        <item>Արագ գործողությունների կոճակներ զրույցում՝ «Ինչ նոր է?», «Ինչ է պլանավորվում?», «Կապվել մշակողի հետ», «API բանալիներ»։</item>
+        <item>Յուրաքանչյուր պատասխանից հետո օգնականը առաջարկում է երեք հավանական հաջորդ հարց։</item>
+        <item>Հավելվածի նոր պատկերակ։</item>
+        <item>«Ինչ նոր է» պատուհանը թարմացումից հետո և վերջին 3 թողարկումների ցանկը։</item>
+        <item>Փոփոխությունների ցանկը հասանելի է կարգավորումներում և զրույցում։</item>
+        <item>Ուղղվել են ցանցի կեղծ սխալները թարմացումները ստուգելիս և APK-ի ներբեռնումը փակ պահոցից։</item>
+    </string-array>
+    <string-array name="changelog_1_4_2">
+        <item>Թարմացումների ավտոմատ ստուգում հավելվածի յուրաքանչյուր գործարկման ժամանակ։</item>
+        <item>Թարմացման երկխոսությունը ցուցադրվում է միայն եթե նոր տարբերակն իսկապես կա։</item>
+    </string-array>
+    <string-array name="changelog_1_4_1">
+        <item>APK-ի ներբեռնում փակ GitHub պահոցից թոքենով։</item>
+        <item>GitHub-ի վերահասցեավորման ճիշտ մշակում դեպի ֆայլերի պահոց։</item>
+    </string-array>
+    <string-array name="changelog_1_4_0">
+        <item>Թարմացումների սխալների ճշգրիտ հաղորդագրություններ «ստուգեք ինտերնետը»-ի փոխարեն։</item>
+        <item>«Կրկնել» կոճակ, սխալների մատյան, ստուգման նշում միայն հաջողությունից հետո։</item>
+        <item>GitHub պահոցի և թոքենի կարգավորում ադմին վահանակում։</item>
+        <item>API բանալիներ ստանալու հրահանգներ 6 AI մատակարարների համար՝ երկխոսություն և օգնության էկրան։</item>
+        <item>Մատակարարների պատկերազարդումներ։</item>
+    </string-array>
+    <string-array name="changelog_1_3_0">
+        <item>Կարգավորումներ՝ թեմա, թարմացումներ և AI օգնական մեկ տեղում։</item>
+        <item>Ադմին վահանակը թաքնված է զրույցի գաղտնի բառի հետևում։</item>
+    </string-array>
+    <string-array name="changelog_1_2_0">
+        <item>AI օգնական զրույցում։</item>
+        <item>Մշակողի կապը և PIN-ով պաշտպանված ադմին վահանակը։</item>
+    </string-array>
+
+    <!-- API key guides -->
+    <string-array name="guide_openai_steps">
+        <item>Բացե՛ք platform.openai.com և մուտք գործե՛ք հաշիվ (կամ գրանցվե՛ք)։</item>
+        <item>Անցե՛ք «API keys» բաժին։</item>
+        <item>Սեղմե՛ք «Create new secret key», նշե՛ք անուն և ստեղծե՛ք բանալին։</item>
+        <item>Պատճենե՛ք բանալին (սկսվում է «sk-…») և տեղադրե՛ք «API բանալի» դաշտում։</item>
+    </string-array>
+    <string name="guide_openai_tip">Բանալին ցուցադրվում է միայն մեկ անգամ։ Եթե կորցրել եք՝ ստեղծե՛ք նորը։</string>
+    <string-array name="guide_google_steps">
+        <item>Բացե՛ք aistudio.google.com/apikey և մուտք գործե՛ք Google հաշիվ։</item>
+        <item>Սեղմե՛ք «Create API key»։</item>
+        <item>Ընտրե՛ք նախագիծ (կամ ստեղծե՛ք նորը) և պատճենե՛ք բանալին։</item>
+        <item>Տեղադրե՛ք բանալին «API բանալի» դաշտում և ընտրե՛ք «Google Gemini» մատակարարին։</item>
+    </string-array>
+    <string name="guide_google_tip">Gemini-ն ունի անվճար հարցումների սահմանաչափ։</string>
+    <string-array name="guide_groq_steps">
+        <item>Գրանցվե՛ք console.groq.com-ում։</item>
+        <item>Բացե՛ք «API Keys» բաժինը։</item>
+        <item>Սեղմե՛ք «Create API Key» և պատճենե՛ք բանալին (սկսվում է «gsk_…»)։</item>
+        <item>Տեղադրե՛ք բանալին «API բանալի» դաշտում և ընտրե՛ք «Groq» մատակարարին։</item>
+    </string-array>
+    <string name="guide_groq_tip">Groq-ը պատասխանում է շատ արագ և տալիս է անվճար սահմանաչափ։</string>
+    <string-array name="guide_openrouter_steps">
+        <item>Մուտք գործե՛ք openrouter.ai (Google-ով կամ GitHub-ով)։</item>
+        <item>Բացե՛ք «Keys» բաժինը։</item>
+        <item>Սեղմե՛ք «Create Key» և պատճենե՛ք բանալին (սկսվում է «sk-or-…»)։</item>
+        <item>Տեղադրե՛ք բանալին «API բանալի» դաշտում և ընտրե՛ք «OpenRouter» մատակարարին։</item>
+    </string-array>
+    <string name="guide_openrouter_tip">OpenRouter-ով հասանելի են տարբեր ընկերությունների մոդելներ, բայց շատերը պահանջում են լիցքավորված հաշվեկշիռ։</string>
+    <string-array name="guide_deepseek_steps">
+        <item>Գրանցվե՛ք platform.deepseek.com-ում։</item>
+        <item>Բացե՛ք «API keys» բաժինը։</item>
+        <item>Ստեղծե՛ք նոր բանալի և պատճենե՛ք այն (սկսվում է «sk-…»)։</item>
+        <item>Տեղադրե՛ք բանալին «API բանալի» դաշտում և ընտրե՛ք «DeepSeek» մատակարարին։</item>
+    </string-array>
+    <string name="guide_deepseek_tip">Մոդելի աշխատանքի համար անհրաժեշտ է հաշվի դրական մնացորդ։</string>
+    <string-array name="guide_mistral_steps">
+        <item>Մուտք գործե՛ք console.mistral.ai։</item>
+        <item>Բացե՛ք «API Keys» բաժինը։</item>
+        <item>Սեղմե՛ք «Create new key» և պատճենե՛ք բանալին։</item>
+        <item>Տեղադրե՛ք բանալին «API բանալի» դաշտում և ընտրե՛ք «Mistral» մատակարարին։</item>
+    </string-array>
+    <string name="guide_mistral_tip">Mistral-ն ունի փորձնական անվճար սահմանաչափ։</string>
+</resources>

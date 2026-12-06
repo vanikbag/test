@@ -1,5 +1,7 @@
 <resources>
     <string name="app_name">BatteryInfo</string>
+
+    <!-- Меню -->
     <string name="menu_theme">Тема</string>
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
@@ -7,4 +9,319 @@
     <string name="menu_assistant">Помощник</string>
     <string name="menu_settings">Настройки</string>
     <string name="menu_admin">Админ-панель</string>
+
+    <!-- Общее -->
+    <string name="cancel">Отмена</string>
+    <string name="save">Сохранить</string>
+    <string name="saved">Сохранено</string>
+    <string name="close">Закрыть</string>
+    <string name="retry">Повторить</string>
+    <string name="later">Позже</string>
+    <string name="got_it">Понятно</string>
+    <string name="open_site">Открыть сайт</string>
+    <string name="link_open_failed">Не удалось открыть ссылку</string>
+    <string name="version_label">Версия %1$s</string>
+    <string name="unit_mv">мВ</string>
+    <string name="value_millivolt">%1$d мВ</string>
+    <string name="time_hours_minutes">%1$d ч %2$d мин</string>
+    <string name="time_hours">%1$d ч</string>
+    <string name="time_minutes">%1$d мин</string>
+
+    <!-- Главный экран -->
+    <string name="main_subtitle">Состояние аккумулятора в реальном времени</string>
+    <string name="loading_data">Загрузка данных…</string>
+    <string name="details_title">Подробности</string>
+    <string name="status_charging">Заряжается</string>
+    <string name="status_discharging">Разряжается</string>
+    <string name="status_plugged">Подключено к источнику питания</string>
+    <string name="status_on_battery">Работает от аккумулятора</string>
+    <string name="eta_full">До полного заряда: ≈ %1$s</string>
+    <string name="metric_level">Заряд</string>
+    <string name="metric_temperature">Температура</string>
+    <string name="metric_voltage">Напряжение</string>
+    <string name="metric_health">Состояние</string>
+    <string name="metric_source">Источник питания</string>
+
+    <!-- Батарея -->
+    <string name="battery_unknown">Неизвестно</string>
+    <string name="battery_source_ac">З/У (Сеть)</string>
+    <string name="battery_source_usb">USB</string>
+    <string name="battery_source_wireless">Беспроводная</string>
+    <string name="battery_source_none">Не заряжается</string>
+    <string name="battery_health_good">Хорошее</string>
+    <string name="battery_health_overheat">Перегрев</string>
+    <string name="battery_health_dead">Мертва</string>
+    <string name="battery_health_overvoltage">Перенапряжение</string>
+    <string name="battery_health_normal">Нормальное</string>
+
+    <!-- Экран подробностей -->
+    <string name="chart_summary">Мин: %1$.1f%2$s · Макс: %3$.1f%4$s · Среднее: %5$.1f%6$s</string>
+    <string name="chart_not_enough">Недостаточно данных для графика. Он появится по мере использования приложения.</string>
+    <string name="chart_no_data">Недостаточно данных</string>
+    <string name="detail_desc_level">Уровень заряда аккумулятора в процентах. График показывает историю за последние 24 часа.</string>
+    <string name="detail_desc_temperature">Температура аккумулятора. Нормальный диапазон — от 0 до 45 °C.</string>
+    <string name="detail_desc_voltage">Напряжение на аккумуляторе в милливольтах.</string>
+    <string name="detail_desc_health">Состояние (здоровье) аккумулятора по данным системы.</string>
+    <string name="detail_desc_source">Источник питания: зарядное устройство, USB, беспроводная зарядка или аккумулятор.</string>
+
+    <!-- Чат -->
+    <string name="chat_title">Помощник</string>
+    <string name="chat_input_hint">Спросите про планы или изменения…</string>
+    <string name="chat_greeting">Привет! Я мини-помощник BatteryInfo. Могу рассказать о планах, последних изменениях и контактах разработчика.</string>
+    <string name="chat_menu_contact">Связаться</string>
+    <string name="chat_typing">Печатает…</string>
+    <string name="chip_whats_new">Что нового?</string>
+    <string name="chip_show_battery">Показать заряд</string>
+    <string name="chip_check_updates">Проверить обновления</string>
+    <string name="chip_open_settings">Открыть настройки</string>
+    <string name="chip_contact_dev">Связаться с разработчиком</string>
+    <string name="chip_api_keys">API-ключи</string>
+    <string name="chip_get_key">Как получить ключ?</string>
+    <string name="chip_ai_settings">Настройки AI</string>
+    <string name="chip_settings">Настройки</string>
+    <string name="chip_contact">Связаться</string>
+    <string name="chip_roadmap">Что планируется?</string>
+    <string name="msg_actions_title">Сообщение</string>
+    <string name="msg_action_copy">Копировать</string>
+    <string name="msg_action_ask_fragment">Спросить по фрагменту</string>
+    <string name="msg_action_share">Поделиться</string>
+    <string name="msg_copied">Скопировано</string>
+    <string name="msg_quote_prefix">По фрагменту: «%1$s»\nВопрос: </string>
+    <string name="contacts_title">Связаться</string>
+    <string name="contacts_empty">Контакты пока не настроены.</string>
+    <string name="contacts_dev_title">Связаться с разработчиком</string>
+    <string name="contacts_prefix">Связаться с разработчиком:\n%1$s</string>
+
+    <!-- Ответы помощника -->
+    <string name="roadmap_empty">Планы пока не опубликованы. Загляните позже или свяжитесь с разработчиком.</string>
+    <string name="roadmap_prefix">Что планируется:\n%1$s</string>
+    <string name="changelog_version">Версия %1$s (%2$s):</string>
+    <string name="changelog_prefix">Последние обновления:\n\n%1$s</string>
+    <string name="changelog_recent">Последние изменения:</string>
+    <string name="changelog_empty">Список изменений пока пуст: релизов ещё нет.</string>
+    <string name="changelog_error">Не удалось получить список изменений.\n%1$s</string>
+    <string name="announcement_prefix">Объявление: %1$s\n\n</string>
+    <string name="battery_line_level">Заряд: %1$d%%</string>
+    <string name="battery_line_temperature">Температура: %1$s °C</string>
+    <string name="battery_line_voltage">Напряжение: %1$d мВ</string>
+    <string name="battery_line_health">Состояние: %1$s</string>
+    <string name="battery_line_source">Питание: %1$s</string>
+    <string name="ai_no_key">Этого нет в моей локальной базе знаний.\n\nДобавьте API-ключ AI-провайдера в настройках (Настройки → AI-помощник) для полного функционала — тогда я смогу отвечать на любые вопросы.\n\nПока я умею рассказывать про обновления, планы и контакты разработчика.</string>
+    <string name="ai_error_with_reason">Не удалось получить ответ от AI.\n%1$s\n\nПроверьте API-ключ, выбранную модель и интернет (Настройки → AI-помощник).</string>
+    <string name="ai_empty_response">Провайдер вернул пустой ответ.</string>
+    <string name="ai_network_error">Ошибка сети: %1$s</string>
+    <string name="ai_hint_key_rejected">Ключ отклонён провайдером.</string>
+    <string name="ai_hint_model_not_found">Модель или адрес API не найдены.</string>
+    <string name="ai_hint_rate_limit">Превышен лимит запросов.</string>
+    <string name="ai_hint_provider_error">Ошибка на стороне провайдера.</string>
+    <string name="key_check_failed">Ключ не работает.\n%1$s</string>
+    <string name="key_check_ok_models">Ключ работает. Провайдер %1$s, доступно моделей: %2$d.</string>
+    <string name="key_check_ok">Ключ принят провайдером %1$s.</string>
+    <string name="key_check_error">Не удалось проверить ключ: %1$s</string>
+
+    <!-- Настройки -->
+    <string name="settings_title">Настройки</string>
+    <string name="section_appearance">Оформление</string>
+    <string name="section_language">Язык</string>
+    <string name="section_updates">Обновления</string>
+    <string name="section_ai">AI-помощник</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_language">Язык</string>
+    <string name="settings_check_updates">Проверить обновления</string>
+    <string name="settings_whats_new">Что нового</string>
+    <string name="settings_latest_updates">Последние обновления</string>
+    <string name="settings_provider">Провайдер</string>
+    <string name="settings_model">Модель</string>
+    <string name="settings_api_key_hint">API ключ</string>
+    <string name="settings_check_key">Проверить ключ и загрузить модели</string>
+    <string name="settings_how_to_get_key">Как получить ключ?</string>
+    <string name="settings_api_help">Справка по API-ключам</string>
+    <string name="settings_all_providers">Все провайдеры</string>
+    <string name="settings_key_note">Ключ хранится только на этом устройстве.</string>
+    <string name="settings_provider_dialog">AI-провайдер</string>
+    <string name="settings_model_dialog">Модель</string>
+    <string name="settings_enter_key_first">Сначала введите API-ключ</string>
+    <string name="settings_checking_key">Проверяю ключ %1$s…</string>
+    <string name="settings_key_check_title">Проверка API-ключа</string>
+    <string name="settings_key_for_provider">Ключ %1$s</string>
+
+    <!-- Справка по API -->
+    <string name="api_keys_title">API-ключи</string>
+    <string name="api_help_intro">Ключ хранится только на этом устройстве и отправляется только выбранному AI-провайдеру. Выберите провайдера в настройках, получите ключ по инструкции ниже и вставьте его в поле «API ключ».</string>
+    <string name="api_help_image_desc">Иллюстрация: получение API-ключа %1$s</string>
+
+    <!-- Админ-панель -->
+    <string name="admin_title">Админ-панель</string>
+    <string name="admin_checking">Проверка доступа…</string>
+    <string name="admin_enter_pin">Введите PIN</string>
+    <string name="admin_login">Войти</string>
+    <string name="admin_wrong_pin">Неверный PIN</string>
+    <string name="admin_new_pin_hint">Новый PIN (минимум 4 цифры)</string>
+    <string name="admin_create_pin">Придумайте PIN</string>
+    <string name="admin_pin_note">PIN защищает админ-панель приложения.</string>
+    <string name="admin_pin_too_short">PIN должен содержать минимум 4 цифры</string>
+    <string name="admin_section_announcements">Объявление и планы</string>
+    <string name="admin_section_contacts">Контакты разработчика</string>
+    <string name="admin_section_security">Безопасность</string>
+    <string name="admin_field_announcement">Объявление для пользователей</string>
+    <string name="admin_field_roadmap">Планы развития (roadmap)</string>
+    <string name="admin_field_repo">GitHub-репозиторий (owner/name)</string>
+    <string name="admin_field_token">GitHub-токен (нужен для приватного репозитория)</string>
+    <string name="admin_field_new_pin">Новый PIN (пусто — не менять)</string>
+
+    <!-- Обновления -->
+    <string name="update_title">Обновления</string>
+    <string name="update_checking">Проверяю обновления…</string>
+    <string name="update_up_to_date">У вас последняя версия (%1$s).</string>
+    <string name="update_available_title">Доступно обновление %1$s</string>
+    <string name="update_installed_version">Установлена версия %1$s.</string>
+    <string name="update_download_question">Скачать и установить %1$s?</string>
+    <string name="update_whats_new_block">Что нового:\n%1$s</string>
+    <string name="update_play_protect_note">Play Защита может предупредить об установке APK не из Play Маркета — это нормально.</string>
+    <string name="update_button">Обновить</string>
+    <string name="update_all_button">Все обновления</string>
+    <string name="update_downloading">Скачиваю обновление…</string>
+    <string name="update_no_connection">Нет связи</string>
+    <string name="update_github_error">Ошибка GitHub</string>
+    <string name="update_bad_release">Некорректный релиз</string>
+    <string name="update_no_tag">В последнем релизе не указана версия (tag).</string>
+    <string name="update_no_apk">Нет APK-файла</string>
+    <string name="update_no_apk_message">В последнем релизе (%1$s) нет APK. Добавьте APK к релизу и попробуйте снова.</string>
+    <string name="update_bad_response">Некорректный ответ</string>
+    <string name="update_no_download_url">Сервер не вернул адрес для скачивания.</string>
+    <string name="update_download_code">Не удалось скачать обновление: сервер ответил кодом %1$d.</string>
+    <string name="update_installer_error">Не удалось открыть установщик. Разрешите установку из неизвестных источников для BatteryInfo в настройках Android.</string>
+
+    <!-- GitHub -->
+    <string name="github_no_internet">Нет подключения к интернету или не удалось найти сервер GitHub.</string>
+    <string name="github_timeout">GitHub не ответил вовремя. Попробуйте ещё раз.</string>
+    <string name="github_ssl_error">Ошибка защищённого соединения. Проверьте дату и время на устройстве.</string>
+    <string name="github_network_error">Ошибка сети: %1$s</string>
+    <string name="github_rate_limited">GitHub временно ограничил количество запросов. Попробуйте позже или добавьте GitHub-токен в админ-панели.</string>
+    <string name="github_unauthorized">GitHub отклонил запрос (401). Проверьте GitHub-токен в админ-панели.</string>
+    <string name="github_forbidden">GitHub запретил доступ (403). Проверьте права GitHub-токена в админ-панели.</string>
+    <string name="github_not_found">Репозиторий «%1$s» не найден или в нём нет релизов. Если репозиторий приватный, добавьте GitHub-токен в админ-панели.</string>
+    <string name="github_server_error">Ошибка на стороне GitHub (код %1$d). Попробуйте позже.</string>
+    <string name="github_http_error">GitHub ответил кодом %1$d.</string>
+    <string name="github_bad_response">GitHub вернул неожиданный ответ. Попробуйте позже.</string>
+
+    <!-- Уведомления -->
+    <string name="notif_channel_name">Батарея</string>
+    <string name="notif_channel_description">Низкий заряд и перегрев</string>
+    <string name="notif_low_title">Низкий заряд</string>
+    <string name="notif_low_text">Осталось %1$d%%. Подключите зарядное устройство.</string>
+    <string name="notif_hot_title">Батарея перегревается</string>
+    <string name="notif_hot_text">Температура %1$s °C. Отключите зарядку или закройте тяжёлые приложения.</string>
+
+    <!-- Виджет -->
+    <string name="widget_charging">Заряжается · %1$s</string>
+    <string name="widget_discharging">Разряжается</string>
+    <string name="widget_eta">До 100%%: %1$s</string>
+
+    <!-- «Что нового» -->
+    <string name="whats_new_title">Что нового</string>
+
+    <!-- Списки изменений -->
+    <string-array name="changelog_1_7_0">
+        <item>Выбор языка интерфейса: русский, английский, армянский.</item>
+        <item>Полная локализация экранов, диалогов, уведомлений, виджета и справки.</item>
+        <item>AI-помощник отвечает на выбранном языке.</item>
+        <item>Настройки разделены на «Оформление», «Язык», «Обновления» и «AI-помощник».</item>
+    </string-array>
+    <string-array name="changelog_1_6_0">
+        <item>Уведомления о низком заряде и перегреве батареи.</item>
+        <item>Оценка времени до полного заряда на главном экране.</item>
+        <item>Быстрые команды в чате: проверить обновления, открыть настройки, показать заряд.</item>
+        <item>API-ключ хранится в зашифрованном виде (Android Keystore).</item>
+        <item>Виджет батареи на рабочий стол.</item>
+        <item>Кнопка проверки ключа и загрузка реального списка моделей провайдера.</item>
+        <item>Копирование, отправка и вопрос по фрагменту сообщения в чате.</item>
+        <item>Больше моделей для каждого AI-провайдера.</item>
+    </string-array>
+    <string-array name="changelog_1_5_2">
+        <item>Чат показывает реальную причину ошибки AI: код ответа и сообщение провайдера.</item>
+        <item>В настройках появилась проверка API-ключа тестовым запросом к провайдеру.</item>
+        <item>API-ключ сохраняется сразу при вводе, а не только при выходе из настроек.</item>
+        <item>Локальная база знаний отвечает только на точные темы, остальные вопросы уходят в AI.</item>
+    </string-array>
+    <string-array name="changelog_1_5_1">
+        <item>Чат сначала отвечает из локальной базы знаний, а незнакомые вопросы передаёт AI.</item>
+        <item>Если API-ключ не настроен, помощник подскажет добавить его для полного функционала.</item>
+        <item>Понятное сообщение, если AI-провайдер не ответил.</item>
+    </string-array>
+    <string-array name="changelog_1_5_0">
+        <item>Кнопки быстрых действий в чате: «Что нового?», «Что планируется?», «Связаться с разработчиком», «API-ключи».</item>
+        <item>После каждого ответа помощник предлагает три вероятных следующих вопроса.</item>
+        <item>Новая иконка приложения.</item>
+        <item>Окно «Что нового» после обновления и список последних 3 релизов.</item>
+        <item>Список изменений доступен в настройках и в чате.</item>
+        <item>Исправлены ложные ошибки сети при проверке обновлений и скачивание APK из приватного репозитория.</item>
+    </string-array>
+    <string-array name="changelog_1_4_2">
+        <item>Автопроверка обновлений при каждом запуске приложения.</item>
+        <item>Диалог обновления показывается только если новая версия действительно есть.</item>
+    </string-array>
+    <string-array name="changelog_1_4_1">
+        <item>Скачивание APK из приватного GitHub-репозитория с токеном.</item>
+        <item>Корректная обработка редиректа GitHub на хранилище файлов.</item>
+    </string-array>
+    <string-array name="changelog_1_4_0">
+        <item>Точные сообщения об ошибках обновлений вместо «проверьте интернет».</item>
+        <item>Кнопка «Повторить», логирование ошибок, отметка проверки только после успеха.</item>
+        <item>Настройка GitHub-репозитория и токена в админ-панели.</item>
+        <item>Инструкции по получению API-ключей для 6 AI-провайдеров: диалог и экран справки.</item>
+        <item>Иллюстрации провайдеров.</item>
+    </string-array>
+    <string-array name="changelog_1_3_0">
+        <item>Настройки: тема, обновления и AI-помощник в одном месте.</item>
+        <item>Админ-панель скрыта за секретным словом в чате.</item>
+    </string-array>
+    <string-array name="changelog_1_2_0">
+        <item>AI-помощник в чате.</item>
+        <item>Контакты разработчика и админ-панель с PIN.</item>
+    </string-array>
+
+    <!-- Инструкции по API-ключам -->
+    <string-array name="guide_openai_steps">
+        <item>Откройте platform.openai.com и войдите в аккаунт (или зарегистрируйтесь).</item>
+        <item>Перейдите в раздел «API keys».</item>
+        <item>Нажмите «Create new secret key», задайте имя и создайте ключ.</item>
+        <item>Скопируйте ключ (начинается с «sk-…») и вставьте его в поле «API ключ».</item>
+    </string-array>
+    <string name="guide_openai_tip">Ключ показывается один раз. Если потеряли — создайте новый.</string>
+    <string-array name="guide_google_steps">
+        <item>Откройте aistudio.google.com/apikey и войдите в Google-аккаунт.</item>
+        <item>Нажмите «Create API key».</item>
+        <item>Выберите проект (или создайте новый) и скопируйте ключ.</item>
+        <item>Вставьте ключ в поле «API ключ» и выберите провайдера «Google Gemini».</item>
+    </string-array>
+    <string name="guide_google_tip">У Gemini есть бесплатный лимит запросов.</string>
+    <string-array name="guide_groq_steps">
+        <item>Зарегистрируйтесь на console.groq.com.</item>
+        <item>Откройте раздел «API Keys».</item>
+        <item>Нажмите «Create API Key» и скопируйте ключ (начинается с «gsk_…»).</item>
+        <item>Вставьте ключ в поле «API ключ» и выберите провайдера «Groq».</item>
+    </string-array>
+    <string name="guide_groq_tip">Groq отвечает очень быстро и даёт бесплатный лимит.</string>
+    <string-array name="guide_openrouter_steps">
+        <item>Войдите на openrouter.ai (можно через Google или GitHub).</item>
+        <item>Откройте раздел «Keys».</item>
+        <item>Нажмите «Create Key» и скопируйте ключ (начинается с «sk-or-…»).</item>
+        <item>Вставьте ключ в поле «API ключ» и выберите провайдера «OpenRouter».</item>
+    </string-array>
+    <string name="guide_openrouter_tip">Через OpenRouter доступны модели разных компаний, но многие требуют пополненного баланса.</string>
+    <string-array name="guide_deepseek_steps">
+        <item>Зарегистрируйтесь на platform.deepseek.com.</item>
+        <item>Откройте раздел «API keys».</item>
+        <item>Создайте новый ключ и скопируйте его (начинается с «sk-…»).</item>
+        <item>Вставьте ключ в поле «API ключ» и выберите провайдера «DeepSeek».</item>
+    </string-array>
+    <string name="guide_deepseek_tip">Для работы модели нужен положительный баланс аккаунта.</string>
+    <string-array name="guide_mistral_steps">
+        <item>Войдите в console.mistral.ai.</item>
+        <item>Откройте раздел «API Keys».</item>
+        <item>Нажмите «Create new key» и скопируйте ключ.</item>
+        <item>Вставьте ключ в поле «API ключ» и выберите провайдера «Mistral».</item>
+    </string-array>
+    <string name="guide_mistral_tip">У Mistral есть пробный бесплатный лимит.</string>
 </resources>

@@ -2,6 +2,7 @@ package com.example.batteryinfo.data
 
 import android.content.Context
 import android.util.Log
+import com.example.batteryinfo.R
 import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
@@ -60,33 +61,23 @@ object GitHubApi {
         }
     }
 
-    fun networkErrorMessage(exception: Exception): String = when (exception) {
-        is UnknownHostException ->
-            "Нет подключения к интернету или не удалось найти сервер GitHub."
-        is SocketTimeoutException ->
-            "GitHub не ответил вовремя. Попробуйте ещё раз."
-        is SSLException ->
-            "Ошибка защищённого соединения. Проверьте дату и время на устройстве."
-        else ->
-            "Ошибка сети: ${exception.message ?: exception.javaClass.simpleName}"
+    fun networkErrorMessage(context: Context, exception: Exception): String = when (exception) {
+        is UnknownHostException -> context.getString(R.string.github_no_internet)
+        is SocketTimeoutException -> context.getString(R.string.github_timeout)
+        is SSLException -> context.getString(R.string.github_ssl_error)
+        else -> context.getString(
+            R.string.github_network_error,
+            exception.message ?: exception.javaClass.simpleName
+        )
     }
 
     fun httpErrorMessage(context: Context, code: Int, rateLimited: Boolean): String = when {
-        rateLimited ->
-            "GitHub временно ограничил количество запросов. Попробуйте позже " +
-                    "или добавьте GitHub-токен в админ-панели."
-        code == 401 ->
-            "GitHub отклонил запрос (401). Проверьте GitHub-токен в админ-панели."
-        code == 403 ->
-            "GitHub запретил доступ (403). Проверьте права GitHub-токена в админ-панели."
-        code == 404 ->
-            "Репозиторий «${repo(context)}» не найден или в нём нет релизов. " +
-                    "Если репозиторий приватный, добавьте GitHub-токен в админ-панели."
-        code == 429 ->
-            "GitHub временно ограничил количество запросов. Попробуйте позже."
-        code >= 500 ->
-            "Ошибка на стороне GitHub (код $code). Попробуйте позже."
-        else ->
-            "GitHub ответил кодом $code."
+        rateLimited -> context.getString(R.string.github_rate_limited)
+        code == 401 -> context.getString(R.string.github_unauthorized)
+        code == 403 -> context.getString(R.string.github_forbidden)
+        code == 404 -> context.getString(R.string.github_not_found, repo(context))
+        code == 429 -> context.getString(R.string.github_rate_limited)
+        code >= 500 -> context.getString(R.string.github_server_error, code)
+        else -> context.getString(R.string.github_http_error, code)
     }
 }

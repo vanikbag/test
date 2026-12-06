@@ -65,14 +65,21 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_level, "${info.level}%")
             views.setTextViewText(
                 R.id.widget_status,
-                if (info.isCharging) "Заряжается · ${info.chargingSource}" else "Разряжается"
+                if (info.isCharging) {
+                    context.getString(R.string.widget_charging, info.chargingSource)
+                } else {
+                    context.getString(R.string.widget_discharging)
+                }
             )
             views.setTextViewText(R.id.widget_temperature, "${info.temperature} °C")
 
             if (eta != null) {
                 views.setTextViewText(
                     R.id.widget_eta,
-                    "До 100%: ${BatteryEstimator.format(eta)}"
+                    context.getString(
+                        R.string.widget_eta,
+                        BatteryEstimator.format(context, eta)
+                    )
                 )
                 views.setViewVisibility(R.id.widget_eta, View.VISIBLE)
             } else {

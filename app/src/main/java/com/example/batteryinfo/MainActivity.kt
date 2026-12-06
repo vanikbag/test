@@ -1,7 +1,6 @@
 package com.example.batteryinfo
 
 import android.Manifest
-import android.app.Activity
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
@@ -13,25 +12,29 @@ import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.data.BatteryStateMonitor
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.WhatsNew
 import com.example.batteryinfo.ui.screen.BatteryDetailActivity
 import com.example.batteryinfo.ui.screen.BatteryScreen
 import com.example.batteryinfo.ui.screen.ChatActivity
 import com.example.batteryinfo.ui.screen.SettingsActivity
+import com.example.batteryinfo.ui.theme.LanguagePrefs
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.ThemePrefs
 import com.example.batteryinfo.update.UpdateChecker
 import com.example.batteryinfo.widget.BatteryWidgetProvider
 
-class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
+class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
 
     private lateinit var batteryScreen: BatteryScreen
     private lateinit var batteryMonitor: BatteryStateMonitor
     private var appliedThemeMode: String? = null
+    private var appliedLanguage: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val isDark = ThemeHelper.applyTheme(this)
         appliedThemeMode = ThemePrefs.getThemeMode(this)
+        appliedLanguage = LanguagePrefs.get(this)
         super.onCreate(savedInstanceState)
 
         batteryScreen = BatteryScreen(
@@ -105,6 +108,10 @@ class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
     override fun onResume() {
         super.onResume()
         if (appliedThemeMode != null && appliedThemeMode != ThemePrefs.getThemeMode(this)) {
+            recreate()
+            return
+        }
+        if (appliedLanguage != null && appliedLanguage != LanguagePrefs.get(this)) {
             recreate()
             return
         }

@@ -7,6 +7,7 @@ import android.graphics.Paint
 import android.graphics.Path
 import android.util.AttributeSet
 import android.view.View
+import com.example.batteryinfo.R
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -75,7 +76,7 @@ class LineChartView @JvmOverloads constructor(
 
         if (points.size < 2) {
             textPaint.textAlign = Paint.Align.CENTER
-            canvas.drawText("Недостаточно данных", width / 2f, height / 2f, textPaint)
+            canvas.drawText(context.getString(R.string.chart_no_data), width / 2f, height / 2f, textPaint)
             return
         }
 

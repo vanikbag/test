@@ -2,6 +2,7 @@ package com.example.batteryinfo.data
 
 import android.content.Context
 import android.util.Log
+import com.example.batteryinfo.R
 import org.json.JSONArray
 
 object GitHubReleases {
@@ -18,15 +19,15 @@ object GitHubReleases {
     fun fetchRecent(context: Context): Result =
         when (val response = GitHubApi.get(context, API_PATH)) {
             is GitHubApi.Result.NetworkError ->
-                Result.Error(GitHubApi.networkErrorMessage(response.exception))
+                Result.Error(GitHubApi.networkErrorMessage(context, response.exception))
             is GitHubApi.Result.HttpError ->
                 Result.Error(
                     GitHubApi.httpErrorMessage(context, response.code, response.rateLimited)
                 )
-            is GitHubApi.Result.Ok -> parse(response.body)
+            is GitHubApi.Result.Ok -> parse(context, response.body)
         }
 
-    private fun parse(body: String): Result {
+    private fun parse(context: Context, body: String): Result {
         return try {
             val array = JSONArray(body)
             val result = mutableListOf<ReleaseNote>()
@@ -43,7 +44,7 @@ object GitHubReleases {
             Result.Ok(result)
         } catch (e: Exception) {
             Log.w(TAG, "Не удалось разобрать список релизов", e)
-            Result.Error("GitHub вернул неожиданный ответ. Попробуйте позже.")
+            Result.Error(context.getString(R.string.github_bad_response))
         }
     }
 }

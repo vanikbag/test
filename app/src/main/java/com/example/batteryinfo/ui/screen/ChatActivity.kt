@@ -1,6 +1,5 @@
 package com.example.batteryinfo.ui.screen
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -23,8 +22,10 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.example.batteryinfo.R
 import com.example.batteryinfo.ai.ChatClient
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
@@ -32,7 +33,7 @@ import com.example.batteryinfo.update.UpdateChecker
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
-class ChatActivity : Activity() {
+class ChatActivity : BaseActivity() {
 
     private lateinit var palette: AppPalette
     private lateinit var messagesLayout: LinearLayout
@@ -46,7 +47,7 @@ class ChatActivity : Activity() {
         super.onCreate(savedInstanceState)
         palette = appPalette(isDark)
 
-        actionBar?.title = "Помощник"
+        actionBar?.title = getString(R.string.chat_title)
         actionBar?.setDisplayHomeAsUpEnabled(true)
 
         val root = LinearLayout(this).apply {
@@ -68,7 +69,7 @@ class ChatActivity : Activity() {
         }
 
         inputField = EditText(this).apply {
-            hint = "Спросите про планы или изменения…"
+            hint = getString(R.string.chat_input_hint)
             textSize = 15f
             maxLines = 4
             setTextColor(palette.textPrimary)
@@ -122,10 +123,7 @@ class ChatActivity : Activity() {
 
         setContentView(root)
 
-        addMessage(
-            "Привет! Я мини-помощник BatteryInfo. Могу рассказать о планах, последних изменениях и контактах разработчика.",
-            false
-        )
+        addMessage(getString(R.string.chat_greeting), false)
         showStartSuggestions()
     }
 
@@ -135,7 +133,7 @@ class ChatActivity : Activity() {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(Menu.NONE, MENU_CONTACT, Menu.NONE, "Связаться")
+        menu.add(Menu.NONE, MENU_CONTACT, Menu.NONE, getString(R.string.chat_menu_contact))
         return true
     }
 
@@ -155,45 +153,52 @@ class ChatActivity : Activity() {
         val text = inputField.text.toString().trim()
         if (text.isEmpty()) return
         inputField.setText("")
+        sendInternal(text, text)
+    }
 
-        if (text.equals(SECRET_ADMIN_WORD, ignoreCase = true) ||
-            text.equals("#$SECRET_ADMIN_WORD", ignoreCase = true)
+    /** Отправляет каноническую команду, но показывает пользователю локализованный текст. */
+    private fun sendCommand(command: String, display: String) {
+        sendInternal(command, display)
+    }
+
+    private fun sendInternal(command: String, display: String) {
+        if (command.equals(SECRET_ADMIN_WORD, ignoreCase = true) ||
+            command.equals("#$SECRET_ADMIN_WORD", ignoreCase = true)
         ) {
             startActivity(Intent(this, AdminActivity::class.java))
             return
         }
 
-        addMessage(text, true)
-        val typingRow = addMessage("Печатает…", false)
+        addMessage(display, true)
+        val typingRow = addMessage(getString(R.string.chat_typing), false)
 
         executor.execute {
-            val reply = ChatClient.reply(this, text)
+            val reply = ChatClient.reply(this, command)
             runOnUiThread {
                 messagesLayout.removeView(typingRow)
                 addMessage(reply, false)
-                showSuggestionsFor(text, reply)
+                showSuggestionsFor(command, reply)
             }
         }
-    }
-
-    private fun sendText(text: String) {
-        inputField.setText(text)
-        sendMessage()
     }
 
     private fun showStartSuggestions() {
         showSuggestions(
             listOf(
-                "Что нового?" to { sendText("что нового?") },
-                "Показать заряд" to { sendText("показать заряд") },
-                "Проверить обновления" to {
+                getString(R.string.chip_whats_new) to {
+                    sendCommand("что нового?", getString(R.string.chip_whats_new))
+                },
+                getString(R.string.chip_show_battery) to {
+                    sendCommand("показать заряд", getString(R.string.chip_show_battery))
+                },
+                getString(R.string.chip_check_updates) to {
                     UpdateChecker.check(this, silentIfUpToDate = false, force = true)
                 },
-                "Открыть настройки" to {
+                getString(R.string.chip_open_settings) to {
                     startActivity(Intent(this, SettingsActivity::class.java))
                 },
-                "Связаться с разработчиком" to { showContacts() },
-                "API-ключи" to {
+                getString(R.string.chip_contact_dev) to { showContacts() },
+                getString(R.string.chip_api_keys) to {
                     startActivity(Intent(this, ApiKeysHelpActivity::class.java))
                 }
             )
@@ -204,40 +209,60 @@ class ChatActivity : Activity() {
         val q = question.lowercase()
         val r = reply.lowercase()
         val chips = when {
-            q.contains("ключ") || r.contains("api") || r.contains("ключ") -> listOf(
-                "Как получить ключ?" to {
+            q.contains("ключ") || q.contains("key") || q.contains("բանալի") ||
+                    r.contains("api") || r.contains("ключ") || r.contains("key") -> listOf(
+                getString(R.string.chip_get_key) to {
                     startActivity(Intent(this, ApiKeysHelpActivity::class.java))
                 },
-                "Настройки AI" to {
+                getString(R.string.chip_ai_settings) to {
                     startActivity(Intent(this, SettingsActivity::class.java))
                 },
-                "Что нового?" to { sendText("что нового?") }
+                getString(R.string.chip_whats_new) to {
+                    sendCommand("что нового?", getString(R.string.chip_whats_new))
+                }
             )
-            q.contains("план") || r.contains("планируется") -> listOf(
-                "Что нового?" to { sendText("что нового?") },
-                "Связаться" to { showContacts() },
-                "Настройки" to {
+            q.contains("план") || q.contains("plan") || q.contains("պլան") ||
+                    r.contains("планируется") || r.contains("plan") -> listOf(
+                getString(R.string.chip_whats_new) to {
+                    sendCommand("что нового?", getString(R.string.chip_whats_new))
+                },
+                getString(R.string.chip_contact) to { showContacts() },
+                getString(R.string.chip_settings) to {
                     startActivity(Intent(this, SettingsActivity::class.java))
                 }
             )
-            q.contains("нов") || r.contains("обновлен") || r.contains("изменен") -> listOf(
-                "Что планируется?" to { sendText("что планируется?") },
-                "Связаться" to { showContacts() },
-                "Настройки" to {
+            q.contains("нов") || q.contains("new") || q.contains("նոր") ||
+                    r.contains("обновлен") || r.contains("изменен") ||
+                    r.contains("update") || r.contains("change") -> listOf(
+                getString(R.string.chip_roadmap) to {
+                    sendCommand("что планируется?", getString(R.string.chip_roadmap))
+                },
+                getString(R.string.chip_contact) to { showContacts() },
+                getString(R.string.chip_settings) to {
                     startActivity(Intent(this, SettingsActivity::class.java))
                 }
             )
-            r.contains("связаться") || r.contains("контакт") -> listOf(
-                "Что нового?" to { sendText("что нового?") },
-                "Что планируется?" to { sendText("что планируется?") },
-                "Настройки" to {
+            q.contains("связ") || q.contains("contact") || q.contains("կապ") ||
+                    r.contains("связаться") || r.contains("контакт") ||
+                    r.contains("contact") -> listOf(
+                getString(R.string.chip_whats_new) to {
+                    sendCommand("что нового?", getString(R.string.chip_whats_new))
+                },
+                getString(R.string.chip_roadmap) to {
+                    sendCommand("что планируется?", getString(R.string.chip_roadmap))
+                },
+                getString(R.string.chip_settings) to {
                     startActivity(Intent(this, SettingsActivity::class.java))
                 }
             )
             else -> listOf(
-                "Что нового?" to { sendText("что нового?") },
-                "Что планируется?" to { sendText("что планируется?") },
-                "Связаться с разработчиком" to { showContacts() }
+                getString(R.string.chip_whats_new) to {
+                    sendCommand("что нового?", getString(R.string.chip_whats_new))
+                },
+                getString(R.string.chip_roadmap) to {
+                    sendCommand("что планируется?", getString(R.string.chip_roadmap))
+                },
+                getString(R.string.chip_contact_dev) to { showContacts() }
             )
         }
         showSuggestions(chips)
@@ -308,9 +333,13 @@ class ChatActivity : Activity() {
     }
 
     private fun showMessageActions(message: String) {
-        val items = arrayOf("Копировать", "Спросить по фрагменту", "Поделиться")
+        val items = arrayOf(
+            getString(R.string.msg_action_copy),
+            getString(R.string.msg_action_ask_fragment),
+            getString(R.string.msg_action_share)
+        )
         AlertDialog.Builder(this)
-            .setTitle("Сообщение")
+            .setTitle(getString(R.string.msg_actions_title))
             .setItems(items) { _, which ->
                 when (which) {
                     0 -> copyToClipboard(message)
@@ -324,12 +353,12 @@ class ChatActivity : Activity() {
     private fun copyToClipboard(text: String) {
         val clipboard = getSystemService(ClipboardManager::class.java)
         clipboard?.setPrimaryClip(ClipData.newPlainText("BatteryInfo", text))
-        Toast.makeText(this, "Скопировано", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, getString(R.string.msg_copied), Toast.LENGTH_SHORT).show()
     }
 
     private fun askAboutFragment(text: String) {
         val fragment = text.take(300).replace("\n", " ")
-        inputField.setText("По фрагменту: «$fragment»\nВопрос: ")
+        inputField.setText(getString(R.string.msg_quote_prefix, fragment))
         inputField.requestFocus()
         inputField.setSelection(inputField.text.length)
     }
@@ -341,7 +370,7 @@ class ChatActivity : Activity() {
                     type = "text/plain"
                     putExtra(Intent.EXTRA_TEXT, text)
                 },
-                "Поделиться"
+                getString(R.string.msg_action_share)
             )
         )
     }
@@ -362,8 +391,8 @@ class ChatActivity : Activity() {
 
         if (platforms.isEmpty()) {
             AlertDialog.Builder(this)
-                .setTitle("Связаться")
-                .setMessage("Контакты пока не настроены.")
+                .setTitle(getString(R.string.contacts_title))
+                .setMessage(getString(R.string.contacts_empty))
                 .setPositiveButton(android.R.string.ok, null)
                 .show()
             return
@@ -371,7 +400,7 @@ class ChatActivity : Activity() {
 
         val names = platforms.map { it.first }.toTypedArray()
         AlertDialog.Builder(this)
-            .setTitle("Связаться с разработчиком")
+            .setTitle(getString(R.string.contacts_dev_title))
             .setItems(names) { _, which -> openLink(platforms[which].second) }
             .show()
     }
@@ -385,7 +414,7 @@ class ChatActivity : Activity() {
             }
             startActivity(Intent(Intent.ACTION_VIEW, uri))
         } catch (_: Exception) {
-            Toast.makeText(this, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.link_open_failed), Toast.LENGTH_SHORT).show()
         }
     }
 

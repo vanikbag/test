@@ -1,6 +1,5 @@
 package com.example.batteryinfo.ui.screen
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.res.ColorStateList
 import android.graphics.Typeface
@@ -16,12 +15,14 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.example.batteryinfo.R
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
 
-class AdminActivity : Activity() {
+class AdminActivity : BaseActivity() {
 
     private lateinit var palette: AppPalette
 
@@ -30,11 +31,11 @@ class AdminActivity : Activity() {
         super.onCreate(savedInstanceState)
         palette = appPalette(isDark)
 
-        actionBar?.title = "Админ-панель"
+        actionBar?.title = getString(R.string.admin_title)
         actionBar?.setDisplayHomeAsUpEnabled(true)
 
         setContentView(TextView(this).apply {
-            text = "Проверка доступа…"
+            text = getString(R.string.admin_checking)
             setTextColor(palette.textSecondary)
             setBackgroundColor(palette.background)
         })
@@ -65,42 +66,50 @@ class AdminActivity : Activity() {
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
         }
         AlertDialog.Builder(this)
-            .setTitle("Введите PIN")
+            .setTitle(getString(R.string.admin_enter_pin))
             .setView(input)
             .setCancelable(false)
-            .setPositiveButton("Войти") { _, _ ->
+            .setPositiveButton(getString(R.string.admin_login)) { _, _ ->
                 if (input.text.toString() == savedPin) {
                     showPanel()
                 } else {
-                    Toast.makeText(this, "Неверный PIN", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.admin_wrong_pin),
+                        Toast.LENGTH_SHORT
+                    ).show()
                     finish()
                 }
             }
-            .setNegativeButton("Отмена") { _, _ -> finish() }
+            .setNegativeButton(getString(R.string.cancel)) { _, _ -> finish() }
             .show()
     }
 
     private fun promptNewPin() {
         val input = EditText(this).apply {
-            hint = "Новый PIN (минимум 4 цифры)"
+            hint = getString(R.string.admin_new_pin_hint)
             inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
         }
         AlertDialog.Builder(this)
-            .setTitle("Придумайте PIN")
-            .setMessage("PIN защищает админ-панель приложения.")
+            .setTitle(getString(R.string.admin_create_pin))
+            .setMessage(getString(R.string.admin_pin_note))
             .setView(input)
             .setCancelable(false)
-            .setPositiveButton("Сохранить") { _, _ ->
+            .setPositiveButton(getString(R.string.save)) { _, _ ->
                 val pin = input.text.toString().trim()
                 if (pin.length < 4) {
-                    Toast.makeText(this, "PIN должен содержать минимум 4 цифры", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(
+                        this,
+                        getString(R.string.admin_pin_too_short),
+                        Toast.LENGTH_SHORT
+                    ).show()
                     promptNewPin()
                 } else {
                     AppSettings.setAdminPin(this, pin)
                     showPanel()
                 }
             }
-            .setNegativeButton("Отмена") { _, _ -> finish() }
+            .setNegativeButton(getString(R.string.cancel)) { _, _ -> finish() }
             .show()
     }
 
@@ -110,45 +119,50 @@ class AdminActivity : Activity() {
             setPadding(dp(16), dp(8), dp(16), dp(24))
         }
 
-        addSection(content, "Объявление и планы")
+        addSection(content, getString(R.string.admin_section_announcements))
         val announcement = addField(
             content,
-            "Объявление для пользователей",
+            getString(R.string.admin_field_announcement),
             AppSettings.announcement(this),
             multiline = true
         )
         val roadmap = addField(
             content,
-            "Планы развития (roadmap)",
+            getString(R.string.admin_field_roadmap),
             AppSettings.roadmap(this),
             multiline = true
         )
 
-        addSection(content, "Контакты разработчика")
+        addSection(content, getString(R.string.admin_section_contacts))
         val github = addField(content, "GitHub", AppSettings.contactGithub(this))
         val telegram = addField(content, "Telegram", AppSettings.contactTelegram(this))
         val email = addField(content, "Email", AppSettings.contactEmail(this))
         val vk = addField(content, "VK", AppSettings.contactVk(this))
         val discord = addField(content, "Discord", AppSettings.contactDiscord(this))
 
-        addSection(content, "Обновления")
+        addSection(content, getString(R.string.section_updates))
         val githubRepo = addField(
             content,
-            "GitHub-репозиторий (owner/name)",
+            getString(R.string.admin_field_repo),
             AppSettings.githubRepo(this).ifBlank { "vanikbag/test" }
         )
         val githubToken = addField(
             content,
-            "GitHub-токен (нужен для приватного репозитория)",
+            getString(R.string.admin_field_token),
             AppSettings.githubToken(this),
             password = true
         )
 
-        addSection(content, "Безопасность")
-        val pin = addField(content, "Новый PIN (пусто — не менять)", "", password = true)
+        addSection(content, getString(R.string.admin_section_security))
+        val pin = addField(
+            content,
+            getString(R.string.admin_field_new_pin),
+            "",
+            password = true
+        )
 
         val saveButton = Button(this).apply {
-            text = "Сохранить"
+            text = getString(R.string.save)
             textSize = 15f
             setTextColor(0xFFFFFFFF.toInt())
             backgroundTintList = ColorStateList.valueOf(palette.accent)
@@ -165,7 +179,11 @@ class AdminActivity : Activity() {
                 if (pin.text.isNotBlank()) {
                     AppSettings.setAdminPin(this@AdminActivity, pin.text.toString().trim())
                 }
-                Toast.makeText(this@AdminActivity, "Сохранено", Toast.LENGTH_SHORT).show()
+                Toast.makeText(
+                    this@AdminActivity,
+                    getString(R.string.saved),
+                    Toast.LENGTH_SHORT
+                ).show()
                 finish()
             }
         }

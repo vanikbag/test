@@ -1,6 +1,5 @@
 package com.example.batteryinfo.ui.screen
 
-import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -22,18 +21,21 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.example.batteryinfo.BuildConfig
+import com.example.batteryinfo.R
 import com.example.batteryinfo.ai.AiProviders
 import com.example.batteryinfo.ai.ApiKeyGuides
 import com.example.batteryinfo.ai.ChatClient
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.WhatsNew
 import com.example.batteryinfo.ui.theme.AppPalette
+import com.example.batteryinfo.ui.theme.LanguagePrefs
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.ThemePrefs
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.update.UpdateChecker
 
-class SettingsActivity : Activity() {
+class SettingsActivity : BaseActivity() {
 
     private lateinit var palette: AppPalette
     private lateinit var themeValue: TextView
@@ -48,7 +50,7 @@ class SettingsActivity : Activity() {
         super.onCreate(savedInstanceState)
         palette = appPalette(isDark)
 
-        actionBar?.title = "Настройки"
+        actionBar?.title = getString(R.string.settings_title)
         actionBar?.setDisplayHomeAsUpEnabled(true)
 
         buildUi()
@@ -75,37 +77,60 @@ class SettingsActivity : Activity() {
             setPadding(dp(16), dp(8), dp(16), dp(24))
         }
 
-        addSection(content, "Оформление")
+        addSection(content, getString(R.string.section_appearance))
         val themeCard = createCard()
-        themeValue = addRow(themeCard, "Тема", themeLabel(ThemePrefs.getThemeMode(this))) {
+        themeValue = addRow(
+            themeCard,
+            getString(R.string.settings_theme),
+            themeLabel(ThemePrefs.getThemeMode(this))
+        ) {
             showThemeDialog()
         }
         content.addView(themeCard, matchWrap(bottom = 8))
 
-        addSection(content, "Обновления")
+        addSection(content, getString(R.string.section_language))
+        val languageCard = createCard()
+        addRow(
+            languageCard,
+            getString(R.string.settings_language),
+            LanguagePrefs.label(LanguagePrefs.get(this))
+        ) {
+            showLanguageDialog()
+        }
+        content.addView(languageCard, matchWrap(bottom = 8))
+
+        addSection(content, getString(R.string.section_updates))
         val updateCard = createCard()
-        addRow(updateCard, "Проверить обновления", "Версия ${BuildConfig.VERSION_NAME}") {
+        addRow(
+            updateCard,
+            getString(R.string.settings_check_updates),
+            getString(R.string.version_label, BuildConfig.VERSION_NAME)
+        ) {
             UpdateChecker.check(this, silentIfUpToDate = false, force = true)
         }
         addDivider(updateCard)
-        addRow(updateCard, "Что нового", "Последние обновления") {
+        addRow(
+            updateCard,
+            getString(R.string.settings_whats_new),
+            getString(R.string.settings_latest_updates)
+        ) {
             WhatsNew.show(this)
         }
         content.addView(updateCard, matchWrap(bottom = 8))
 
-        addSection(content, "AI-помощник")
+        addSection(content, getString(R.string.section_ai))
         val aiCard = createCard()
-        providerValue = addRow(aiCard, "Провайдер", currentProvider().title) {
+        providerValue = addRow(aiCard, getString(R.string.settings_provider), currentProvider().title) {
             showProviderDialog()
         }
         addDivider(aiCard)
-        modelValue = addRow(aiCard, "Модель", currentModel()) {
+        modelValue = addRow(aiCard, getString(R.string.settings_model), currentModel()) {
             showModelDialog()
         }
         addDivider(aiCard)
 
         apiKeyField = EditText(this).apply {
-            hint = "API ключ"
+            hint = getString(R.string.settings_api_key_hint)
             textSize = 15f
             setText(AppSettings.apiKey(this@SettingsActivity))
             setTextColor(palette.textPrimary)
@@ -134,7 +159,7 @@ class SettingsActivity : Activity() {
 
         addDivider(aiCard)
         val checkButton = Button(this).apply {
-            text = "Проверить ключ и загрузить модели"
+            text = getString(R.string.settings_check_key)
             textSize = 14f
             setTextColor(0xFFFFFFFF.toInt())
             backgroundTintList = ColorStateList.valueOf(palette.accent)
@@ -151,18 +176,26 @@ class SettingsActivity : Activity() {
         })
 
         addDivider(aiCard)
-        apiGuideValue = addRow(aiCard, "Как получить ключ?", currentProvider().title) {
+        apiGuideValue = addRow(
+            aiCard,
+            getString(R.string.settings_how_to_get_key),
+            currentProvider().title
+        ) {
             showApiKeyGuideDialog()
         }
         addDivider(aiCard)
-        addRow(aiCard, "Справка по API-ключам", "Все провайдеры") {
+        addRow(
+            aiCard,
+            getString(R.string.settings_api_help),
+            getString(R.string.settings_all_providers)
+        ) {
             startActivity(Intent(this, ApiKeysHelpActivity::class.java))
         }
 
         content.addView(aiCard, matchWrap(bottom = 8))
 
         content.addView(TextView(this).apply {
-            text = "Ключ хранится только на этом устройстве."
+            text = getString(R.string.settings_key_note)
             textSize = 12f
             setTextColor(palette.textSecondary)
             setPadding(dp(4), dp(4), dp(4), 0)
@@ -175,19 +208,41 @@ class SettingsActivity : Activity() {
     }
 
     private fun themeLabel(mode: String): String = when (mode) {
-        ThemePrefs.THEME_LIGHT -> "Светлая"
-        ThemePrefs.THEME_DARK -> "Тёмная"
-        else -> "Системная"
+        ThemePrefs.THEME_LIGHT -> getString(R.string.theme_light)
+        ThemePrefs.THEME_DARK -> getString(R.string.theme_dark)
+        else -> getString(R.string.theme_system)
     }
 
     private fun showThemeDialog() {
         val values = arrayOf(ThemePrefs.THEME_SYSTEM, ThemePrefs.THEME_LIGHT, ThemePrefs.THEME_DARK)
-        val labels = arrayOf("Системная", "Светлая", "Тёмная")
+        val labels = arrayOf(
+            getString(R.string.theme_system),
+            getString(R.string.theme_light),
+            getString(R.string.theme_dark)
+        )
         val current = values.indexOf(ThemePrefs.getThemeMode(this)).coerceAtLeast(0)
         AlertDialog.Builder(this)
-            .setTitle("Тема")
+            .setTitle(getString(R.string.settings_theme))
             .setSingleChoiceItems(labels, current) { dialog, which ->
                 ThemePrefs.setThemeMode(this, values[which])
+                dialog.dismiss()
+                recreate()
+            }
+            .show()
+    }
+
+    private fun showLanguageDialog() {
+        val values = arrayOf(
+            LanguagePrefs.LANG_RU,
+            LanguagePrefs.LANG_EN,
+            LanguagePrefs.LANG_HY
+        )
+        val labels = values.map { LanguagePrefs.label(it) }.toTypedArray()
+        val current = values.indexOf(LanguagePrefs.get(this)).coerceAtLeast(0)
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.settings_language))
+            .setSingleChoiceItems(labels, current) { dialog, which ->
+                LanguagePrefs.set(this, values[which])
                 dialog.dismiss()
                 recreate()
             }
@@ -207,7 +262,7 @@ class SettingsActivity : Activity() {
         val titles = providers.map { it.title }.toTypedArray()
         val current = providers.indexOfFirst { it.id == AppSettings.aiProvider(this) }.coerceAtLeast(0)
         AlertDialog.Builder(this)
-            .setTitle("AI-провайдер")
+            .setTitle(getString(R.string.settings_provider_dialog))
             .setSingleChoiceItems(titles, current) { dialog, which ->
                 AppSettings.setAiProvider(this, providers[which].id)
                 AppSettings.setAiModel(this, "")
@@ -222,7 +277,7 @@ class SettingsActivity : Activity() {
         val models = fetchedModels.ifEmpty { currentProvider().models }
         val current = models.indexOf(currentModel()).coerceAtLeast(0)
         AlertDialog.Builder(this)
-            .setTitle("Модель")
+            .setTitle(getString(R.string.settings_model_dialog))
             .setSingleChoiceItems(models.toTypedArray(), current) { dialog, which ->
                 AppSettings.setAiModel(this, models[which])
                 dialog.dismiss()
@@ -240,17 +295,21 @@ class SettingsActivity : Activity() {
     private fun checkApiKey() {
         val key = apiKeyField.text.toString().trim()
         if (key.isBlank()) {
-            Toast.makeText(this, "Сначала введите API-ключ", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.settings_enter_key_first), Toast.LENGTH_SHORT).show()
             return
         }
         val provider = currentProvider()
-        Toast.makeText(this, "Проверяю ключ ${provider.title}…", Toast.LENGTH_SHORT).show()
+        Toast.makeText(
+            this,
+            getString(R.string.settings_checking_key, provider.title),
+            Toast.LENGTH_SHORT
+        ).show()
         Thread {
             val result = ChatClient.checkApiKey(this, key)
             runOnUiThread {
                 if (result.success) fetchedModels = result.models
                 AlertDialog.Builder(this)
-                    .setTitle("Проверка API-ключа")
+                    .setTitle(getString(R.string.settings_key_check_title))
                     .setMessage(result.message)
                     .setPositiveButton(android.R.string.ok, null)
                     .show()
@@ -261,23 +320,25 @@ class SettingsActivity : Activity() {
     private fun showApiKeyGuideDialog() {
         val provider = currentProvider()
         val guide = ApiKeyGuides.byProvider(provider.id)
+        val steps = resources.getStringArray(guide.stepsRes)
+        val tip = getString(guide.tipRes)
         val message = buildString {
-            guide.steps.forEachIndexed { index, step ->
+            steps.forEachIndexed { index, step ->
                 append("${index + 1}. ").append(step).append("\n")
             }
-            if (guide.tip.isNotBlank()) {
-                append("\n").append(guide.tip)
+            if (tip.isNotBlank()) {
+                append("\n").append(tip)
             }
         }.trim()
 
         AlertDialog.Builder(this)
-            .setTitle("Ключ ${provider.title}")
+            .setTitle(getString(R.string.settings_key_for_provider, provider.title))
             .setMessage(message)
-            .setPositiveButton("Открыть сайт") { _, _ -> openUrl(guide.url) }
-            .setNeutralButton("Все провайдеры") { _, _ ->
+            .setPositiveButton(getString(R.string.open_site)) { _, _ -> openUrl(guide.url) }
+            .setNeutralButton(getString(R.string.settings_all_providers)) { _, _ ->
                 startActivity(Intent(this, ApiKeysHelpActivity::class.java))
             }
-            .setNegativeButton("Закрыть", null)
+            .setNegativeButton(getString(R.string.close), null)
             .show()
     }
 
@@ -285,7 +346,7 @@ class SettingsActivity : Activity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: Exception) {
-            Toast.makeText(this, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.link_open_failed), Toast.LENGTH_SHORT).show()
         }
     }
 

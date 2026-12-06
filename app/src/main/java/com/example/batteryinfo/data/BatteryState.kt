@@ -5,14 +5,15 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.os.BatteryManager
+import com.example.batteryinfo.R
 
 data class BatteryInfo(
     val level: Int = 0,
     val isCharging: Boolean = false,
-    val chargingSource: String = "Неизвестно",
+    val chargingSource: String = "",
     val temperature: Float = 0f,
     val voltage: Int = 0,
-    val health: String = "Неизвестно"
+    val health: String = ""
 )
 
 /** Разбор состояния батареи из системного интента. */
@@ -20,10 +21,14 @@ object BatteryStatus {
 
     fun read(context: Context): BatteryInfo {
         val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-        return intent?.let { parse(it) } ?: BatteryInfo()
+        return intent?.let { parse(context, it) }
+            ?: BatteryInfo(
+                chargingSource = context.getString(R.string.battery_unknown),
+                health = context.getString(R.string.battery_unknown)
+            )
     }
 
-    fun parse(intent: Intent): BatteryInfo {
+    fun parse(context: Context, intent: Intent): BatteryInfo {
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
         val batteryPercent = if (level >= 0 && scale > 0) {
@@ -38,10 +43,11 @@ object BatteryStatus {
 
         val plugged = intent.getIntExtra(BatteryManager.EXTRA_PLUGGED, -1)
         val source = when (plugged) {
-            BatteryManager.BATTERY_PLUGGED_AC -> "З/У (Сеть)"
-            BatteryManager.BATTERY_PLUGGED_USB -> "USB"
-            BatteryManager.BATTERY_PLUGGED_WIRELESS -> "Беспроводная"
-            else -> "Не заряжается"
+            BatteryManager.BATTERY_PLUGGED_AC -> context.getString(R.string.battery_source_ac)
+            BatteryManager.BATTERY_PLUGGED_USB -> context.getString(R.string.battery_source_usb)
+            BatteryManager.BATTERY_PLUGGED_WIRELESS ->
+                context.getString(R.string.battery_source_wireless)
+            else -> context.getString(R.string.battery_source_none)
         }
 
         val rawTemperature = intent.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0)
@@ -54,11 +60,13 @@ object BatteryStatus {
             BatteryManager.BATTERY_HEALTH_UNKNOWN
         )
         val health = when (healthExtra) {
-            BatteryManager.BATTERY_HEALTH_GOOD -> "Хорошее"
-            BatteryManager.BATTERY_HEALTH_OVERHEAT -> "Перегрев"
-            BatteryManager.BATTERY_HEALTH_DEAD -> "Мертва"
-            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE -> "Перенапряжение"
-            else -> "Нормальное"
+            BatteryManager.BATTERY_HEALTH_GOOD -> context.getString(R.string.battery_health_good)
+            BatteryManager.BATTERY_HEALTH_OVERHEAT ->
+                context.getString(R.string.battery_health_overheat)
+            BatteryManager.BATTERY_HEALTH_DEAD -> context.getString(R.string.battery_health_dead)
+            BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE ->
+                context.getString(R.string.battery_health_overvoltage)
+            else -> context.getString(R.string.battery_health_normal)
         }
 
         return BatteryInfo(
@@ -84,7 +92,7 @@ class BatteryStateMonitor(private val context: Context) {
     private val batteryReceiver = object : BroadcastReceiver() {
         override fun onReceive(receiverContext: Context?, intent: Intent?) {
             val batteryIntent = intent ?: return
-            listener?.onBatteryInfoChanged(BatteryStatus.parse(batteryIntent))
+            listener?.onBatteryInfoChanged(BatteryStatus.parse(context, batteryIntent))
         }
     }
 
@@ -97,7 +105,7 @@ class BatteryStateMonitor(private val context: Context) {
         isRegistered = true
 
         stickyIntent?.let {
-            listener.onBatteryInfoChanged(BatteryStatus.parse(it))
+            listener.onBatteryInfoChanged(BatteryStatus.parse(context, it))
         }
     }
 

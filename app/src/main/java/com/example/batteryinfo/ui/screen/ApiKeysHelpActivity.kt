@@ -1,6 +1,5 @@
 package com.example.batteryinfo.ui.screen
 
-import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.ColorStateList
@@ -16,13 +15,15 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.example.batteryinfo.R
 import com.example.batteryinfo.ai.AiProviders
 import com.example.batteryinfo.ai.ApiKeyGuides
+import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
 
-class ApiKeysHelpActivity : Activity() {
+class ApiKeysHelpActivity : BaseActivity() {
 
     private lateinit var palette: AppPalette
 
@@ -31,7 +32,7 @@ class ApiKeysHelpActivity : Activity() {
         super.onCreate(savedInstanceState)
         palette = appPalette(isDark)
 
-        actionBar?.title = "API-ключи"
+        actionBar?.title = getString(R.string.api_keys_title)
         actionBar?.setDisplayHomeAsUpEnabled(true)
 
         val content = LinearLayout(this).apply {
@@ -40,9 +41,7 @@ class ApiKeysHelpActivity : Activity() {
         }
 
         content.addView(TextView(this).apply {
-            text = "Ключ хранится только на этом устройстве и отправляется только " +
-                    "выбранному AI-провайдеру. Выберите провайдера в настройках, " +
-                    "получите ключ по инструкции ниже и вставьте его в поле «API ключ»."
+            text = getString(R.string.api_help_intro)
             textSize = 13f
             setTextColor(palette.textSecondary)
             setPadding(dp(4), dp(4), dp(4), dp(12))
@@ -96,22 +95,25 @@ class ApiKeysHelpActivity : Activity() {
                 setImageResource(imageId)
                 adjustViewBounds = true
                 scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = "Иллюстрация: получение API-ключа ${provider.title}"
+                contentDescription = getString(R.string.api_help_image_desc, provider.title)
             }, matchWrap(top = 12, bottom = 8))
         }
 
-        guide.steps.forEachIndexed { index, step ->
-            card.addView(TextView(this).apply {
-                text = "${index + 1}. $step"
-                textSize = 14f
-                setTextColor(palette.textPrimary)
-                setPadding(0, dp(4), 0, dp(4))
-            })
+        guide.stepsRes.let { stepsRes ->
+            resources.getStringArray(stepsRes).forEachIndexed { index, step ->
+                card.addView(TextView(this).apply {
+                    text = "${index + 1}. $step"
+                    textSize = 14f
+                    setTextColor(palette.textPrimary)
+                    setPadding(0, dp(4), 0, dp(4))
+                })
+            }
         }
 
-        if (guide.tip.isNotBlank()) {
+        val tip = getString(guide.tipRes)
+        if (tip.isNotBlank()) {
             card.addView(TextView(this).apply {
-                text = guide.tip
+                text = tip
                 textSize = 13f
                 setTextColor(palette.textSecondary)
                 setPadding(0, dp(8), 0, 0)
@@ -119,7 +121,7 @@ class ApiKeysHelpActivity : Activity() {
         }
 
         card.addView(Button(this).apply {
-            text = "Открыть сайт"
+            text = getString(R.string.open_site)
             textSize = 14f
             setTextColor(0xFFFFFFFF.toInt())
             backgroundTintList = ColorStateList.valueOf(palette.accent)
@@ -133,7 +135,7 @@ class ApiKeysHelpActivity : Activity() {
         try {
             startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
         } catch (_: ActivityNotFoundException) {
-            Toast.makeText(this, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, getString(R.string.link_open_failed), Toast.LENGTH_SHORT).show()
         }
     }
 

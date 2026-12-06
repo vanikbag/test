@@ -1,11 +1,13 @@
 package com.example.batteryinfo.ai
 
 import android.content.Context
+import com.example.batteryinfo.R
 import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.data.BatteryEstimator
 import com.example.batteryinfo.data.BatteryStatus
 import com.example.batteryinfo.data.Changelog
 import com.example.batteryinfo.data.GitHubReleases
+import com.example.batteryinfo.ui.theme.LanguagePrefs
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -25,21 +27,18 @@ object ChatClient {
 
         return when (val result = askAi(context, userMessage, apiKey)) {
             is AiResult.Ok -> result.text
-            is AiResult.Error ->
-                "Не удалось получить ответ от AI.\n${result.message}\n\n" +
-                        "Проверьте API-ключ, выбранную модель и интернет " +
-                        "(Настройки → AI-помощник)."
+            is AiResult.Error -> context.getString(R.string.ai_error_with_reason, result.message)
         }
     }
 
     private fun noApiKeyAnswer(context: Context): String {
         val announcement = AppSettings.announcement(context)
-        val prefix = if (announcement.isBlank()) "" else "Объявление: $announcement\n\n"
-        return prefix +
-                "Этого нет в моей локальной базе знаний.\n\n" +
-                "Добавьте API-ключ AI-провайдера в настройках (Настройки → AI-помощник) " +
-                "для полного функционала — тогда я смогу отвечать на любые вопросы.\n\n" +
-                "Пока я умею рассказывать про обновления, планы и контакты разработчика."
+        val prefix = if (announcement.isBlank()) {
+            ""
+        } else {
+            context.getString(R.string.announcement_prefix, announcement)
+        }
+        return prefix + context.getString(R.string.ai_no_key)
     }
 
     private sealed class AiResult {
@@ -84,7 +83,7 @@ object ChatClient {
                     ?.bufferedReader()
                     ?.use { it.readText() }
                     .orEmpty()
-                return AiResult.Error(describeAiError(code, errorBody))
+                return AiResult.Error(describeAiError(context, code, errorBody))
             }
 
             val response = http.inputStream.bufferedReader().use { it.readText() }
@@ -94,12 +93,12 @@ object ChatClient {
                 .getJSONObject("message")
                 .optString("content")
             if (content.isBlank()) {
-                AiResult.Error("Провайдер вернул пустой ответ.")
+                AiResult.Error(context.getString(R.string.ai_empty_response))
             } else {
                 AiResult.Ok(content)
             }
         } catch (e: Exception) {
-            AiResult.Error("Ошибка сети: ${e.message ?: e.javaClass.simpleName}")
+            AiResult.Error(context.getString(R.string.ai_network_error, e.message ?: e.javaClass.simpleName))
         } finally {
             connection?.disconnect()
         }
@@ -134,24 +133,35 @@ object ChatClient {
                     ?.bufferedReader()
                     ?.use { it.readText() }
                     .orEmpty()
-                KeyCheck(false, "Ключ не работает.\n${describeAiError(code, errorBody)}", emptyList())
+                KeyCheck(
+                    false,
+                    context.getString(R.string.key_check_failed, describeAiError(context, code, errorBody)),
+                    emptyList()
+                )
             } else {
                 val body = http.inputStream.bufferedReader().use { it.readText() }
                 val models = parseModels(body)
                 if (models.isNotEmpty()) {
                     KeyCheck(
                         true,
-                        "Ключ работает. Провайдер ${provider.title}, доступно моделей: ${models.size}.",
+                        context.getString(R.string.key_check_ok_models, provider.title, models.size),
                         models
                     )
                 } else {
-                    KeyCheck(true, "Ключ принят провайдером ${provider.title}.", emptyList())
+                    KeyCheck(
+                        true,
+                        context.getString(R.string.key_check_ok, provider.title),
+                        emptyList()
+                    )
                 }
             }
         } catch (e: Exception) {
             KeyCheck(
                 false,
-                "Не удалось проверить ключ: ${e.message ?: e.javaClass.simpleName}",
+                context.getString(
+                    R.string.key_check_error,
+                    e.message ?: e.javaClass.simpleName
+                ),
                 emptyList()
             )
         } finally {
@@ -170,21 +180,21 @@ object ChatClient {
         }
     }
 
-    private fun describeAiError(code: Int, body: String): String {
+    private fun describeAiError(context: Context, code: Int, body: String): String {
         val detail = try {
             JSONObject(body).optJSONObject("error")?.optString("message").orEmpty()
         } catch (_: Exception) {
             ""
         }
         val hint = when (code) {
-            401, 403 -> "Ключ отклонён провайдером."
-            404 -> "Модель или адрес API не найдены."
-            429 -> "Превышен лимит запросов."
-            in 500..599 -> "Ошибка на стороне провайдера."
+            401, 403 -> context.getString(R.string.ai_hint_key_rejected)
+            404 -> context.getString(R.string.ai_hint_model_not_found)
+            429 -> context.getString(R.string.ai_hint_rate_limit)
+            in 500..599 -> context.getString(R.string.ai_hint_provider_error)
             else -> ""
         }
         return buildString {
-            append("HTTP $code")
+            append("HTTP ").append(code)
             if (detail.isNotBlank()) append(": ").append(detail)
             if (hint.isNotBlank()) append("\n").append(hint)
         }
@@ -193,52 +203,63 @@ object ChatClient {
     private fun systemPrompt(context: Context): String {
         val roadmap = AppSettings.roadmap(context).ifBlank { "не опубликованы" }
         val announcement = AppSettings.announcement(context).ifBlank { "нет" }
+        val language = when (LanguagePrefs.get(context)) {
+            LanguagePrefs.LANG_EN -> "English"
+            LanguagePrefs.LANG_HY -> "Armenian"
+            else -> "Russian"
+        }
         return "Ты мини-помощник Android-приложения BatteryInfo (информация о батарее). " +
-                "Отвечай кратко, по-русски, дружелюбно. " +
+                "Отвечай кратко, дружелюбно и на языке пользователя: $language. " +
                 "Текущее объявление: $announcement. Планы развития: $roadmap."
     }
 
     private fun localReply(context: Context, message: String): String? {
         val text = message.lowercase()
         return when {
-            text.contains("план") || text.contains("roadmap") || text.contains("что будет") ->
+            containsAny(text, "план", "roadmap", "что будет", "plan", "պլան") ->
                 roadmapAnswer(context)
-            text.contains("что нового") || text.contains("новост") ||
-                    text.contains("обнов") || text.contains("изменен") ||
-                    text.contains("что изменилось") || text.contains("релиз") ||
-                    text.contains("changelog") ->
-                changesAnswer(context)
-            text.contains("связ") || text.contains("контакт") || text.contains("поддерж") ->
+            containsAny(
+                text,
+                "что нового", "новост", "обнов", "изменен", "что изменилось", "релиз",
+                "changelog", "what's new", "whats new", "news", "update", "նոր"
+            ) -> changesAnswer(context)
+            containsAny(text, "связ", "контакт", "поддерж", "contact", "support", "կապ") ->
                 contactsAnswer(context)
-            text.contains("заряд") || text.contains("батаре") ->
+            containsAny(text, "заряд", "батаре", "battery", "charge", "լիցք") ->
                 batteryAnswer(context)
             else -> null
         }
     }
 
+    private fun containsAny(text: String, vararg keys: String): Boolean =
+        keys.any { text.contains(it, ignoreCase = true) }
+
     private fun roadmapAnswer(context: Context): String {
         val roadmap = AppSettings.roadmap(context)
         return if (roadmap.isBlank()) {
-            "Планы пока не опубликованы. Загляните позже или свяжитесь с разработчиком."
+            context.getString(R.string.roadmap_empty)
         } else {
-            "Что планируется:\n$roadmap"
+            context.getString(R.string.roadmap_prefix, roadmap)
         }
     }
 
     private fun changesAnswer(context: Context): String {
         val local = Changelog.latest(3)
         if (local.isNotEmpty()) {
-            return "Последние обновления:\n\n" + Changelog.format(local)
+            return context.getString(
+                R.string.changelog_prefix,
+                Changelog.format(context, local)
+            )
         }
 
         return when (val result = GitHubReleases.fetchRecent(context)) {
             is GitHubReleases.Result.Error ->
-                "Не удалось получить список изменений.\n${result.message}"
+                context.getString(R.string.changelog_error, result.message)
             is GitHubReleases.Result.Ok -> {
                 if (result.releases.isEmpty()) {
-                    return "Список изменений пока пуст: релизов ещё нет."
+                    return context.getString(R.string.changelog_empty)
                 }
-                val builder = StringBuilder("Последние изменения:")
+                val builder = StringBuilder(context.getString(R.string.changelog_recent))
                 result.releases.forEach { release ->
                     builder.append("\n\n• ${release.tag}")
                     if (release.name.isNotBlank()) builder.append(" — ${release.name}")
@@ -271,9 +292,9 @@ object ChatClient {
             }
         }
         return if (contacts.isEmpty()) {
-            "Контакты разработчика пока не настроены."
+            context.getString(R.string.contacts_empty)
         } else {
-            "Связаться с разработчиком:\n" + contacts.joinToString("\n")
+            context.getString(R.string.contacts_prefix, contacts.joinToString("\n"))
         }
     }
 
@@ -281,13 +302,23 @@ object ChatClient {
         val info = BatteryStatus.read(context)
         val eta = BatteryEstimator.minutesToFull(context, info)
         return buildString {
-            append("Заряд: ${info.level}%")
-            append("\nТемпература: ${info.temperature} °C")
-            append("\nНапряжение: ${info.voltage} мВ")
-            append("\nСостояние: ${info.health}")
-            append("\nПитание: ${info.chargingSource}")
+            append(context.getString(R.string.battery_line_level, info.level))
+            append("\n").append(
+                context.getString(R.string.battery_line_temperature, info.temperature)
+            )
+            append("\n").append(
+                context.getString(R.string.battery_line_voltage, info.voltage)
+            )
+            append("\n").append(
+                context.getString(R.string.battery_line_health, info.health)
+            )
+            append("\n").append(
+                context.getString(R.string.battery_line_source, info.chargingSource)
+            )
             if (eta != null) {
-                append("\nДо полного заряда: ≈ ${BatteryEstimator.format(eta)}")
+                append("\n").append(
+                    context.getString(R.string.eta_full, BatteryEstimator.format(context, eta))
+                )
             }
         }
     }

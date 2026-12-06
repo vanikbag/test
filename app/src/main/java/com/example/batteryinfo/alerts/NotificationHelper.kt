@@ -33,10 +33,10 @@ object NotificationHelper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                "Батарея",
+                context.getString(R.string.notif_channel_name),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Низкий заряд и перегрев"
+                description = context.getString(R.string.notif_channel_description)
             }
             context.getSystemService(NotificationManager::class.java)
                 ?.createNotificationChannel(channel)
@@ -66,8 +66,8 @@ object NotificationHelper {
                 context,
                 KEY_LAST_LOW,
                 ID_LOW,
-                "Низкий заряд",
-                "Осталось ${info.level}%. Подключите зарядное устройство."
+                context.getString(R.string.notif_low_title),
+                context.getString(R.string.notif_low_text, info.level)
             )
         }
         if (info.temperature >= HIGH_TEMPERATURE) {
@@ -75,9 +75,8 @@ object NotificationHelper {
                 context,
                 KEY_LAST_HOT,
                 ID_HOT,
-                "Батарея перегревается",
-                "Температура ${info.temperature} °C. Отключите зарядку " +
-                        "или закройте тяжёлые приложения."
+                context.getString(R.string.notif_hot_title),
+                context.getString(R.string.notif_hot_text, info.temperature)
             )
         }
     }

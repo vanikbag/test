@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.example.batteryinfo.BuildConfig
+import com.example.batteryinfo.R
 import com.example.batteryinfo.data.BatteryEstimator
 import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.ui.theme.AppPalette
@@ -51,7 +52,11 @@ class BatteryScreen(
 
     fun updateBatteryInfo(info: BatteryInfo) {
         gaugeView.level = info.level
-        gaugeView.statusText = if (info.isCharging) "Заряжается" else "Разряжается"
+        gaugeView.statusText = if (info.isCharging) {
+            context.getString(R.string.status_charging)
+        } else {
+            context.getString(R.string.status_discharging)
+        }
         gaugeView.accentColor = when {
             info.isCharging -> palette.accentAlt
             info.level <= 20 -> palette.danger
@@ -60,14 +65,17 @@ class BatteryScreen(
         }
 
         statusView.text = if (info.isCharging) {
-            "Подключено к источнику питания"
+            context.getString(R.string.status_plugged)
         } else {
-            "Работает от аккумулятора"
+            context.getString(R.string.status_on_battery)
         }
 
         val etaMinutes = BatteryEstimator.minutesToFull(context, info)
         if (info.isCharging && etaMinutes != null) {
-            etaView.text = "До полного заряда: ≈ ${BatteryEstimator.format(etaMinutes)}"
+            etaView.text = context.getString(
+                R.string.eta_full,
+                BatteryEstimator.format(context, etaMinutes)
+            )
             etaView.visibility = View.VISIBLE
         } else {
             etaView.text = ""
@@ -76,13 +84,13 @@ class BatteryScreen(
 
         valueViews["level"]?.text = "${info.level}%"
         valueViews["temperature"]?.text = "${info.temperature} °C"
-        valueViews["voltage"]?.text = "${info.voltage} мВ"
+        valueViews["voltage"]?.text = context.getString(R.string.value_millivolt, info.voltage)
         valueViews["health"]?.text = info.health
         valueViews["source"]?.text = info.chargingSource
     }
 
     private fun createSubtitle(): TextView = TextView(context).apply {
-        text = "Состояние аккумулятора в реальном времени"
+        text = context.getString(R.string.main_subtitle)
         textSize = 13f
         setTextColor(palette.textSecondary)
     }
@@ -102,7 +110,7 @@ class BatteryScreen(
         card.addView(gaugeView)
 
         statusView.apply {
-            text = "Загрузка данных…"
+            text = context.getString(R.string.loading_data)
             textSize = 14f
             setTextColor(palette.textSecondary)
             gravity = Gravity.CENTER
@@ -127,22 +135,22 @@ class BatteryScreen(
         card.setPadding(0, dp(8), 0, dp(8))
 
         card.addView(TextView(context).apply {
-            text = "Подробности"
+            text = context.getString(R.string.details_title)
             textSize = 13f
             setTextColor(palette.textSecondary)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setPadding(dp(16), dp(8), dp(16), dp(8))
         })
 
-        card.addView(createRow("level", "Заряд"))
+        card.addView(createRow("level", context.getString(R.string.metric_level)))
         card.addView(createDivider())
-        card.addView(createRow("temperature", "Температура"))
+        card.addView(createRow("temperature", context.getString(R.string.metric_temperature)))
         card.addView(createDivider())
-        card.addView(createRow("voltage", "Напряжение"))
+        card.addView(createRow("voltage", context.getString(R.string.metric_voltage)))
         card.addView(createDivider())
-        card.addView(createRow("health", "Состояние"))
+        card.addView(createRow("health", context.getString(R.string.metric_health)))
         card.addView(createDivider())
-        card.addView(createRow("source", "Источник питания"))
+        card.addView(createRow("source", context.getString(R.string.metric_source)))
 
         return card
     }
@@ -200,7 +208,7 @@ class BatteryScreen(
     }
 
     private fun createVersionText(): TextView = TextView(context).apply {
-        text = "Версия ${BuildConfig.VERSION_NAME}"
+        text = context.getString(R.string.version_label, BuildConfig.VERSION_NAME)
         textSize = 12f
         setTextColor(palette.textSecondary)
         gravity = Gravity.CENTER

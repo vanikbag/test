@@ -2,6 +2,7 @@ package com.example.batteryinfo.data
 
 import android.content.Context
 import android.os.BatteryManager
+import com.example.batteryinfo.R
 import kotlin.math.abs
 
 /** Оценка времени до полного заряда. */
@@ -47,13 +48,13 @@ object BatteryEstimator {
         return ((100 - level) * minutesPerLevel).toInt().takeIf { it in 1..MAX_MINUTES }
     }
 
-    fun format(minutes: Int): String {
+    fun format(context: Context, minutes: Int): String {
         val hours = minutes / 60
         val rest = minutes % 60
         return when {
-            hours > 0 && rest > 0 -> "$hours ч $rest мин"
-            hours > 0 -> "$hours ч"
-            else -> "$rest мин"
+            hours > 0 && rest > 0 -> context.getString(R.string.time_hours_minutes, hours, rest)
+            hours > 0 -> context.getString(R.string.time_hours, hours)
+            else -> context.getString(R.string.time_minutes, rest)
         }
     }
 }
