@@ -1,0 +1,19 @@
+{
+  "announcement": "Спасибо всем, кто пользуется нами приложениям.",
+  "roadmap": "пока альфа версия. Идут разработчики, в планах обеденить все в одно.",
+  "contact_github": "",
+  "contact_telegram": "",
+  "contact_email": "vanikerik123@gmail.com",
+  "contact_vk": "",
+  "contact_discord": "",
+  "chat_greeting": "",
+  "ai_provider": "groq",
+  "ai_model": "openai\/gpt-oss-20b",
+  "show_battery": true,
+  "show_category_device": true,
+  "show_category_utility": true,
+  "show_category_network": true,
+  "show_category_media": true,
+  "show_category_data": true,
+  "updated_at": 1796542185794
+}
