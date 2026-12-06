@@ -1,10 +1,14 @@
 package com.example.batteryinfo
 
+import android.Manifest
 import android.app.Activity
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import com.example.batteryinfo.alerts.NotificationHelper
 import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.data.BatteryStateMonitor
@@ -17,6 +21,7 @@ import com.example.batteryinfo.ui.screen.SettingsActivity
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.ThemePrefs
 import com.example.batteryinfo.update.UpdateChecker
+import com.example.batteryinfo.widget.BatteryWidgetProvider
 
 class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
 
@@ -40,8 +45,21 @@ class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
 
         batteryMonitor = BatteryStateMonitor(this)
 
+        NotificationHelper.createChannel(this)
+        NotificationHelper.scheduleChecks(this)
+        requestNotificationPermission()
+
         showWhatsNewIfNeeded()
         UpdateChecker.checkOnStartup(this)
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQUEST_NOTIFICATIONS)
+        }
     }
 
     private fun showWhatsNewIfNeeded() {
@@ -101,10 +119,13 @@ class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
     override fun onBatteryInfoChanged(info: BatteryInfo) {
         batteryScreen.updateBatteryInfo(info)
         BatteryHistory.addSample(this, info)
+        NotificationHelper.checkAndNotify(this, info)
+        BatteryWidgetProvider.refresh(this)
     }
 
     companion object {
         private const val MENU_ASSISTANT = 1
         private const val MENU_SETTINGS = 2
+        private const val REQUEST_NOTIFICATIONS = 10
     }
 }

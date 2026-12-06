@@ -43,8 +43,20 @@ object AppSettings {
     fun aiModel(context: Context): String = read(context, KEY_AI_MODEL)
     fun setAiModel(context: Context, value: String) = write(context, KEY_AI_MODEL, value)
 
-    fun apiKey(context: Context): String = read(context, KEY_API_KEY)
-    fun setApiKey(context: Context, value: String) = write(context, KEY_API_KEY, value)
+    fun apiKey(context: Context): String {
+        val stored = read(context, KEY_API_KEY)
+        if (stored.isBlank()) return ""
+        if (stored.startsWith(SecureStore.PREFIX)) {
+            return SecureStore.decrypt(stored).orEmpty()
+        }
+        // Миграция: старый ключ хранился в открытом виде.
+        write(context, KEY_API_KEY, SecureStore.encrypt(stored))
+        return stored
+    }
+
+    fun setApiKey(context: Context, value: String) {
+        write(context, KEY_API_KEY, if (value.isBlank()) "" else SecureStore.encrypt(value))
+    }
 
     fun adminPin(context: Context): String = read(context, KEY_ADMIN_PIN)
     fun setAdminPin(context: Context, value: String) = write(context, KEY_ADMIN_PIN, value)

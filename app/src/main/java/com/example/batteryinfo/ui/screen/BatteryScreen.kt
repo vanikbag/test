@@ -12,6 +12,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.example.batteryinfo.BuildConfig
+import com.example.batteryinfo.data.BatteryEstimator
 import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.appPalette
@@ -26,6 +27,7 @@ class BatteryScreen(
     private val valueViews = mutableMapOf<String, TextView>()
     private val gaugeView = BatteryGaugeView(context)
     private val statusView = TextView(context)
+    private val etaView = TextView(context)
 
     val rootView: View
 
@@ -63,6 +65,15 @@ class BatteryScreen(
             "Работает от аккумулятора"
         }
 
+        val etaMinutes = BatteryEstimator.minutesToFull(context, info)
+        if (info.isCharging && etaMinutes != null) {
+            etaView.text = "До полного заряда: ≈ ${BatteryEstimator.format(etaMinutes)}"
+            etaView.visibility = View.VISIBLE
+        } else {
+            etaView.text = ""
+            etaView.visibility = View.GONE
+        }
+
         valueViews["level"]?.text = "${info.level}%"
         valueViews["temperature"]?.text = "${info.temperature} °C"
         valueViews["voltage"]?.text = "${info.voltage} мВ"
@@ -98,6 +109,15 @@ class BatteryScreen(
             setPadding(0, dp(8), 0, 0)
         }
         card.addView(statusView)
+
+        etaView.apply {
+            textSize = 13f
+            setTextColor(palette.textSecondary)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, 0)
+            visibility = View.GONE
+        }
+        card.addView(etaView)
 
         return card
     }

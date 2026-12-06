@@ -2,6 +2,8 @@ package com.example.batteryinfo.ai
 
 import android.content.Context
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.data.BatteryEstimator
+import com.example.batteryinfo.data.BatteryStatus
 import com.example.batteryinfo.data.Changelog
 import com.example.batteryinfo.data.GitHubReleases
 import org.json.JSONArray
@@ -105,9 +107,15 @@ object ChatClient {
 
     /**
      * Проверяет API-ключ тестовым запросом списка моделей.
-     * Возвращает человекочитаемый результат.
+     * При успехе возвращает и список доступных моделей.
      */
-    fun checkApiKey(context: Context, apiKey: String): String {
+    data class KeyCheck(
+        val success: Boolean,
+        val message: String,
+        val models: List<String>
+    )
+
+    fun checkApiKey(context: Context, apiKey: String): KeyCheck {
         var connection: HttpURLConnection? = null
         return try {
             val provider = AiProviders.byId(AppSettings.aiProvider(context))
@@ -126,24 +134,39 @@ object ChatClient {
                     ?.bufferedReader()
                     ?.use { it.readText() }
                     .orEmpty()
-                "Ключ не работает.\n${describeAiError(code, errorBody)}"
+                KeyCheck(false, "Ключ не работает.\n${describeAiError(code, errorBody)}", emptyList())
             } else {
                 val body = http.inputStream.bufferedReader().use { it.readText() }
-                val count = try {
-                    JSONObject(body).optJSONArray("data")?.length() ?: 0
-                } catch (_: Exception) {
-                    0
-                }
-                if (count > 0) {
-                    "Ключ работает. Провайдер ${provider.title}, доступно моделей: $count."
+                val models = parseModels(body)
+                if (models.isNotEmpty()) {
+                    KeyCheck(
+                        true,
+                        "Ключ работает. Провайдер ${provider.title}, доступно моделей: ${models.size}.",
+                        models
+                    )
                 } else {
-                    "Ключ принят провайдером ${provider.title}."
+                    KeyCheck(true, "Ключ принят провайдером ${provider.title}.", emptyList())
                 }
             }
         } catch (e: Exception) {
-            "Не удалось проверить ключ: ${e.message ?: e.javaClass.simpleName}"
+            KeyCheck(
+                false,
+                "Не удалось проверить ключ: ${e.message ?: e.javaClass.simpleName}",
+                emptyList()
+            )
         } finally {
             connection?.disconnect()
+        }
+    }
+
+    private fun parseModels(body: String): List<String> {
+        return try {
+            val array = JSONObject(body).optJSONArray("data") ?: return emptyList()
+            (0 until array.length()).mapNotNull { i ->
+                array.optJSONObject(i)?.optString("id")?.takeIf { it.isNotBlank() }
+            }.distinct().sorted()
+        } catch (_: Exception) {
+            emptyList()
         }
     }
 
@@ -187,6 +210,8 @@ object ChatClient {
                 changesAnswer(context)
             text.contains("связ") || text.contains("контакт") || text.contains("поддерж") ->
                 contactsAnswer(context)
+            text.contains("заряд") || text.contains("батаре") ->
+                batteryAnswer(context)
             else -> null
         }
     }
@@ -249,6 +274,21 @@ object ChatClient {
             "Контакты разработчика пока не настроены."
         } else {
             "Связаться с разработчиком:\n" + contacts.joinToString("\n")
+        }
+    }
+
+    private fun batteryAnswer(context: Context): String {
+        val info = BatteryStatus.read(context)
+        val eta = BatteryEstimator.minutesToFull(context, info)
+        return buildString {
+            append("Заряд: ${info.level}%")
+            append("\nТемпература: ${info.temperature} °C")
+            append("\nНапряжение: ${info.voltage} мВ")
+            append("\nСостояние: ${info.health}")
+            append("\nПитание: ${info.chargingSource}")
+            if (eta != null) {
+                append("\nДо полного заряда: ≈ ${BatteryEstimator.format(eta)}")
+            }
         }
     }
 }

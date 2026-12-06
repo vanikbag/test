@@ -40,8 +40,8 @@ class SettingsActivity : Activity() {
     private lateinit var providerValue: TextView
     private lateinit var modelValue: TextView
     private lateinit var apiGuideValue: TextView
-    private lateinit var apiCheckValue: TextView
     private lateinit var apiKeyField: EditText
+    private var fetchedModels: List<String> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val isDark = ThemeHelper.applyTheme(this)
@@ -133,9 +133,23 @@ class SettingsActivity : Activity() {
         })
 
         addDivider(aiCard)
-        apiCheckValue = addRow(aiCard, "Проверить API-ключ", currentProvider().title) {
-            checkApiKey()
+        val checkButton = Button(this).apply {
+            text = "Проверить ключ и загрузить модели"
+            textSize = 14f
+            setTextColor(0xFFFFFFFF.toInt())
+            backgroundTintList = ColorStateList.valueOf(palette.accent)
+            setOnClickListener { checkApiKey() }
         }
+        aiCard.addView(checkButton, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            marginStart = dp(16)
+            marginEnd = dp(16)
+            topMargin = dp(4)
+            bottomMargin = dp(12)
+        })
+
         addDivider(aiCard)
         apiGuideValue = addRow(aiCard, "Как получить ключ?", currentProvider().title) {
             showApiKeyGuideDialog()
@@ -197,6 +211,7 @@ class SettingsActivity : Activity() {
             .setSingleChoiceItems(titles, current) { dialog, which ->
                 AppSettings.setAiProvider(this, providers[which].id)
                 AppSettings.setAiModel(this, "")
+                fetchedModels = emptyList()
                 dialog.dismiss()
                 refreshAiViews()
             }
@@ -204,7 +219,7 @@ class SettingsActivity : Activity() {
     }
 
     private fun showModelDialog() {
-        val models = currentProvider().models
+        val models = fetchedModels.ifEmpty { currentProvider().models }
         val current = models.indexOf(currentModel()).coerceAtLeast(0)
         AlertDialog.Builder(this)
             .setTitle("Модель")
@@ -220,7 +235,6 @@ class SettingsActivity : Activity() {
         providerValue.text = currentProvider().title
         modelValue.text = currentModel()
         apiGuideValue.text = currentProvider().title
-        apiCheckValue.text = currentProvider().title
     }
 
     private fun checkApiKey() {
@@ -234,9 +248,10 @@ class SettingsActivity : Activity() {
         Thread {
             val result = ChatClient.checkApiKey(this, key)
             runOnUiThread {
+                if (result.success) fetchedModels = result.models
                 AlertDialog.Builder(this)
                     .setTitle("Проверка API-ключа")
-                    .setMessage(result)
+                    .setMessage(result.message)
                     .setPositiveButton(android.R.string.ok, null)
                     .show()
             }

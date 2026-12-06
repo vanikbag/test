@@ -15,47 +15,15 @@ data class BatteryInfo(
     val health: String = "Неизвестно"
 )
 
-class BatteryStateMonitor(private val context: Context) {
+/** Разбор состояния батареи из системного интента. */
+object BatteryStatus {
 
-    interface BatteryStateListener {
-        fun onBatteryInfoChanged(info: BatteryInfo)
+    fun read(context: Context): BatteryInfo {
+        val intent = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        return intent?.let { parse(it) } ?: BatteryInfo()
     }
 
-    private var listener: BatteryStateListener? = null
-    private var isRegistered: Boolean = false
-
-    private val batteryReceiver = object : BroadcastReceiver() {
-        override fun onReceive(receiverContext: Context?, intent: Intent?) {
-            val batteryIntent = intent ?: return
-            listener?.onBatteryInfoChanged(parseBatteryIntent(batteryIntent))
-        }
-    }
-
-    fun start(listener: BatteryStateListener) {
-        this.listener = listener
-        if (isRegistered) return
-
-        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
-        val stickyIntent = context.registerReceiver(batteryReceiver, filter)
-        isRegistered = true
-
-        stickyIntent?.let {
-            listener.onBatteryInfoChanged(parseBatteryIntent(it))
-        }
-    }
-
-    fun stop() {
-        if (isRegistered) {
-            try {
-                context.unregisterReceiver(batteryReceiver)
-            } catch (_: IllegalArgumentException) {
-            }
-            isRegistered = false
-        }
-        listener = null
-    }
-
-    private fun parseBatteryIntent(intent: Intent): BatteryInfo {
+    fun parse(intent: Intent): BatteryInfo {
         val level = intent.getIntExtra(BatteryManager.EXTRA_LEVEL, -1)
         val scale = intent.getIntExtra(BatteryManager.EXTRA_SCALE, -1)
         val batteryPercent = if (level >= 0 && scale > 0) {
@@ -101,5 +69,46 @@ class BatteryStateMonitor(private val context: Context) {
             voltage = voltage,
             health = health
         )
+    }
+}
+
+class BatteryStateMonitor(private val context: Context) {
+
+    interface BatteryStateListener {
+        fun onBatteryInfoChanged(info: BatteryInfo)
+    }
+
+    private var listener: BatteryStateListener? = null
+    private var isRegistered: Boolean = false
+
+    private val batteryReceiver = object : BroadcastReceiver() {
+        override fun onReceive(receiverContext: Context?, intent: Intent?) {
+            val batteryIntent = intent ?: return
+            listener?.onBatteryInfoChanged(BatteryStatus.parse(batteryIntent))
+        }
+    }
+
+    fun start(listener: BatteryStateListener) {
+        this.listener = listener
+        if (isRegistered) return
+
+        val filter = IntentFilter(Intent.ACTION_BATTERY_CHANGED)
+        val stickyIntent = context.registerReceiver(batteryReceiver, filter)
+        isRegistered = true
+
+        stickyIntent?.let {
+            listener.onBatteryInfoChanged(BatteryStatus.parse(it))
+        }
+    }
+
+    fun stop() {
+        if (isRegistered) {
+            try {
+                context.unregisterReceiver(batteryReceiver)
+            } catch (_: IllegalArgumentException) {
+            }
+            isRegistered = false
+        }
+        listener = null
     }
 }

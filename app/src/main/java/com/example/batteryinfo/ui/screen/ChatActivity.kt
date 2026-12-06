@@ -2,6 +2,8 @@ package com.example.batteryinfo.ui.screen
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
@@ -26,6 +28,7 @@ import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
+import com.example.batteryinfo.update.UpdateChecker
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -182,7 +185,13 @@ class ChatActivity : Activity() {
         showSuggestions(
             listOf(
                 "Что нового?" to { sendText("что нового?") },
-                "Что планируется?" to { sendText("что планируется?") },
+                "Показать заряд" to { sendText("показать заряд") },
+                "Проверить обновления" to {
+                    UpdateChecker.check(this, silentIfUpToDate = false, force = true)
+                },
+                "Открыть настройки" to {
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                },
                 "Связаться с разработчиком" to { showContacts() },
                 "API-ключи" to {
                     startActivity(Intent(this, ApiKeysHelpActivity::class.java))
@@ -279,6 +288,10 @@ class ChatActivity : Activity() {
             )
             setPadding(dp(14), dp(10), dp(14), dp(10))
             maxWidth = (resources.displayMetrics.widthPixels * 0.8f).toInt()
+            setOnLongClickListener {
+                showMessageActions(message)
+                true
+            }
         }
 
         row.addView(bubble, LinearLayout.LayoutParams(
@@ -292,6 +305,45 @@ class ChatActivity : Activity() {
 
     private fun scrollToBottom() {
         scrollView.post { scrollView.fullScroll(View.FOCUS_DOWN) }
+    }
+
+    private fun showMessageActions(message: String) {
+        val items = arrayOf("Копировать", "Спросить по фрагменту", "Поделиться")
+        AlertDialog.Builder(this)
+            .setTitle("Сообщение")
+            .setItems(items) { _, which ->
+                when (which) {
+                    0 -> copyToClipboard(message)
+                    1 -> askAboutFragment(message)
+                    2 -> shareText(message)
+                }
+            }
+            .show()
+    }
+
+    private fun copyToClipboard(text: String) {
+        val clipboard = getSystemService(ClipboardManager::class.java)
+        clipboard?.setPrimaryClip(ClipData.newPlainText("BatteryInfo", text))
+        Toast.makeText(this, "Скопировано", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun askAboutFragment(text: String) {
+        val fragment = text.take(300).replace("\n", " ")
+        inputField.setText("По фрагменту: «$fragment»\nВопрос: ")
+        inputField.requestFocus()
+        inputField.setSelection(inputField.text.length)
+    }
+
+    private fun shareText(text: String) {
+        startActivity(
+            Intent.createChooser(
+                Intent(Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(Intent.EXTRA_TEXT, text)
+                },
+                "Поделиться"
+            )
+        )
     }
 
     private fun showContacts() {
