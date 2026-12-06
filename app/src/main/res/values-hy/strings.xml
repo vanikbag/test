@@ -223,6 +223,9 @@
     <string name="whats_new_title">Ինչ նոր է</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_6">
+        <item>Ուղղվել է հաշվիչի կառուցման սխալը։</item>
+    </string-array>
     <string-array name="changelog_1_8_5">
         <item>Եղանակ՝ նոր էկրան մեծ ջերմաստիճանով, պատկերակով և մանրամասներով; գտնվելու վայրը կարելի է որոշել ինքնաշխատ։</item>
         <item>Հաշվիչ՝ կոճակներով ստեղնաշար և արդյունքի նախադիտում։</item>

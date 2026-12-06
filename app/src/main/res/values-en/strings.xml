@@ -223,6 +223,9 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_6">
+        <item>Fixed a calculator build error.</item>
+    </string-array>
     <string-array name="changelog_1_8_5">
         <item>Weather: a new screen with a large temperature, icon and details; location can be detected automatically.</item>
         <item>Calculator: a button keypad with a result preview.</item>
