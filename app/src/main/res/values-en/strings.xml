@@ -223,6 +223,10 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_1">
+        <item>The local knowledge base answers only exact commands («battery», «what\'s new», «contacts»); everything else goes to AI.</item>
+        <item>After an AI answer, 3 follow-up questions on the topic are suggested.</item>
+    </string-array>
     <string-array name="changelog_1_8_0">
         <item>The AI system prompt can be changed in the admin panel.</item>
         <item>Chat keeps the conversation for 30 minutes after you leave.</item>

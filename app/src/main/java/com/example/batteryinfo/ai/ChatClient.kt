@@ -16,23 +16,26 @@ import java.net.URL
 
 object ChatClient {
 
+    data class Reply(val text: String, val fromAi: Boolean)
+
     fun reply(
         context: Context,
         userMessage: String,
         history: List<ChatMemory.Message> = emptyList()
-    ): String {
-        // Сначала отвечаем из локальной базы знаний.
-        localReply(context, userMessage)?.let { return it }
+    ): Reply {
+        // Сначала отвечаем из локальной базы знаний (только точные команды).
+        localReply(context, userMessage)?.let { return Reply(it, false) }
 
         // Если ответа нет — обращаемся к AI.
         val apiKey = AppSettings.apiKey(context)
         if (apiKey.isBlank()) {
-            return noApiKeyAnswer(context)
+            return Reply(noApiKeyAnswer(context), false)
         }
 
         return when (val result = askAi(context, userMessage, apiKey, history)) {
-            is AiResult.Ok -> result.text
-            is AiResult.Error -> context.getString(R.string.ai_error_with_reason, result.message)
+            is AiResult.Ok -> Reply(result.text, true)
+            is AiResult.Error ->
+                Reply(context.getString(R.string.ai_error_with_reason, result.message), false)
         }
     }
 
@@ -57,6 +60,27 @@ object ChatClient {
         apiKey: String,
         history: List<ChatMemory.Message>
     ): AiResult {
+        val messages = JSONArray().apply {
+            put(message("system", systemPrompt(context)))
+            history.takeLast(10).forEach { item ->
+                put(message(if (item.isUser) "user" else "assistant", item.text))
+            }
+            put(message("user", userMessage))
+        }
+        return requestCompletion(context, apiKey, messages)
+    }
+
+    private fun message(role: String, content: String): JSONObject =
+        JSONObject().apply {
+            put("role", role)
+            put("content", content)
+        }
+
+    private fun requestCompletion(
+        context: Context,
+        apiKey: String,
+        messages: JSONArray
+    ): AiResult {
         var connection: HttpURLConnection? = null
         return try {
             val provider = AiProviders.byId(AppSettings.aiProvider(context))
@@ -73,22 +97,7 @@ object ChatClient {
 
             val body = JSONObject().apply {
                 put("model", model)
-                put("messages", JSONArray().apply {
-                    put(JSONObject().apply {
-                        put("role", "system")
-                        put("content", systemPrompt(context))
-                    })
-                    history.takeLast(10).forEach { message ->
-                        put(JSONObject().apply {
-                            put("role", if (message.isUser) "user" else "assistant")
-                            put("content", message.text)
-                        })
-                    }
-                    put(JSONObject().apply {
-                        put("role", "user")
-                        put("content", userMessage)
-                    })
-                })
+                put("messages", messages)
             }.toString()
 
             http.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
@@ -114,10 +123,50 @@ object ChatClient {
                 AiResult.Ok(content)
             }
         } catch (e: Exception) {
-            AiResult.Error(context.getString(R.string.ai_network_error, e.message ?: e.javaClass.simpleName))
+            AiResult.Error(
+                context.getString(R.string.ai_network_error, e.message ?: e.javaClass.simpleName)
+            )
         } finally {
             connection?.disconnect()
         }
+    }
+
+    /**
+     * Просит AI предугадать 3 следующих вопроса по теме ответа.
+     * Возвращает пустой список, если AI недоступен или ответ не разобрался.
+     */
+    fun suggestFollowUps(context: Context, question: String, answer: String): List<String> {
+        val apiKey = AppSettings.apiKey(context)
+        if (apiKey.isBlank()) return emptyList()
+
+        val messages = JSONArray().apply {
+            put(
+                message(
+                    "system",
+                    "Ты предлагаешь короткие следующие вопросы пользователя. " +
+                            "Отвечай только списком: ровно 3 вопроса, каждый с новой строки, " +
+                            "без нумерации и пояснений, на языке: ${languageName(context)}."
+                )
+            )
+            put(
+                message(
+                    "user",
+                    "Вопрос: $question\n\nОтвет: ${answer.take(1500)}\n\n" +
+                            "Предложи 3 коротких вопроса, которые пользователь может задать " +
+                            "дальше по этой теме."
+                )
+            )
+        }
+
+        val result = requestCompletion(context, apiKey, messages)
+        if (result !is AiResult.Ok) return emptyList()
+
+        return result.text.lines()
+            .map { it.trim().removePrefix("-").removePrefix("*").trim() }
+            .map { it.replace(Regex("^\\d+[.)]\\s*"), "") }
+            .filter { it.isNotBlank() && it.length <= 140 }
+            .distinct()
+            .take(3)
     }
 
     /**
@@ -217,11 +266,7 @@ object ChatClient {
     }
 
     private fun systemPrompt(context: Context): String {
-        val language = when (LanguagePrefs.get(context)) {
-            LanguagePrefs.LANG_EN -> "English"
-            LanguagePrefs.LANG_HY -> "Armenian"
-            else -> "Russian"
-        }
+        val language = languageName(context)
 
         val custom = AppSettings.systemPrompt(context).trim()
         if (custom.isNotEmpty()) {
@@ -235,26 +280,48 @@ object ChatClient {
                 "Текущее объявление: $announcement. Планы развития: $roadmap."
     }
 
-    private fun localReply(context: Context, message: String): String? {
-        val text = message.lowercase()
-        return when {
-            containsAny(text, "план", "roadmap", "что будет", "plan", "պլան") ->
-                roadmapAnswer(context)
-            containsAny(
-                text,
-                "что нового", "новост", "обнов", "изменен", "что изменилось", "релиз",
-                "changelog", "what's new", "whats new", "news", "update", "նոր"
-            ) -> changesAnswer(context)
-            containsAny(text, "связ", "контакт", "поддерж", "contact", "support", "կապ") ->
-                contactsAnswer(context)
-            containsAny(text, "заряд", "батаре", "battery", "charge", "լիցք") ->
-                batteryAnswer(context)
-            else -> null
-        }
+    private fun languageName(context: Context): String = when (LanguagePrefs.get(context)) {
+        LanguagePrefs.LANG_EN -> "English"
+        LanguagePrefs.LANG_HY -> "Armenian"
+        else -> "Russian"
     }
 
-    private fun containsAny(text: String, vararg keys: String): Boolean =
-        keys.any { text.contains(it, ignoreCase = true) }
+    private val planCommands = setOf(
+        "план", "планы", "что планируется", "roadmap", "plan", "plans",
+        "what is planned", "պլան", "պլաններ", "ինչ է պլանավորվում"
+    )
+    private val updateCommands = setOf(
+        "что нового", "обновления", "список изменений", "changelog",
+        "whats new", "what is new", "updates", "ինչ նոր է", "թարմացումներ"
+    )
+    private val contactCommands = setOf(
+        "связаться", "контакты", "связаться с разработчиком", "contact", "contacts",
+        "support", "կապ", "կապվել"
+    )
+    private val batteryCommands = setOf(
+        "заряд", "показать заряд", "заряд батареи", "показать заряд батареи",
+        "батарея", "battery", "battery status", "charge", "լիցք", "մարտկոց",
+        "ցույց տալ լիցքը"
+    )
+
+    private fun localReply(context: Context, message: String): String? =
+        when (normalizeCommand(message)) {
+            in planCommands -> roadmapAnswer(context)
+            in updateCommands -> changesAnswer(context)
+            in contactCommands -> contactsAnswer(context)
+            in batteryCommands -> batteryAnswer(context)
+            else -> null
+        }
+
+    /** Точное совпадение: регистр, пунктуация и лишние пробелы не важны. */
+    private fun normalizeCommand(message: String): String =
+        message.lowercase()
+            .replace("ё", "е")
+            .replace("'", "")
+            .replace("’", "")
+            .replace(Regex("[\\p{Punct}«»„“”…։]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
 
     private fun roadmapAnswer(context: Context): String {
         val roadmap = AppSettings.roadmap(context)

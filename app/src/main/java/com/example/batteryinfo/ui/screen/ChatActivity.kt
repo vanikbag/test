@@ -42,6 +42,7 @@ class ChatActivity : BaseActivity() {
     private lateinit var inputField: EditText
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
     private val conversation = mutableListOf<ChatMemory.Message>()
+    private var suggestionGeneration = 0
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val isDark = ThemeHelper.applyTheme(this)
@@ -180,14 +181,33 @@ class ChatActivity : BaseActivity() {
         remember(display, true)
         val history = conversation.dropLast(1)
         val typingRow = addMessage(getString(R.string.chat_typing), false)
+        suggestionGeneration += 1
+        val generation = suggestionGeneration
 
         executor.execute {
             val reply = ChatClient.reply(this, command, history)
             runOnUiThread {
                 messagesLayout.removeView(typingRow)
-                addMessage(reply, false)
-                remember(reply, false)
-                showSuggestionsFor(command, reply)
+                addMessage(reply.text, false)
+                remember(reply.text, false)
+                showSuggestionsFor(command, reply.text)
+            }
+
+            if (reply.fromAi) {
+                // Предугадываем, какие вопросы пользователь может задать дальше.
+                val followUps = ChatClient.suggestFollowUps(this, command, reply.text)
+                if (followUps.size >= 3) {
+                    runOnUiThread {
+                        if (generation == suggestionGeneration) {
+                            showSuggestions(followUps.take(3).map { question ->
+                                question to {
+                                    inputField.setText(question)
+                                    sendMessage()
+                                }
+                            })
+                        }
+                    }
+                }
             }
         }
     }
