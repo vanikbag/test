@@ -1,0 +1,110 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="320dp"
+    android:height="180dp"
+    android:viewportWidth="320"
+    android:viewportHeight="180">
+
+    <!-- мягкий фон -->
+    <path
+        android:fillColor="#F1F5F9"
+        android:pathData="M40,16 h240 a24,24 0 0 1 24,24 v100 a24,24 0 0 1 -24,24 h-240 a24,24 0 0 1 -24,-24 v-100 a24,24 0 0 1 24,-24 z" />
+
+    <!-- цветной ореол -->
+    <path
+        android:fillColor="#4D6BFE"
+        android:fillAlpha="0.10"
+        android:pathData="M140,20 a70,70 0 1 0 0,140 a70,70 0 1 0 0,-140 z" />
+
+    <!-- стрелка к чипу с ключом -->
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#94A3B8"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M178,52 C188,52 194,52 200,52" />
+    <path
+        android:fillColor="#94A3B8"
+        android:pathData="M199,47 l9,5 l-9,5 z" />
+
+    <!-- чип «скопировать ключ» -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#CBD5E1"
+        android:strokeWidth="2"
+        android:pathData="M216,44 h52 a10,10 0 0 1 10,10 v14 a10,10 0 0 1 -10,10 h-52 a10,10 0 0 1 -10,-10 v-14 a10,10 0 0 1 10,-10 z" />
+    <path
+        android:fillColor="#4D6BFE"
+        android:pathData="M216,52 h28 a2,2 0 0 1 0,4 h-28 a2,2 0 0 1 0,-4 z" />
+    <path
+        android:fillColor="#CBD5E1"
+        android:pathData="M216,60 h20 a2,2 0 0 1 0,4 h-20 a2,2 0 0 1 0,-4 z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#4D6BFE"
+        android:strokeWidth="2"
+        android:pathData="M258,57 h4 a2,2 0 0 1 2,2 v6" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#4D6BFE"
+        android:strokeWidth="2"
+        android:pathData="M254,51 h8 a2,2 0 0 1 2,2 v8 a2,2 0 0 1 -2,2 h-8 a2,2 0 0 1 -2,-2 v-8 a2,2 0 0 1 2,-2 z" />
+
+    <!-- чип с ключом -->
+    <path
+        android:fillColor="#4D6BFE"
+        android:pathData="M28,108 h64 a12,12 0 0 1 0,24 h-64 a12,12 0 0 1 0,-24 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M42,116 a4,4 0 1 0 0,8 a4,4 0 1 0 0,-8 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M46,118.5 h22 a1.5,1.5 0 0 1 0,3 h-22 a1.5,1.5 0 0 1 0,-3 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M62,121.5 h3 v4 h-3 z" />
+
+    <!-- телефон -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:strokeColor="#1A1C1E"
+        android:strokeWidth="3"
+        android:pathData="M118,22 h44 a14,14 0 0 1 14,14 v108 a14,14 0 0 1 -14,14 h-44 a14,14 0 0 1 -14,-14 v-108 a14,14 0 0 1 14,-14 z" />
+    <path
+        android:fillColor="#1A1C1E"
+        android:pathData="M130,30 h16 a2,2 0 0 1 2,2 v1 a2,2 0 0 1 -2,2 h-16 a2,2 0 0 1 -2,-2 v-1 a2,2 0 0 1 2,-2 z" />
+
+    <!-- строки списка -->
+    <path
+        android:fillColor="#E5E7EB"
+        android:pathData="M112,48 h44 a3,3 0 0 1 0,6 h-44 a3,3 0 0 1 0,-6 z" />
+    <path
+        android:fillColor="#E5E7EB"
+        android:pathData="M112,60 h52 a3,3 0 0 1 0,6 h-52 a3,3 0 0 1 0,-6 z" />
+    <path
+        android:fillColor="#E5E7EB"
+        android:pathData="M112,72 h34 a3,3 0 0 1 0,6 h-34 a3,3 0 0 1 0,-6 z" />
+
+    <!-- кнопка «создать ключ» -->
+    <path
+        android:fillColor="#4D6BFE"
+        android:pathData="M112,88 h48 a9,9 0 0 1 0,18 h-48 a9,9 0 0 1 0,-18 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M122,93 a4,4 0 1 0 0,8 a4,4 0 1 0 0,-8 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M126,95.5 h14 a1.5,1.5 0 0 1 0,3 h-14 a1.5,1.5 0 0 1 0,-3 z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M134,98.5 h2 v3 h-2 z" />
+
+    <!-- вторая кнопка -->
+    <path
+        android:fillColor="#E5E7EB"
+        android:pathData="M112,114 h40 a7,7 0 0 1 0,14 h-40 a7,7 0 0 1 0,-14 z" />
+
+    <!-- индикатор внизу экрана -->
+    <path
+        android:fillColor="#9CA3AF"
+        android:pathData="M132,146 h16 a2,2 0 0 1 0,4 h-16 a2,2 0 0 1 0,-4 z" />
+</vector>

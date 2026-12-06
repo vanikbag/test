@@ -79,7 +79,7 @@ object ChatClient {
             text.contains("план") || text.contains("roadmap") || text.contains("будет") ->
                 roadmapAnswer(context)
             text.contains("измен") || text.contains("обнов") || text.contains("нов") ->
-                changesAnswer()
+                changesAnswer(context)
             text.contains("связ") || text.contains("контакт") || text.contains("поддерж") ->
                 contactsAnswer(context)
             else -> defaultAnswer(context)
@@ -95,21 +95,26 @@ object ChatClient {
         }
     }
 
-    private fun changesAnswer(): String {
-        val releases = GitHubReleases.fetchRecent()
-        if (releases.isEmpty()) {
-            return "Не удалось получить список изменений. Проверьте интернет-соединение."
-        }
-        val builder = StringBuilder("Последние изменения:")
-        releases.forEach { release ->
-            builder.append("\n\n• ${release.tag}")
-            if (release.name.isNotBlank()) builder.append(" — ${release.name}")
-            if (release.body.isNotBlank()) {
-                builder.append("\n")
-                builder.append(release.body.trim().take(400))
+    private fun changesAnswer(context: Context): String {
+        return when (val result = GitHubReleases.fetchRecent(context)) {
+            is GitHubReleases.Result.Error ->
+                "Не удалось получить список изменений.\n${result.message}"
+            is GitHubReleases.Result.Ok -> {
+                if (result.releases.isEmpty()) {
+                    return "Список изменений пока пуст: релизов ещё нет."
+                }
+                val builder = StringBuilder("Последние изменения:")
+                result.releases.forEach { release ->
+                    builder.append("\n\n• ${release.tag}")
+                    if (release.name.isNotBlank()) builder.append(" — ${release.name}")
+                    if (release.body.isNotBlank()) {
+                        builder.append("\n")
+                        builder.append(release.body.trim().take(400))
+                    }
+                }
+                builder.toString()
             }
         }
-        return builder.toString()
     }
 
     private fun contactsAnswer(context: Context): String {

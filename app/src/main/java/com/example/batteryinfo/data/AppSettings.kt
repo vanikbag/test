@@ -16,6 +16,8 @@ object AppSettings {
     private const val KEY_CONTACT_EMAIL = "contact_email"
     private const val KEY_CONTACT_VK = "contact_vk"
     private const val KEY_CONTACT_DISCORD = "contact_discord"
+    private const val KEY_GITHUB_REPO = "github_repo"
+    private const val KEY_GITHUB_TOKEN = "github_token"
 
     private fun read(context: Context, key: String, defaultValue: String = ""): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -60,4 +62,10 @@ object AppSettings {
 
     fun contactDiscord(context: Context): String = read(context, KEY_CONTACT_DISCORD)
     fun setContactDiscord(context: Context, value: String) = write(context, KEY_CONTACT_DISCORD, value)
+
+    fun githubRepo(context: Context): String = read(context, KEY_GITHUB_REPO)
+    fun setGithubRepo(context: Context, value: String) = write(context, KEY_GITHUB_REPO, value)
+
+    fun githubToken(context: Context): String = read(context, KEY_GITHUB_TOKEN)
+    fun setGithubToken(context: Context, value: String) = write(context, KEY_GITHUB_TOKEN, value)
 }

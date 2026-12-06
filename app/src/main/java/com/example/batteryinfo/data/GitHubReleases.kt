@@ -1,27 +1,34 @@
 package com.example.batteryinfo.data
 
+import android.content.Context
+import android.util.Log
 import org.json.JSONArray
-import java.net.HttpURLConnection
-import java.net.URL
 
 object GitHubReleases {
-    private const val API_URL = "https://api.github.com/repos/vanikbag/test/releases?per_page=3"
+    private const val TAG = "GitHubReleases"
+    private const val API_PATH = "/releases?per_page=3"
 
     data class ReleaseNote(val tag: String, val name: String, val body: String)
 
-    fun fetchRecent(): List<ReleaseNote> {
-        var connection: HttpURLConnection? = null
-        return try {
-            val http = URL(API_URL).openConnection() as HttpURLConnection
-            connection = http
-            http.connectTimeout = 10000
-            http.readTimeout = 10000
-            http.setRequestProperty("Accept", "application/vnd.github+json")
-            http.setRequestProperty("User-Agent", "BatteryInfo")
-            if (http.responseCode != 200) return emptyList()
+    sealed class Result {
+        data class Ok(val releases: List<ReleaseNote>) : Result()
+        data class Error(val message: String) : Result()
+    }
 
-            val response = http.inputStream.bufferedReader().use { it.readText() }
-            val array = JSONArray(response)
+    fun fetchRecent(context: Context): Result =
+        when (val response = GitHubApi.get(context, API_PATH)) {
+            is GitHubApi.Result.NetworkError ->
+                Result.Error(GitHubApi.networkErrorMessage(response.exception))
+            is GitHubApi.Result.HttpError ->
+                Result.Error(
+                    GitHubApi.httpErrorMessage(context, response.code, response.rateLimited)
+                )
+            is GitHubApi.Result.Ok -> parse(response.body)
+        }
+
+    private fun parse(body: String): Result {
+        return try {
+            val array = JSONArray(body)
             val result = mutableListOf<ReleaseNote>()
             for (i in 0 until array.length()) {
                 val item = array.getJSONObject(i)
@@ -33,11 +40,10 @@ object GitHubReleases {
                     )
                 )
             }
-            result
-        } catch (_: Exception) {
-            emptyList()
-        } finally {
-            connection?.disconnect()
+            Result.Ok(result)
+        } catch (e: Exception) {
+            Log.w(TAG, "Не удалось разобрать список релизов", e)
+            Result.Error("GitHub вернул неожиданный ответ. Попробуйте позже.")
         }
     }
 }

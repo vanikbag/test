@@ -131,6 +131,19 @@ class AdminActivity : Activity() {
         val vk = addField(content, "VK", AppSettings.contactVk(this))
         val discord = addField(content, "Discord", AppSettings.contactDiscord(this))
 
+        addSection(content, "Обновления")
+        val githubRepo = addField(
+            content,
+            "GitHub-репозиторий (owner/name)",
+            AppSettings.githubRepo(this).ifBlank { "vanikbag/test" }
+        )
+        val githubToken = addField(
+            content,
+            "GitHub-токен (нужен для приватного репозитория)",
+            AppSettings.githubToken(this),
+            password = true
+        )
+
         addSection(content, "Безопасность")
         val pin = addField(content, "Новый PIN (пусто — не менять)", "", password = true)
 
@@ -147,6 +160,8 @@ class AdminActivity : Activity() {
                 AppSettings.setContactEmail(this@AdminActivity, email.text.toString().trim())
                 AppSettings.setContactVk(this@AdminActivity, vk.text.toString().trim())
                 AppSettings.setContactDiscord(this@AdminActivity, discord.text.toString().trim())
+                AppSettings.setGithubRepo(this@AdminActivity, githubRepo.text.toString().trim())
+                AppSettings.setGithubToken(this@AdminActivity, githubToken.text.toString().trim())
                 if (pin.text.isNotBlank()) {
                     AppSettings.setAdminPin(this@AdminActivity, pin.text.toString().trim())
                 }

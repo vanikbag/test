@@ -2,10 +2,12 @@ package com.example.batteryinfo.ui.screen
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.net.Uri
 import android.os.Bundle
 import android.text.InputType
 import android.util.TypedValue
@@ -16,8 +18,10 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import com.example.batteryinfo.BuildConfig
 import com.example.batteryinfo.ai.AiProviders
+import com.example.batteryinfo.ai.ApiKeyGuides
 import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.ThemeHelper
@@ -31,6 +35,7 @@ class SettingsActivity : Activity() {
     private lateinit var themeValue: TextView
     private lateinit var providerValue: TextView
     private lateinit var modelValue: TextView
+    private lateinit var apiGuideValue: TextView
     private lateinit var apiKeyField: EditText
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -107,8 +112,18 @@ class SettingsActivity : Activity() {
             marginStart = dp(16)
             marginEnd = dp(16)
             topMargin = dp(8)
-            bottomMargin = dp(16)
+            bottomMargin = dp(8)
         })
+
+        addDivider(aiCard)
+        apiGuideValue = addRow(aiCard, "Как получить ключ?", currentProvider().title) {
+            showApiKeyGuideDialog()
+        }
+        addDivider(aiCard)
+        addRow(aiCard, "Справка по API-ключам", "Все провайдеры") {
+            startActivity(Intent(this, ApiKeysHelpActivity::class.java))
+        }
+
         content.addView(aiCard, matchWrap(bottom = 8))
 
         content.addView(TextView(this).apply {
@@ -183,6 +198,38 @@ class SettingsActivity : Activity() {
     private fun refreshAiViews() {
         providerValue.text = currentProvider().title
         modelValue.text = currentModel()
+        apiGuideValue.text = currentProvider().title
+    }
+
+    private fun showApiKeyGuideDialog() {
+        val provider = currentProvider()
+        val guide = ApiKeyGuides.byProvider(provider.id)
+        val message = buildString {
+            guide.steps.forEachIndexed { index, step ->
+                append("${index + 1}. ").append(step).append("\n")
+            }
+            if (guide.tip.isNotBlank()) {
+                append("\n").append(guide.tip)
+            }
+        }.trim()
+
+        AlertDialog.Builder(this)
+            .setTitle("Ключ ${provider.title}")
+            .setMessage(message)
+            .setPositiveButton("Открыть сайт") { _, _ -> openUrl(guide.url) }
+            .setNeutralButton("Все провайдеры") { _, _ ->
+                startActivity(Intent(this, ApiKeysHelpActivity::class.java))
+            }
+            .setNegativeButton("Закрыть", null)
+            .show()
+    }
+
+    private fun openUrl(url: String) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)))
+        } catch (_: Exception) {
+            Toast.makeText(this, "Не удалось открыть ссылку", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun addSection(parent: LinearLayout, title: String) {

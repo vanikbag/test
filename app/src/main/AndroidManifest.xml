@@ -38,6 +38,10 @@
             android:name=".ui.screen.SettingsActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.screen.ApiKeysHelpActivity"
+            android:exported="false" />
+
         <provider
             android:name=".update.ApkFileProvider"
             android:authorities="com.example.batteryinfo.apkprovider"

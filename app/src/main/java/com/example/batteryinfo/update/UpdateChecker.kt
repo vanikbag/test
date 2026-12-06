@@ -5,8 +5,10 @@ import android.app.AlertDialog
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.util.Log
 import android.widget.Toast
 import com.example.batteryinfo.BuildConfig
+import com.example.batteryinfo.data.GitHubApi
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -15,31 +17,51 @@ import java.net.URL
 import java.util.concurrent.Executors
 
 object UpdateChecker {
-    private const val API_URL = "https://api.github.com/repos/vanikbag/test/releases/latest"
+    private const val TAG = "UpdateChecker"
+    private const val API_PATH = "/releases/latest"
     private const val PREFS_NAME = "update_prefs"
     private const val KEY_LAST_CHECK = "last_check"
     private const val APK_FILE_NAME = "update.apk"
     private const val CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 
+    private val executor = Executors.newSingleThreadExecutor()
+
     fun check(activity: Activity, silentIfUpToDate: Boolean, force: Boolean = false) {
         val prefs = activity.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         if (!force && now - prefs.getLong(KEY_LAST_CHECK, 0L) < CHECK_INTERVAL_MS) return
-        prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
 
-        Toast.makeText(activity, "Проверяю обновления…", Toast.LENGTH_SHORT).show()
+        if (!silentIfUpToDate) {
+            Toast.makeText(activity, "Проверяю обновления…", Toast.LENGTH_SHORT).show()
+        }
 
-        Executors.newSingleThreadExecutor().execute {
-            val release = fetchLatestRelease()
+        executor.execute {
+            val result = fetchLatestRelease(activity)
             activity.runOnUiThread {
-                if (release == null) {
-                    showMessage(
-                        activity,
-                        "Обновления",
-                        "Не удалось проверить обновления. Проверьте подключение к интернету и попробуйте позже."
-                    )
-                } else if (!isNewerVersion(release.version, BuildConfig.VERSION_NAME)) {
-                    if (!silentIfUpToDate) {
+                handleResult(activity, prefs, result, silentIfUpToDate)
+            }
+        }
+    }
+
+    private sealed class CheckResult {
+        data class Available(val release: Release) : CheckResult()
+        data class Failure(val title: String, val message: String) : CheckResult()
+    }
+
+    private data class Release(val version: String, val apkUrl: String)
+
+    private fun handleResult(
+        activity: Activity,
+        prefs: android.content.SharedPreferences,
+        result: CheckResult,
+        silent: Boolean
+    ) {
+        when (result) {
+            is CheckResult.Available -> {
+                // Отмечаем проверку только после успешного ответа GitHub.
+                prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
+                if (!isNewerVersion(result.release.version, BuildConfig.VERSION_NAME)) {
+                    if (!silent) {
                         showMessage(
                             activity,
                             "Обновления",
@@ -47,20 +69,37 @@ object UpdateChecker {
                         )
                     }
                 } else {
+                    showUpdateDialog(activity, result.release)
+                }
+            }
+            is CheckResult.Failure -> {
+                Log.w(TAG, "Проверка обновлений не удалась: ${result.title} — ${result.message}")
+                if (!silent) {
                     AlertDialog.Builder(activity)
-                        .setTitle("Доступно обновление ${release.version}")
-                        .setMessage(
-                            "Установлена версия ${BuildConfig.VERSION_NAME}. " +
-                                    "Скачать и установить новую?"
-                        )
-                        .setPositiveButton("Обновить") { _, _ ->
-                            downloadAndInstall(activity, release.apkUrl)
+                        .setTitle(result.title)
+                        .setMessage(result.message)
+                        .setPositiveButton("Повторить") { _, _ ->
+                            check(activity, silentIfUpToDate = false, force = true)
                         }
-                        .setNegativeButton("Позже", null)
+                        .setNegativeButton("Закрыть", null)
                         .show()
                 }
             }
         }
+    }
+
+    private fun showUpdateDialog(activity: Activity, release: Release) {
+        AlertDialog.Builder(activity)
+            .setTitle("Доступно обновление ${release.version}")
+            .setMessage(
+                "Установлена версия ${BuildConfig.VERSION_NAME}. " +
+                        "Скачать и установить новую?"
+            )
+            .setPositiveButton("Обновить") { _, _ ->
+                downloadAndInstall(activity, release.apkUrl)
+            }
+            .setNegativeButton("Позже", null)
+            .show()
     }
 
     private fun showMessage(activity: Activity, title: String, message: String) {
@@ -71,39 +110,55 @@ object UpdateChecker {
             .show()
     }
 
-    private data class Release(val version: String, val apkUrl: String)
+    private fun fetchLatestRelease(context: Context): CheckResult =
+        when (val response = GitHubApi.get(context, API_PATH)) {
+            is GitHubApi.Result.NetworkError ->
+                CheckResult.Failure("Нет связи", GitHubApi.networkErrorMessage(response.exception))
+            is GitHubApi.Result.HttpError ->
+                CheckResult.Failure(
+                    "Ошибка GitHub",
+                    GitHubApi.httpErrorMessage(context, response.code, response.rateLimited)
+                )
+            is GitHubApi.Result.Ok -> parseRelease(response.body)
+        }
 
-    private fun fetchLatestRelease(): Release? {
-        var connection: HttpURLConnection? = null
+    private fun parseRelease(body: String): CheckResult {
         return try {
-            val http = URL(API_URL).openConnection() as HttpURLConnection
-            connection = http
-            http.requestMethod = "GET"
-            http.connectTimeout = 15000
-            http.readTimeout = 15000
-            http.setRequestProperty("Accept", "application/vnd.github+json")
-            http.setRequestProperty("User-Agent", "BatteryInfo")
-            if (http.responseCode != 200) return null
-
-            val body = http.inputStream.bufferedReader().use { it.readText() }
             val json = JSONObject(body)
-            val version = json.optString("tag_name").removePrefix("v")
-            val assets = json.optJSONArray("assets") ?: return null
+            val version = json.optString("tag_name").removePrefix("v").trim()
+            if (version.isBlank()) {
+                return CheckResult.Failure(
+                    "Некорректный релиз",
+                    "В последнем релизе не указана версия (tag)."
+                )
+            }
 
             var apkUrl = ""
-            for (i in 0 until assets.length()) {
-                val asset = assets.getJSONObject(i)
-                if (asset.optString("name").endsWith(".apk")) {
-                    apkUrl = asset.optString("browser_download_url")
-                    break
+            val assets = json.optJSONArray("assets")
+            if (assets != null) {
+                for (i in 0 until assets.length()) {
+                    val asset = assets.getJSONObject(i)
+                    if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
+                        apkUrl = asset.optString("browser_download_url")
+                        break
+                    }
                 }
             }
 
-            if (version.isBlank() || apkUrl.isBlank()) null else Release(version, apkUrl)
-        } catch (_: Exception) {
-            null
-        } finally {
-            connection?.disconnect()
+            if (apkUrl.isBlank()) {
+                CheckResult.Failure(
+                    "Нет APK-файла",
+                    "В последнем релизе ($version) нет APK. Добавьте APK к релизу и попробуйте снова."
+                )
+            } else {
+                CheckResult.Available(Release(version, apkUrl))
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Не удалось разобрать ответ GitHub", e)
+            CheckResult.Failure(
+                "Некорректный ответ",
+                "GitHub вернул неожиданный ответ. Попробуйте позже."
+            )
         }
     }
 
@@ -119,28 +174,38 @@ object UpdateChecker {
         return false
     }
 
+    private sealed class DownloadResult {
+        data class Ok(val file: File) : DownloadResult()
+        data class Failure(val message: String) : DownloadResult()
+    }
+
     private fun downloadAndInstall(activity: Activity, apkUrl: String) {
         Toast.makeText(activity, "Скачиваю обновление…", Toast.LENGTH_SHORT).show()
-        Executors.newSingleThreadExecutor().execute {
-            val apkFile = downloadApk(activity, apkUrl)
+        executor.execute {
+            val result = downloadApk(activity, apkUrl)
             activity.runOnUiThread {
-                if (apkFile != null) {
-                    installApk(activity, apkFile)
-                } else {
-                    showMessage(activity, "Обновления", "Не удалось скачать обновление.")
+                when (result) {
+                    is DownloadResult.Ok -> installApk(activity, result.file)
+                    is DownloadResult.Failure ->
+                        showMessage(activity, "Обновления", result.message)
                 }
             }
         }
     }
 
-    private fun downloadApk(activity: Activity, apkUrl: String): File? {
+    private fun downloadApk(activity: Activity, apkUrl: String): DownloadResult {
         var connection: HttpURLConnection? = null
         return try {
             val http = URL(apkUrl).openConnection() as HttpURLConnection
             connection = http
             http.connectTimeout = 20000
             http.readTimeout = 60000
-            if (http.responseCode != 200) return null
+            http.setRequestProperty("User-Agent", "BatteryInfo")
+            val code = http.responseCode
+            if (code != 200) {
+                Log.w(TAG, "Скачивание APK завершилось кодом $code")
+                return DownloadResult.Failure("Не удалось скачать обновление: сервер ответил кодом $code.")
+            }
 
             val apkFile = File(activity.cacheDir, APK_FILE_NAME)
             http.inputStream.use { input ->
@@ -148,9 +213,10 @@ object UpdateChecker {
                     input.copyTo(output)
                 }
             }
-            apkFile
-        } catch (_: Exception) {
-            null
+            DownloadResult.Ok(apkFile)
+        } catch (e: Exception) {
+            Log.w(TAG, "Ошибка при скачивании APK: ${e.message}", e)
+            DownloadResult.Failure(GitHubApi.networkErrorMessage(e))
         } finally {
             connection?.disconnect()
         }
