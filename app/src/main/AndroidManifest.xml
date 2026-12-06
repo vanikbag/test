@@ -26,6 +26,14 @@
             android:name=".ui.screen.BatteryDetailActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.screen.ChatActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.screen.AdminActivity"
+            android:exported="false" />
+
         <provider
             android:name=".update.ApkFileProvider"
             android:authorities="com.example.batteryinfo.apkprovider"

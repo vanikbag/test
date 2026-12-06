@@ -4,4 +4,6 @@
     <string name="theme_system">Системная</string>
     <string name="theme_light">Светлая</string>
     <string name="theme_dark">Тёмная</string>
+    <string name="menu_assistant">Помощник</string>
+    <string name="menu_admin">Админ-панель</string>
 </resources>

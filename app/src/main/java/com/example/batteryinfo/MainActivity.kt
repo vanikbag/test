@@ -8,8 +8,10 @@ import android.view.MenuItem
 import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.data.BatteryStateMonitor
+import com.example.batteryinfo.ui.screen.AdminActivity
 import com.example.batteryinfo.ui.screen.BatteryDetailActivity
 import com.example.batteryinfo.ui.screen.BatteryScreen
+import com.example.batteryinfo.ui.screen.ChatActivity
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.ThemePrefs
 import com.example.batteryinfo.update.UpdateChecker
@@ -64,19 +66,34 @@ class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
         }
         themeMenu.findItem(currentItemId)?.isChecked = true
 
+        menu.add(Menu.NONE, MENU_ASSISTANT, Menu.NONE, R.string.menu_assistant)
+        menu.add(Menu.NONE, MENU_ADMIN, Menu.NONE, R.string.menu_admin)
+
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        val themeMode = when (item.itemId) {
-            MENU_THEME_SYSTEM -> ThemePrefs.THEME_SYSTEM
-            MENU_THEME_LIGHT -> ThemePrefs.THEME_LIGHT
-            MENU_THEME_DARK -> ThemePrefs.THEME_DARK
-            else -> return super.onOptionsItemSelected(item)
+        when (item.itemId) {
+            MENU_THEME_SYSTEM, MENU_THEME_LIGHT, MENU_THEME_DARK -> {
+                val themeMode = when (item.itemId) {
+                    MENU_THEME_SYSTEM -> ThemePrefs.THEME_SYSTEM
+                    MENU_THEME_LIGHT -> ThemePrefs.THEME_LIGHT
+                    else -> ThemePrefs.THEME_DARK
+                }
+                ThemePrefs.setThemeMode(this, themeMode)
+                recreate()
+                return true
+            }
+            MENU_ASSISTANT -> {
+                startActivity(Intent(this, ChatActivity::class.java))
+                return true
+            }
+            MENU_ADMIN -> {
+                startActivity(Intent(this, AdminActivity::class.java))
+                return true
+            }
         }
-        ThemePrefs.setThemeMode(this, themeMode)
-        recreate()
-        return true
+        return super.onOptionsItemSelected(item)
     }
 
     override fun onResume() {
@@ -99,5 +116,7 @@ class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
         private const val MENU_THEME_SYSTEM = 2
         private const val MENU_THEME_LIGHT = 3
         private const val MENU_THEME_DARK = 4
+        private const val MENU_ASSISTANT = 5
+        private const val MENU_ADMIN = 6
     }
 }
