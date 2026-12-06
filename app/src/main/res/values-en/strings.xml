@@ -223,6 +223,11 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_10_0">
+        <item>Smarter voice input: uncertain recognition puts the text into the field for review.</item>
+        <item>A 🔊 button in chat reads the last reply aloud; tap again to stop.</item>
+        <item>Change the language right in the chat: type "switch language to English" or pick from the list.</item>
+    </string-array>
     <string-array name="changelog_1_9_2">
         <item>Redesigned main screen: category tiles on top, battery block as a separate section below.</item>
         <item>Each tile opens its own category with the list of tools.</item>
@@ -529,6 +534,13 @@
     <string name="tile_battery">Battery</string>
     <string name="speak">Speak</string>
     <string name="voice_unavailable">Voice input is not available on this device.</string>
+    <string name="voice_prompt">Say it…</string>
+    <string name="voice_check_text">Low confidence — check the text before sending</string>
+    <string name="chat_language_choose">Choose a language</string>
+    <string name="chat_language_switched">Language switched: %1$s</string>
+    <string name="chat_language_current">This language is already set: %1$s</string>
+    <string name="chip_language">🌐 Language</string>
+    <string name="speak_last">Speak the last reply</string>
     <string name="theme_schedule">Scheduled</string>
     <string name="settings_schedule">Schedule</string>
     <string name="schedule_value">%1$d:00–%2$d:00</string>

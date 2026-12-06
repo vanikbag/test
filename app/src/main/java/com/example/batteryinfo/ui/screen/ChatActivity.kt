@@ -149,13 +149,7 @@ class ChatActivity : BaseActivity() {
 
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {
-                val locale = Locale(LanguagePrefs.get(this))
-                val result = tts?.setLanguage(locale)
-                if (result == TextToSpeech.LANG_MISSING_DATA ||
-                    result == TextToSpeech.LANG_NOT_SUPPORTED
-                ) {
-                    tts?.setLanguage(Locale.getDefault())
-                }
+                applyTtsLanguage()
             }
         }
 
@@ -192,8 +186,21 @@ class ChatActivity : BaseActivity() {
             val text = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
                 ?.firstOrNull()
             if (!text.isNullOrBlank()) {
+                val scores = data?.getFloatArrayExtra(RecognizerIntent.EXTRA_CONFIDENCE_SCORES)
+                val confidence = scores?.firstOrNull() ?: 1f
                 inputField.setText(text)
-                sendMessage()
+                if (confidence >= LOW_CONFIDENCE) {
+                    sendMessage()
+                } else {
+                    // Распознавание неуверенное: даём проверить текст перед отправкой.
+                    inputField.requestFocus()
+                    inputField.setSelection(text.length)
+                    Toast.makeText(
+                        this,
+                        getString(R.string.voice_check_text),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
             }
         }
     }
@@ -201,6 +208,9 @@ class ChatActivity : BaseActivity() {
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menu.add(Menu.NONE, MENU_CONTACT, Menu.NONE, getString(R.string.chat_menu_contact))
             .setIcon(R.drawable.ic_contact)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
+        menu.add(Menu.NONE, MENU_SPEAK_LAST, Menu.NONE, getString(R.string.speak_last))
+            .setIcon(R.drawable.ic_speaker)
             .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         return true
     }
@@ -212,6 +222,10 @@ class ChatActivity : BaseActivity() {
         }
         if (item.itemId == MENU_CONTACT) {
             showContacts()
+            return true
+        }
+        if (item.itemId == MENU_SPEAK_LAST) {
+            speakLastReply()
             return true
         }
         return super.onOptionsItemSelected(item)
@@ -236,12 +250,50 @@ class ChatActivity : BaseActivity() {
                 RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
             )
             putExtra(RecognizerIntent.EXTRA_LANGUAGE, LanguagePrefs.get(this@ChatActivity))
-            putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.chat_input_hint))
+            putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.voice_prompt))
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
         }
         try {
             startActivityForResult(intent, REQUEST_VOICE)
         } catch (_: ActivityNotFoundException) {
             Toast.makeText(this, getString(R.string.voice_unavailable), Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.voice_unavailable), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    /** Настраивает голос синтеза под текущий язык приложения. */
+    private fun applyTtsLanguage() {
+        val engine = tts ?: return
+        val candidates = when (LanguagePrefs.get(this)) {
+            LanguagePrefs.LANG_HY -> listOf(Locale("hy", "AM"), Locale("hy"))
+            LanguagePrefs.LANG_RU -> listOf(Locale("ru", "RU"), Locale("ru"))
+            else -> listOf(Locale("en", "US"), Locale("en"))
+        }
+        var applied = false
+        for (locale in candidates) {
+            val result = engine.setLanguage(locale)
+            if (result != TextToSpeech.LANG_MISSING_DATA &&
+                result != TextToSpeech.LANG_NOT_SUPPORTED &&
+                result != TextToSpeech.ERROR
+            ) {
+                applied = true
+                break
+            }
+        }
+        if (!applied) {
+            engine.setLanguage(Locale.getDefault())
+        }
+    }
+
+    /** Озвучивает последний ответ ассистента; повторное нажатие останавливает. */
+    private fun speakLastReply() {
+        val lastReply = conversation.lastOrNull { !it.isUser }?.text
+        if (lastReply.isNullOrBlank()) return
+        if (tts?.isSpeaking == true) {
+            tts?.stop()
+        } else {
+            tts?.speak(lastReply, TextToSpeech.QUEUE_FLUSH, null, "chat_last")
         }
     }
 
@@ -253,6 +305,8 @@ class ChatActivity : BaseActivity() {
             return
         }
 
+        if (handleLanguageCommand(command, display)) return
+
         addMessage(display, true)
         remember(display, true)
         val history = conversation.dropLast(1)
@@ -262,14 +316,21 @@ class ChatActivity : BaseActivity() {
 
         executor.execute {
             val reply = ChatClient.reply(this, command, history)
+            // AI может попросить сменить язык маркером вида «LANGUAGE: en».
+            val languageCode = if (reply.fromAi) matchLanguageReply(reply.text) else null
+
             runOnUiThread {
                 messagesLayout.removeView(typingRow)
-                addMessage(reply.text, false)
-                remember(reply.text, false)
-                showSuggestionsFor(command, reply.text)
+                if (languageCode != null) {
+                    finishLanguageSwitch(languageCode)
+                } else {
+                    addMessage(reply.text, false)
+                    remember(reply.text, false)
+                    showSuggestionsFor(command, reply.text)
+                }
             }
 
-            if (reply.fromAi) {
+            if (reply.fromAi && languageCode == null) {
                 // Предугадываем, какие вопросы пользователь может задать дальше.
                 val followUps = ChatClient.suggestFollowUps(this, command, reply.text)
                 if (followUps.size >= 3) {
@@ -296,6 +357,104 @@ class ChatActivity : BaseActivity() {
         ChatMemory.save(this, conversation)
     }
 
+    /**
+     * Понимает просьбы сменить язык — текстом и голосом, на любом из трёх языков.
+     * Примеры: «смени язык на английский», «switch language», «փոխիր լեզուն».
+     */
+    private fun handleLanguageCommand(command: String, display: String): Boolean {
+        val normalized = normalizeForCommand(command)
+        val request = LANGUAGE_REQUESTS.any { normalized.contains(it) } ||
+                normalized in LANGUAGE_SINGLE_WORDS
+        val target = detectLanguageTarget(normalized)
+
+        if (!request) {
+            // Простое упоминание языка («английский», «на русском», «en») — меняем,
+            // но вопросы вроде «что по-английски?» отдаём AI.
+            val plainChoice = target != null &&
+                    !looksLikeQuestion(command, normalized) &&
+                    normalized.length <= 30 &&
+                    normalized.split(' ').count { it.isNotBlank() } <= 4
+            if (!plainChoice) return false
+        }
+
+        addMessage(display, true)
+        remember(display, true)
+
+        if (target != null) {
+            finishLanguageSwitch(target)
+        } else {
+            showLanguagePicker()
+        }
+        return true
+    }
+
+    private fun looksLikeQuestion(command: String, normalized: String): Boolean =
+        command.trim().endsWith("?") ||
+                QUESTION_STARTS.any { normalized.startsWith(it) }
+
+    /** Ловит ответ AI вида «LANGUAGE: en» — просьбу сменить язык приложения. */
+    private fun matchLanguageReply(text: String): String? =
+        LANGUAGE_REPLY_MARKER.find(text)?.groupValues?.get(1)?.lowercase()
+
+    private fun detectLanguageTarget(normalized: String): String? {
+        val words = normalized.split(' ').filter { it.isNotBlank() }.toSet()
+        fun matches(markers: List<String>, codes: Set<String>): Boolean =
+            markers.any { normalized.contains(it) } || words.any { it in codes }
+
+        val found = listOfNotNull(
+            LanguagePrefs.LANG_RU.takeIf { matches(LANGUAGE_MARKERS_RU, LANGUAGE_CODES_RU) },
+            LanguagePrefs.LANG_EN.takeIf { matches(LANGUAGE_MARKERS_EN, LANGUAGE_CODES_EN) },
+            LanguagePrefs.LANG_HY.takeIf { matches(LANGUAGE_MARKERS_HY, LANGUAGE_CODES_HY) }
+        )
+        // При неоднозначности («русский и английский») не угадываем.
+        return found.singleOrNull()
+    }
+
+    private fun finishLanguageSwitch(language: String) {
+        if (LanguagePrefs.get(this) == language) {
+            val reply = getString(R.string.chat_language_current, LanguagePrefs.label(language))
+            addMessage(reply, false)
+            remember(reply, false)
+            showStartSuggestions()
+            return
+        }
+
+        LanguagePrefs.set(this, language)
+        // Ответ сразу на новом языке — видно, что переключение сработало.
+        val reply = LanguagePrefs.wrap(this)
+            .getString(R.string.chat_language_switched, LanguagePrefs.label(language))
+        addMessage(reply, false)
+        remember(reply, false)
+        applyTtsLanguage()
+        // Пересоздаём экран: интерфейс чата заговорит на новом языке,
+        // главный экран подхватит его в onResume.
+        recreate()
+    }
+
+    private fun showLanguagePicker() {
+        val languages = listOf(
+            LanguagePrefs.LANG_RU,
+            LanguagePrefs.LANG_EN,
+            LanguagePrefs.LANG_HY
+        )
+        val labels = languages.map { LanguagePrefs.label(it) }.toTypedArray()
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.chat_language_choose))
+            .setItems(labels) { _, which -> finishLanguageSwitch(languages[which]) }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
+    }
+
+    /** Приводит текст к виду для сравнения: регистр, пунктуация и пробелы не важны. */
+    private fun normalizeForCommand(text: String): String =
+        text.lowercase()
+            .replace("ё", "е")
+            .replace("'", "")
+            .replace("’", "")
+            .replace(Regex("[\\p{Punct}«»„“”…։]"), " ")
+            .replace(Regex("\\s+"), " ")
+            .trim()
+
     private fun showStartSuggestions() {
         showSuggestions(
             listOf(
@@ -317,6 +476,7 @@ class ChatActivity : BaseActivity() {
                 getString(R.string.chip_open_settings) to {
                     startActivity(Intent(this, SettingsActivity::class.java))
                 },
+                getString(R.string.chip_language) to { showLanguagePicker() },
                 getString(R.string.chip_contact_dev) to { showContacts() },
                 getString(R.string.chip_api_keys) to {
                     startActivity(Intent(this, ApiKeysHelpActivity::class.java))
@@ -566,9 +726,39 @@ class ChatActivity : BaseActivity() {
     companion object {
         const val EXTRA_AUTO_QUESTION = "auto_question"
         private const val MENU_CONTACT = 1
+        private const val MENU_SPEAK_LAST = 2
         private const val MENU_ASK_FRAGMENT = 100
         private const val MENU_SPEAK = 101
         private const val REQUEST_VOICE = 31
         private const val SECRET_ADMIN_WORD = "aaa"
+
+        /** Ниже этой уверенности распознавания текст не отправляем сразу, а даём проверить. */
+        private const val LOW_CONFIDENCE = 0.6f
+
+        private val LANGUAGE_REQUESTS = listOf(
+            "смени язык", "сменить язык", "смена языка", "переключи язык",
+            "поменяй язык", "измени язык", "язык приложения",
+            "change language", "switch language", "set language",
+            "change the language", "language to",
+            "փոխիր լեզու", "փոխել լեզու", "լեզուն փոխիր", "լեզուի փոփոխում"
+        )
+
+        private val LANGUAGE_SINGLE_WORDS = setOf("язык", "language", "լեզու")
+
+        private val QUESTION_STARTS = listOf(
+            "что ", "как ", "почему ", "зачем ", "когда ", "где ", "кто ",
+            "what ", "how ", "why ", "when ", "where ", "is ", "are ",
+            "do ", "does ", "can ",
+            "ինչ ", "ինչպես ", "որտեղ ", "երբ ", "ինչու "
+        )
+
+        private val LANGUAGE_MARKERS_RU = listOf("русск", "россий", "по русски")
+        private val LANGUAGE_CODES_RU = setOf("ru", "rus")
+        private val LANGUAGE_MARKERS_EN = listOf("english", "английск", "по английск")
+        private val LANGUAGE_CODES_EN = setOf("en", "eng")
+        private val LANGUAGE_MARKERS_HY = listOf("armenian", "армянск", "հայերեն")
+        private val LANGUAGE_CODES_HY = setOf("hy", "arm")
+
+        private val LANGUAGE_REPLY_MARKER = Regex("(?i)LANGUAGE:\\s*(ru|en|hy)\\b")
     }
 }

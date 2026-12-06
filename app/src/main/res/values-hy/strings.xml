@@ -223,6 +223,11 @@
     <string name="whats_new_title">Ինչ նոր է</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_10_0">
+        <item>Ավելի խելացի ձայնային մուտք․ ոչ ճշգրիտ ճանաչման դեպքում տեքստը դրվում է դաշտ՝ ստուգելու համար։</item>
+        <item>Զրույցում 🔊 կոճակը բարձրաձայն կարդում է վերջին պատասխանը, կրկնակի սեղմումը կանգնեցնում է։</item>
+        <item>Լեզուի փոփոխում ուղղակի զրույցում․ գրե՛ք «փոխիր լեզուն անգլերեն» կամ ընտրե՛ք ցանկից։</item>
+    </string-array>
     <string-array name="changelog_1_9_2">
         <item>Գլխավոր էկրանը վերափոխվել՝ կատեգորիաների սալիկները վերևում, մարտկոցի բլոկը՝ առանձին բաժին՝ ներքևում։</item>
         <item>Յուրաքանչյուր սալիկ բացում է իր կատեգորիան՝ գործիքների ցանկով։</item>
@@ -529,6 +534,13 @@
     <string name="tile_battery">Մարտկոց</string>
     <string name="speak">Հնչեցնել</string>
     <string name="voice_unavailable">Ձայնային մուտքը հասանելի չէ սարքում։</string>
+    <string name="voice_prompt">Խոսեք…</string>
+    <string name="voice_check_text">Ճանաչումը ոչճշգրիտ է — ստուգե՛ք տեքստը ուղարկելուց առաջ</string>
+    <string name="chat_language_choose">Ընտրե՛ք լեզուն</string>
+    <string name="chat_language_switched">Լեզուն փոխվեց՝ %1$s</string>
+    <string name="chat_language_current">Այս լեզուն արդեն տեղադրված է՝ %1$s</string>
+    <string name="chip_language">🌐 Լեզու</string>
+    <string name="speak_last">Արտասանել վերջին պատասխանը</string>
     <string name="theme_schedule">Ըստ ժամանակացույցի</string>
     <string name="settings_schedule">Ժամանակացույց</string>
     <string name="schedule_value">%1$d:00–%2$d:00</string>

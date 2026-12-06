@@ -267,16 +267,20 @@ object ChatClient {
 
     private fun systemPrompt(context: Context): String {
         val language = languageName(context)
+        val switchInstruction =
+            "Если пользователь просит сменить язык приложения, ответь ровно одной строкой " +
+                    "вида LANGUAGE: ru (доступны ru, en, hy), без пояснений вокруг."
 
         val custom = AppSettings.systemPrompt(context).trim()
         if (custom.isNotEmpty()) {
-            return "$custom\n\nОтвечай на языке пользователя: $language."
+            return "$custom\n\nОтвечай на языке пользователя: $language.\n$switchInstruction"
         }
 
         val roadmap = AppSettings.roadmap(context).ifBlank { "не опубликованы" }
         val announcement = AppSettings.announcement(context).ifBlank { "нет" }
         return "Ты мини-помощник Android-приложения BatteryInfo (информация о батарее). " +
                 "Отвечай кратко, дружелюбно и на языке пользователя: $language. " +
+                "$switchInstruction " +
                 "Текущее объявление: $announcement. Планы развития: $roadmap."
     }
 

@@ -223,6 +223,11 @@
     <string name="whats_new_title">Что нового</string>
 
     <!-- Списки изменений -->
+    <string-array name="changelog_1_10_0">
+        <item>Голосовой ввод стал умнее: при нечётком распознавании текст попадает в поле для проверки.</item>
+        <item>Кнопка 🔊 в чате озвучивает последний ответ, повторное нажатие останавливает.</item>
+        <item>Смена языка прямо в чате: напишите «смени язык на английский» или выберите из списка.</item>
+    </string-array>
     <string-array name="changelog_1_9_2">
         <item>Главный экран переделан: плитки категорий сверху, блок батареи — отдельной секцией ниже.</item>
         <item>Каждая плитка открывает свою категорию со списком инструментов.</item>
@@ -529,6 +534,13 @@
     <string name="tile_battery">Батарея</string>
     <string name="speak">Озвучить</string>
     <string name="voice_unavailable">Голосовой ввод недоступен на устройстве.</string>
+    <string name="voice_prompt">Говорите…</string>
+    <string name="voice_check_text">Распознано с ошибками — проверьте текст перед отправкой</string>
+    <string name="chat_language_choose">Выберите язык</string>
+    <string name="chat_language_switched">Язык переключён: %1$s</string>
+    <string name="chat_language_current">Этот язык уже установлен: %1$s</string>
+    <string name="chip_language">🌐 Язык</string>
+    <string name="speak_last">Озвучить последний ответ</string>
     <string name="theme_schedule">По расписанию</string>
     <string name="settings_schedule">Расписание</string>
     <string name="schedule_value">%1$d:00–%2$d:00</string>
