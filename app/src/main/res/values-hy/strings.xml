@@ -223,6 +223,15 @@
     <string name="whats_new_title">Ինչ նոր է</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_9_0">
+        <item>Նոր գլխավոր էկրան՝ կատեգորիաների քարտեր (մարտկոց, գործիքներ, ցանց, ձայն, տվյալներ)։</item>
+        <item>Զրույցը բացվում է ներքևի աջ կլոր կոճակով, կարգավորումները՝ վերևի աջ փոխանցիկով։</item>
+        <item>Ադմին վահանակը դարձել է կարգավորվող՝ բլոկների տեսանելիություն, գաղտնաբառ, ողջույն, համակարգի հրահանգ։</item>
+        <item>Ընդհանուր կոնֆիգ GitHub-ով՝ ադմինի կարգավորումները կիրառվում են բոլոր օգտվողների մոտ։</item>
+        <item>Ադմինի գաղտնաբառ PIN-ի փոխարեն; զրույցի գաղտնի բառն այժմ aaa է։</item>
+        <item>Գործիքների հիշողություն՝ եղանակ, հաշվիչ, գաղտնաբառեր, ցանց։</item>
+        <item>Ծանուցումների օգտվողական կարգավորումներ՝ լիցքի և ջերմաստիճանի շեմեր։</item>
+    </string-array>
     <string-array name="changelog_1_8_7">
         <item>Եղանակ՝ Հայաստանի բնակավայրերի ներկառուցված ցանկ (Միխայելովկա, Տաշիր, Վանաձոր և այլն) իրական կոորդինատներով։</item>
         <item>Եթե վայրը չի գտնվել, ցուցադրվում են վերջին վայրի (կամ Երևանի) մոտավոր տվյալները՝ նշումով։</item>
@@ -519,4 +528,34 @@
     <string name="schedule_from">Մուգ թեմայի սկսման ժամը (0–23)</string>
     <string name="schedule_to">Մուգ թեմայի ավարտի ժամը (0–23)</string>
     <string name="schedule_invalid">Մուտքագրե՛ք ժամը 0-ից 23</string>
+
+    <!-- 1.9.0: նոր ինտերֆեյս և ադմին վահանակ -->
+    <string name="main_categories">Կատեգորիաներ</string>
+    <string name="section_notifications">Ծանուցումներ</string>
+    <string name="settings_notifications">Ծանուցումներ</string>
+    <string name="settings_low_level">Ցածր լիցքի շեմ, %</string>
+    <string name="settings_high_temp">Գերտաքացման շեմ, °C</string>
+    <string name="settings_charge_reminders">Լիցքավորման հիշեցումներ</string>
+    <string name="settings_invalid_number">Սխալ արժեք</string>
+    <string name="value_on">Միացված</string>
+    <string name="value_off">Անջատված</string>
+    <string name="value_percent">%1$d %%</string>
+    <string name="value_celsius">%1$s °C</string>
+    <string name="admin_enter_password">Մուտքագրե՛ք գաղտնաբառը</string>
+    <string name="admin_password_hint">Գաղտնաբառ</string>
+    <string name="admin_password_default_hint">Լռելյայն գաղտնաբառը՝ admin</string>
+    <string name="admin_wrong_password">Սխալ գաղտնաբառ</string>
+    <string name="admin_field_new_password">Նոր գաղտնաբառ (դատարկ՝ չփոխել)</string>
+    <string name="admin_field_greeting">Զրույցի ողջույնը (դատարկ՝ լռելյայն)</string>
+    <string name="admin_section_interface">Ինտերֆեյս</string>
+    <string name="admin_show_battery">Ցուցադրել մարտկոցի բլոկը</string>
+    <string name="admin_section_sync">Ընդհանուր կոնֆիգ (GitHub)</string>
+    <string name="admin_config_note">Կարգավորումները կիրառվում են բոլոր օգտվողների մոտ համաժամացումից հետո։ API բանալին մնում է անձնական։</string>
+    <string name="admin_publish_config">Հրապարակել ընդհանուր կոնֆիգը</string>
+    <string name="admin_sync_config">Ներբեռնել ընդհանուր կոնֆիգը</string>
+    <string name="admin_publishing">Հրապարակում եմ…</string>
+    <string name="admin_config_published">Ընդհանուր կոնֆիգը հրապարակված է</string>
+    <string name="admin_config_publish_failed">Չհաջողվեց հրապարակել՝ ստուգե՛ք թոքենը և գրելու իրավունքները</string>
+    <string name="admin_config_synced">Ընդհանուր կոնֆիգը թարմացված է</string>
+    <string name="admin_config_sync_failed">Չհաջողվեց ներբեռնել ընդհանուր կոնֆիգը</string>
 </resources>

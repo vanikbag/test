@@ -223,6 +223,15 @@
     <string name="whats_new_title">Что нового</string>
 
     <!-- Списки изменений -->
+    <string-array name="changelog_1_9_0">
+        <item>Новый главный экран: карточки-категории (батарея, инструменты, сеть, звук, данные).</item>
+        <item>Чат открывается круглой кнопкой снизу справа, настройки — шестерёнкой сверху справа.</item>
+        <item>Админка стала настраиваемой: видимость блоков, пароль, приветствие, системный промпт.</item>
+        <item>Общий конфиг через GitHub: настройки админа применяются у всех пользователей.</item>
+        <item>Пароль админки вместо PIN; секретное слово в чате теперь aaa.</item>
+        <item>Память инструментов: погода, калькулятор, пароли, сеть.</item>
+        <item>Пользовательские настройки уведомлений: пороги заряда и температуры.</item>
+    </string-array>
     <string-array name="changelog_1_8_7">
         <item>Погода: встроенный список городов Армении (Михайловка, Ташир, Ванадзор и др.) с реальными координатами.</item>
         <item>Если место не найдено, показываются примерные данные последнего места (или Еревана) с пометкой.</item>
@@ -519,4 +528,34 @@
     <string name="schedule_from">Час начала тёмной темы (0–23)</string>
     <string name="schedule_to">Час окончания тёмной темы (0–23)</string>
     <string name="schedule_invalid">Введите час от 0 до 23</string>
+
+    <!-- 1.9.0: новый интерфейс и админка -->
+    <string name="main_categories">Категории</string>
+    <string name="section_notifications">Уведомления</string>
+    <string name="settings_notifications">Уведомления</string>
+    <string name="settings_low_level">Порог низкого заряда, %</string>
+    <string name="settings_high_temp">Порог перегрева, °C</string>
+    <string name="settings_charge_reminders">Напоминания о зарядке</string>
+    <string name="settings_invalid_number">Некорректное значение</string>
+    <string name="value_on">Вкл</string>
+    <string name="value_off">Выкл</string>
+    <string name="value_percent">%1$d %%</string>
+    <string name="value_celsius">%1$s °C</string>
+    <string name="admin_enter_password">Введите пароль</string>
+    <string name="admin_password_hint">Пароль</string>
+    <string name="admin_password_default_hint">Пароль по умолчанию: admin</string>
+    <string name="admin_wrong_password">Неверный пароль</string>
+    <string name="admin_field_new_password">Новый пароль (пусто — не менять)</string>
+    <string name="admin_field_greeting">Приветствие чата (пусто — по умолчанию)</string>
+    <string name="admin_section_interface">Интерфейс</string>
+    <string name="admin_show_battery">Показывать блок батареи</string>
+    <string name="admin_section_sync">Общий конфиг (GitHub)</string>
+    <string name="admin_config_note">Настройки применяются у всех пользователей после синхронизации. API-ключ остаётся личным.</string>
+    <string name="admin_publish_config">Опубликовать общий конфиг</string>
+    <string name="admin_sync_config">Скачать общий конфиг</string>
+    <string name="admin_publishing">Публикую…</string>
+    <string name="admin_config_published">Общий конфиг опубликован</string>
+    <string name="admin_config_publish_failed">Не удалось опубликовать: проверьте токен и права записи</string>
+    <string name="admin_config_synced">Общий конфиг обновлён</string>
+    <string name="admin_config_sync_failed">Не удалось скачать общий конфиг</string>
 </resources>

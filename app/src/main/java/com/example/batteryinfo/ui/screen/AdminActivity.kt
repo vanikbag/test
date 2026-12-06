@@ -10,6 +10,7 @@ import android.util.TypedValue
 import android.view.Gravity
 import android.view.MenuItem
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -17,6 +18,8 @@ import android.widget.TextView
 import android.widget.Toast
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.data.Passwords
+import com.example.batteryinfo.data.RemoteConfig
 import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
@@ -41,7 +44,7 @@ class AdminActivity : BaseActivity() {
             setBackgroundColor(palette.background)
         })
 
-        ensurePin()
+        promptPassword()
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
@@ -52,62 +55,23 @@ class AdminActivity : BaseActivity() {
         return super.onOptionsItemSelected(item)
     }
 
-    private fun ensurePin() {
-        val storedPin = AppSettings.adminPin(this)
-        if (storedPin.isBlank()) {
-            promptNewPin()
-        } else {
-            promptPin(storedPin)
-        }
-    }
-
-    private fun promptPin(savedPin: String) {
+    private fun promptPassword() {
         val input = EditText(this).apply {
-            hint = "PIN"
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
+            hint = getString(R.string.admin_password_hint)
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
         AlertDialog.Builder(this)
-            .setTitle(getString(R.string.admin_enter_pin))
+            .setTitle(getString(R.string.admin_enter_password))
+            .setMessage(getString(R.string.admin_password_default_hint))
             .setView(input)
             .setCancelable(false)
             .setPositiveButton(getString(R.string.admin_login)) { _, _ ->
-                if (input.text.toString() == savedPin) {
+                if (Passwords.check(AppSettings.adminPasswordHash(this), input.text.toString())) {
                     showPanel()
                 } else {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.admin_wrong_pin),
-                        Toast.LENGTH_SHORT
-                    ).show()
+                    Toast.makeText(this, getString(R.string.admin_wrong_password), Toast.LENGTH_SHORT)
+                        .show()
                     finish()
-                }
-            }
-            .setNegativeButton(getString(R.string.cancel)) { _, _ -> finish() }
-            .show()
-    }
-
-    private fun promptNewPin() {
-        val input = EditText(this).apply {
-            hint = getString(R.string.admin_new_pin_hint)
-            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
-        }
-        AlertDialog.Builder(this)
-            .setTitle(getString(R.string.admin_create_pin))
-            .setMessage(getString(R.string.admin_pin_note))
-            .setView(input)
-            .setCancelable(false)
-            .setPositiveButton(getString(R.string.save)) { _, _ ->
-                val pin = input.text.toString().trim()
-                if (pin.length < 4) {
-                    Toast.makeText(
-                        this,
-                        getString(R.string.admin_pin_too_short),
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    promptNewPin()
-                } else {
-                    AppSettings.setAdminPin(this, pin)
-                    showPanel()
                 }
             }
             .setNegativeButton(getString(R.string.cancel)) { _, _ -> finish() }
@@ -161,14 +125,67 @@ class AdminActivity : BaseActivity() {
             AppSettings.systemPrompt(this),
             multiline = true
         )
+        val chatGreeting = addField(
+            content,
+            getString(R.string.admin_field_greeting),
+            AppSettings.chatGreeting(this),
+            multiline = true
+        )
+
+        addSection(content, getString(R.string.admin_section_interface))
+        val showBattery = addCheckBox(
+            content,
+            getString(R.string.admin_show_battery),
+            AppSettings.batterySectionVisible(this)
+        )
+        val categoryChecks = listOf("device", "utility", "network", "media", "data").map { id ->
+            id to addCheckBox(content, groupTitle(id), AppSettings.categoryVisible(this, id))
+        }
 
         addSection(content, getString(R.string.admin_section_security))
-        val pin = addField(
+        val password = addField(
             content,
-            getString(R.string.admin_field_new_pin),
+            getString(R.string.admin_field_new_password),
             "",
             password = true
         )
+
+        addSection(content, getString(R.string.admin_section_sync))
+        content.addView(TextView(this).apply {
+            text = getString(R.string.admin_config_note)
+            textSize = 13f
+            setTextColor(palette.textSecondary)
+            setPadding(dp(4), 0, dp(4), dp(8))
+        })
+
+        val activity = this
+
+        fun saveSettings(notify: Boolean) {
+            AppSettings.setAnnouncement(activity, announcement.text.toString().trim())
+            AppSettings.setRoadmap(activity, roadmap.text.toString().trim())
+            AppSettings.setContactGithub(activity, github.text.toString().trim())
+            AppSettings.setContactTelegram(activity, telegram.text.toString().trim())
+            AppSettings.setContactEmail(activity, email.text.toString().trim())
+            AppSettings.setContactVk(activity, vk.text.toString().trim())
+            AppSettings.setContactDiscord(activity, discord.text.toString().trim())
+            AppSettings.setGithubRepo(activity, githubRepo.text.toString().trim())
+            AppSettings.setGithubToken(activity, githubToken.text.toString().trim())
+            AppSettings.setSystemPrompt(activity, systemPrompt.text.toString().trim())
+            AppSettings.setChatGreeting(activity, chatGreeting.text.toString().trim())
+            AppSettings.setBatterySectionVisible(activity, showBattery.isChecked)
+            categoryChecks.forEach { (id, box) ->
+                AppSettings.setCategoryVisible(activity, id, box.isChecked)
+            }
+            if (password.text.isNotBlank()) {
+                AppSettings.setAdminPasswordHash(
+                    activity,
+                    Passwords.hash(password.text.toString())
+                )
+            }
+            if (notify) {
+                Toast.makeText(activity, getString(R.string.saved), Toast.LENGTH_SHORT).show()
+            }
+        }
 
         val saveButton = Button(this).apply {
             text = getString(R.string.save)
@@ -176,39 +193,76 @@ class AdminActivity : BaseActivity() {
             setTextColor(0xFFFFFFFF.toInt())
             backgroundTintList = ColorStateList.valueOf(palette.accent)
             setOnClickListener {
-                AppSettings.setAnnouncement(this@AdminActivity, announcement.text.toString().trim())
-                AppSettings.setRoadmap(this@AdminActivity, roadmap.text.toString().trim())
-                AppSettings.setContactGithub(this@AdminActivity, github.text.toString().trim())
-                AppSettings.setContactTelegram(this@AdminActivity, telegram.text.toString().trim())
-                AppSettings.setContactEmail(this@AdminActivity, email.text.toString().trim())
-                AppSettings.setContactVk(this@AdminActivity, vk.text.toString().trim())
-                AppSettings.setContactDiscord(this@AdminActivity, discord.text.toString().trim())
-                AppSettings.setGithubRepo(this@AdminActivity, githubRepo.text.toString().trim())
-                AppSettings.setGithubToken(this@AdminActivity, githubToken.text.toString().trim())
-                AppSettings.setSystemPrompt(this@AdminActivity, systemPrompt.text.toString().trim())
-                if (pin.text.isNotBlank()) {
-                    AppSettings.setAdminPin(this@AdminActivity, pin.text.toString().trim())
-                }
-                Toast.makeText(
-                    this@AdminActivity,
-                    getString(R.string.saved),
-                    Toast.LENGTH_SHORT
-                ).show()
+                saveSettings(true)
                 finish()
             }
         }
         content.addView(saveButton, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            topMargin = dp(24)
-        })
+        ).apply { topMargin = dp(24) })
+
+        content.addView(Button(this).apply {
+            text = getString(R.string.admin_publish_config)
+            textSize = 14f
+            setOnClickListener {
+                saveSettings(false)
+                Toast.makeText(activity, getString(R.string.admin_publishing), Toast.LENGTH_SHORT)
+                    .show()
+                Thread {
+                    val ok = RemoteConfig.publish(activity)
+                    activity.runOnUiThread {
+                        Toast.makeText(
+                            activity,
+                            if (ok) R.string.admin_config_published
+                            else R.string.admin_config_publish_failed,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                }.start()
+            }
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
+
+        content.addView(Button(this).apply {
+            text = getString(R.string.admin_sync_config)
+            textSize = 14f
+            setOnClickListener {
+                Thread {
+                    val ok = RemoteConfig.sync(activity)
+                    activity.runOnUiThread {
+                        Toast.makeText(
+                            activity,
+                            if (ok) R.string.admin_config_synced
+                            else R.string.admin_config_sync_failed,
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        if (ok) showPanel()
+                    }
+                }.start()
+            }
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
 
         setContentView(ScrollView(this).apply {
             setBackgroundColor(palette.background)
             addView(content)
         })
     }
+
+    private fun groupTitle(id: String): String = getString(
+        when (id) {
+            "device" -> R.string.tools_group_device
+            "utility" -> R.string.tools_group_utility
+            "network" -> R.string.tools_group_network
+            "media" -> R.string.tools_group_media
+            else -> R.string.tools_group_data
+        }
+    )
 
     private fun addSection(parent: LinearLayout, title: String) {
         parent.addView(TextView(this).apply {
@@ -218,6 +272,17 @@ class AdminActivity : BaseActivity() {
             setTextColor(palette.textPrimary)
             setPadding(dp(4), dp(20), dp(4), dp(4))
         })
+    }
+
+    private fun addCheckBox(parent: LinearLayout, label: String, checked: Boolean): CheckBox {
+        val box = CheckBox(this).apply {
+            text = label
+            isChecked = checked
+            setTextColor(palette.textPrimary)
+            setPadding(dp(12), dp(4), dp(12), dp(4))
+        }
+        parent.addView(box)
+        return box
     }
 
     private fun addField(

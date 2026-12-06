@@ -13,6 +13,7 @@ import android.os.Build
 import android.os.SystemClock
 import com.example.batteryinfo.MainActivity
 import com.example.batteryinfo.R
+import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.data.BatteryInfo
 
 object NotificationHelper {
@@ -65,7 +66,12 @@ object NotificationHelper {
     }
 
     fun checkAndNotify(context: Context, info: BatteryInfo) {
-        if (info.level in 1..LOW_LEVEL && !info.isCharging) {
+        if (!AppSettings.notificationsEnabled(context)) return
+
+        val lowLevel = AppSettings.lowBatteryLevel(context)
+        val highTemperature = AppSettings.highTemperature(context)
+
+        if (info.level in 1..lowLevel && !info.isCharging) {
             notifyOnce(
                 context,
                 KEY_LAST_LOW,
@@ -74,7 +80,7 @@ object NotificationHelper {
                 context.getString(R.string.notif_low_text, info.level)
             )
         }
-        if (info.temperature >= HIGH_TEMPERATURE) {
+        if (info.temperature >= highTemperature) {
             notifyOnce(
                 context,
                 KEY_LAST_HOT,
@@ -83,7 +89,9 @@ object NotificationHelper {
                 context.getString(R.string.notif_hot_text, info.temperature)
             )
         }
-        checkChargingReminder(context, info)
+        if (AppSettings.chargeRemindersEnabled(context)) {
+            checkChargingReminder(context, info)
+        }
     }
 
     /** Напоминание снять с зарядки на 80 % и 100 % (один раз за сессию зарядки). */

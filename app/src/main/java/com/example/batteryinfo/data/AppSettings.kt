@@ -20,6 +20,8 @@ object AppSettings {
     private const val KEY_GITHUB_TOKEN = "github_token"
     private const val KEY_LAST_SEEN_VERSION = "last_seen_version"
     private const val KEY_SYSTEM_PROMPT = "ai_system_prompt"
+    private const val KEY_ADMIN_PASSWORD = "admin_password"
+    private const val KEY_CHAT_GREETING = "chat_greeting"
 
     private fun read(context: Context, key: String, defaultValue: String = ""): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -30,6 +32,30 @@ object AppSettings {
             .edit()
             .putString(key, value)
             .apply()
+    }
+
+    private fun prefs(context: Context) =
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+
+    private fun readBool(context: Context, key: String, defaultValue: Boolean): Boolean =
+        prefs(context).getBoolean(key, defaultValue)
+
+    private fun writeBool(context: Context, key: String, value: Boolean) {
+        prefs(context).edit().putBoolean(key, value).apply()
+    }
+
+    private fun readInt(context: Context, key: String, defaultValue: Int): Int =
+        prefs(context).getInt(key, defaultValue)
+
+    private fun writeInt(context: Context, key: String, value: Int) {
+        prefs(context).edit().putInt(key, value).apply()
+    }
+
+    private fun readFloat(context: Context, key: String, defaultValue: Float): Float =
+        prefs(context).getFloat(key, defaultValue)
+
+    private fun writeFloat(context: Context, key: String, value: Float) {
+        prefs(context).edit().putFloat(key, value).apply()
     }
 
     fun announcement(context: Context): String = read(context, KEY_ANNOUNCEMENT)
@@ -90,4 +116,40 @@ object AppSettings {
     fun systemPrompt(context: Context): String = read(context, KEY_SYSTEM_PROMPT)
     fun setSystemPrompt(context: Context, value: String) =
         write(context, KEY_SYSTEM_PROMPT, value)
+
+    fun adminPasswordHash(context: Context): String = read(context, KEY_ADMIN_PASSWORD)
+    fun setAdminPasswordHash(context: Context, value: String) =
+        write(context, KEY_ADMIN_PASSWORD, value)
+
+    fun chatGreeting(context: Context): String = read(context, KEY_CHAT_GREETING)
+    fun setChatGreeting(context: Context, value: String) =
+        write(context, KEY_CHAT_GREETING, value)
+
+    fun batterySectionVisible(context: Context): Boolean =
+        readBool(context, "show_battery_section", true)
+    fun setBatterySectionVisible(context: Context, value: Boolean) =
+        writeBool(context, "show_battery_section", value)
+
+    fun categoryVisible(context: Context, id: String): Boolean =
+        readBool(context, "show_category_$id", true)
+    fun setCategoryVisible(context: Context, id: String, value: Boolean) =
+        writeBool(context, "show_category_$id", value)
+
+    fun notificationsEnabled(context: Context): Boolean =
+        readBool(context, "notif_enabled", true)
+    fun setNotificationsEnabled(context: Context, value: Boolean) =
+        writeBool(context, "notif_enabled", value)
+
+    fun lowBatteryLevel(context: Context): Int = readInt(context, "notif_low_level", 15)
+    fun setLowBatteryLevel(context: Context, value: Int) =
+        writeInt(context, "notif_low_level", value)
+
+    fun highTemperature(context: Context): Float = readFloat(context, "notif_high_temp", 45f)
+    fun setHighTemperature(context: Context, value: Float) =
+        writeFloat(context, "notif_high_temp", value)
+
+    fun chargeRemindersEnabled(context: Context): Boolean =
+        readBool(context, "notif_charge_reminders", true)
+    fun setChargeRemindersEnabled(context: Context, value: Boolean) =
+        writeBool(context, "notif_charge_reminders", value)
 }

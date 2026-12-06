@@ -3,15 +3,21 @@ package com.example.batteryinfo
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
+import android.util.TypedValue
+import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
+import android.widget.FrameLayout
+import android.widget.TextView
 import com.example.batteryinfo.alerts.NotificationHelper
 import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.data.BatteryStateMonitor
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.data.RemoteConfig
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.WhatsNew
 import com.example.batteryinfo.ui.screen.BatteryDetailActivity
@@ -40,14 +46,33 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
         appliedLanguage = LanguagePrefs.get(this)
         super.onCreate(savedInstanceState)
 
+        RemoteConfig.applyCached(this)
+        RemoteConfig.syncAsync(this)
+
         batteryScreen = BatteryScreen(
             context = this,
             isDark = isDark,
             onMetricClick = { metric, title, value ->
                 openDetail(metric, title, value)
+            },
+            onOpenCategory = { group ->
+                startActivity(
+                    Intent(this, ToolsActivity::class.java)
+                        .putExtra(ToolsActivity.EXTRA_GROUP, group)
+                )
             }
         )
-        setContentView(batteryScreen.rootView)
+
+        val root = FrameLayout(this).apply {
+            addView(batteryScreen.rootView)
+            addView(
+                createChatFab(),
+                FrameLayout.LayoutParams(dp(56), dp(56), Gravity.BOTTOM or Gravity.END).apply {
+                    setMargins(0, 0, dp(16), dp(16))
+                }
+            )
+        }
+        setContentView(root)
 
         batteryMonitor = BatteryStateMonitor(this)
 
@@ -78,6 +103,28 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
         WhatsNew.show(this)
     }
 
+    private fun createChatFab(): TextView = TextView(this).apply {
+        text = "💬"
+        textSize = 24f
+        gravity = Gravity.CENTER
+        setTextColor(0xFFFFFFFF.toInt())
+        background = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(0xFF3B82F6.toInt())
+        }
+        elevation = dp(6).toFloat()
+        isClickable = true
+        setOnClickListener {
+            startActivity(Intent(this@MainActivity, ChatActivity::class.java))
+        }
+    }
+
+    private fun dp(value: Int): Int = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        value.toFloat(),
+        resources.displayMetrics
+    ).toInt()
+
     private fun openDetail(metric: String, title: String, value: String) {
         startActivity(
             Intent(this, BatteryDetailActivity::class.java).apply {
@@ -89,26 +136,16 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
-        menu.add(Menu.NONE, MENU_ASSISTANT, Menu.NONE, R.string.menu_assistant)
-        menu.add(Menu.NONE, MENU_TOOLS, Menu.NONE, R.string.menu_tools)
         menu.add(Menu.NONE, MENU_SETTINGS, Menu.NONE, R.string.menu_settings)
+            .setIcon(R.drawable.ic_settings)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         return true
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
-        when (item.itemId) {
-            MENU_ASSISTANT -> {
-                startActivity(Intent(this, ChatActivity::class.java))
-                return true
-            }
-            MENU_TOOLS -> {
-                startActivity(Intent(this, ToolsActivity::class.java))
-                return true
-            }
-            MENU_SETTINGS -> {
-                startActivity(Intent(this, SettingsActivity::class.java))
-                return true
-            }
+        if (item.itemId == MENU_SETTINGS) {
+            startActivity(Intent(this, SettingsActivity::class.java))
+            return true
         }
         return super.onOptionsItemSelected(item)
     }
@@ -145,8 +182,6 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
     }
 
     companion object {
-        private const val MENU_ASSISTANT = 1
-        private const val MENU_TOOLS = 3
         private const val MENU_SETTINGS = 2
         private const val REQUEST_NOTIFICATIONS = 10
     }

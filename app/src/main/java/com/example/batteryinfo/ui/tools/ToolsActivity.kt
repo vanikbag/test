@@ -1,9 +1,9 @@
 package com.example.batteryinfo.ui.tools
 
+import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
-import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
@@ -29,19 +29,28 @@ class ToolsActivity : BaseActivity() {
         private set
 
     private var cleanup: (() -> Unit)? = null
-    private var showingHub = true
+    private var mode = MODE_HUB
+    private var activeGroup: String? = null
+    private var openedWithGroup = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val isDark = ThemeHelper.applyTheme(this)
         super.onCreate(savedInstanceState)
         palette = appPalette(isDark)
         actionBar?.setDisplayHomeAsUpEnabled(true)
-        showHub()
+
+        val group = intent.getStringExtra(EXTRA_GROUP)
+        if (group != null) {
+            openedWithGroup = true
+            showGroup(group)
+        } else {
+            showHub()
+        }
     }
 
     override fun onOptionsItemSelected(item: MenuItem): Boolean {
         if (item.itemId == android.R.id.home) {
-            if (showingHub) finish() else showHub()
+            handleBack()
             return true
         }
         return super.onOptionsItemSelected(item)
@@ -49,10 +58,17 @@ class ToolsActivity : BaseActivity() {
 
     @Deprecated("Deprecated in Java")
     override fun onBackPressed() {
-        if (showingHub) {
-            super.onBackPressed()
-        } else {
-            showHub()
+        handleBack()
+    }
+
+    private fun handleBack() {
+        when (mode) {
+            MODE_TOOL -> {
+                val group = activeGroup
+                if (group != null) showGroup(group) else showHub()
+            }
+            MODE_GROUP -> if (openedWithGroup) finish() else showHub()
+            else -> finish()
         }
     }
 
@@ -87,58 +103,102 @@ class ToolsActivity : BaseActivity() {
     fun showHub() {
         cleanup?.invoke()
         cleanup = null
-        showingHub = true
+        mode = MODE_HUB
+        activeGroup = null
         actionBar?.title = getString(R.string.tools_title)
 
         val content = content()
-        toolGroups().forEach { (title, tools) ->
-            content.addView(sectionTitle(title))
-            val card = card()
-            tools.forEachIndexed { index, tool ->
-                if (index > 0) card.addView(divider())
-                card.addView(row(tool.first, tool.second))
-            }
-            content.addView(card, matchWrap(bottom = 8))
+        groups().forEach { group ->
+            content.addView(sectionTitle(group.title))
+            content.addView(groupCard(group), matchWrap(bottom = 8))
         }
-
         setContentView(scroll(content))
     }
 
-    private fun toolGroups(): List<Pair<String, List<Pair<String, () -> Unit>>>> = listOf(
-        getString(R.string.tools_group_device) to listOf(
-            getString(R.string.tool_device_info) to { showDeviceInfo() },
-            getString(R.string.tool_sensors) to { showSensors() },
-            getString(R.string.tool_hardware) to { showHardwareTest() },
-            getString(R.string.tool_compass) to { showCompass() },
-            getString(R.string.tool_level) to { showLevel() },
-            getString(R.string.tool_steps) to { showSteps() }
+    fun showGroup(id: String) {
+        cleanup?.invoke()
+        cleanup = null
+        mode = MODE_GROUP
+        activeGroup = id
+
+        val group = groups().firstOrNull { it.id == id } ?: groups().first()
+        actionBar?.title = group.title
+        val content = content()
+        content.addView(sectionTitle(group.title))
+        content.addView(groupCard(group), matchWrap(bottom = 8))
+        setContentView(scroll(content))
+    }
+
+    private fun groupCard(group: ToolGroup): LinearLayout {
+        val card = card()
+        group.items.forEachIndexed { index, tool ->
+            if (index > 0) card.addView(divider())
+            card.addView(row(tool.first, tool.second))
+        }
+        return card
+    }
+
+    data class ToolGroup(
+        val id: String,
+        val title: String,
+        val items: List<Pair<String, () -> Unit>>
+    )
+
+    private fun groups(): List<ToolGroup> = listOf(
+        ToolGroup(
+            "device",
+            getString(R.string.tools_group_device),
+            listOf(
+                getString(R.string.tool_device_info) to { showDeviceInfo() },
+                getString(R.string.tool_sensors) to { showSensors() },
+                getString(R.string.tool_hardware) to { showHardwareTest() },
+                getString(R.string.tool_compass) to { showCompass() },
+                getString(R.string.tool_level) to { showLevel() },
+                getString(R.string.tool_steps) to { showSteps() }
+            )
         ),
-        getString(R.string.tools_group_utility) to listOf(
-            getString(R.string.tool_password) to { showPasswordGenerator() },
-            getString(R.string.tool_notes) to { showNotes() },
-            getString(R.string.tool_calculator) to { showCalculator() },
-            getString(R.string.tool_shopping) to { showShoppingList() }
+        ToolGroup(
+            "utility",
+            getString(R.string.tools_group_utility),
+            listOf(
+                getString(R.string.tool_password) to { showPasswordGenerator() },
+                getString(R.string.tool_notes) to { showNotes() },
+                getString(R.string.tool_calculator) to { showCalculator() },
+                getString(R.string.tool_shopping) to { showShoppingList() }
+            )
         ),
-        getString(R.string.tools_group_network) to listOf(
-            getString(R.string.tool_network) to { showNetwork() },
-            getString(R.string.tool_weather) to { showWeather() }
+        ToolGroup(
+            "network",
+            getString(R.string.tools_group_network),
+            listOf(
+                getString(R.string.tool_network) to { showNetwork() },
+                getString(R.string.tool_weather) to { showWeather() }
+            )
         ),
-        getString(R.string.tools_group_media) to listOf(
-            getString(R.string.tool_recorder) to { showVoiceRecorder() },
-            getString(R.string.tool_stopwatch) to { showStopwatch() },
-            getString(R.string.tool_breathing) to { showBreathing() }
+        ToolGroup(
+            "media",
+            getString(R.string.tools_group_media),
+            listOf(
+                getString(R.string.tool_recorder) to { showVoiceRecorder() },
+                getString(R.string.tool_stopwatch) to { showStopwatch() },
+                getString(R.string.tool_breathing) to { showBreathing() }
+            )
         ),
-        getString(R.string.tools_group_data) to listOf(
-            getString(R.string.tool_export_csv) to { exportBatteryCsv() },
-            getString(R.string.tool_backup) to { createBackup() },
-            getString(R.string.tool_restore) to { pickBackup() }
+        ToolGroup(
+            "data",
+            getString(R.string.tools_group_data),
+            listOf(
+                getString(R.string.tool_export_csv) to { exportBatteryCsv() },
+                getString(R.string.tool_backup) to { createBackup() },
+                getString(R.string.tool_restore) to { pickBackup() }
+            )
         )
     )
 
     fun open(title: String, view: View, onCleanup: (() -> Unit)? = null) {
         cleanup?.invoke()
         cleanup = onCleanup
-        showingHub = false
+        mode = MODE_TOOL
         actionBar?.title = title
         setContentView(scroll(view))
     }
@@ -146,7 +206,7 @@ class ToolsActivity : BaseActivity() {
     fun openRaw(title: String, view: View, onCleanup: (() -> Unit)? = null) {
         cleanup?.invoke()
         cleanup = onCleanup
-        showingHub = false
+        mode = MODE_TOOL
         actionBar?.title = title
         setContentView(view)
     }
@@ -260,9 +320,14 @@ class ToolsActivity : BaseActivity() {
     ).toInt()
 
     companion object {
+        const val EXTRA_GROUP = "group"
         const val REQUEST_STEPS = 20
         const val REQUEST_MIC = 21
         const val REQUEST_RESTORE = 22
         const val REQUEST_LOCATION = 23
+
+        private const val MODE_HUB = 0
+        private const val MODE_GROUP = 1
+        private const val MODE_TOOL = 2
     }
 }

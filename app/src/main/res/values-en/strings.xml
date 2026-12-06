@@ -223,6 +223,15 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_9_0">
+        <item>New main screen: category cards (battery, tools, network, sound, data).</item>
+        <item>Chat opens from a round button at the bottom right, settings from a gear at the top right.</item>
+        <item>The admin panel is customizable: block visibility, password, greeting, system prompt.</item>
+        <item>Shared config via GitHub: admin settings apply to all users.</item>
+        <item>Admin password instead of a PIN; the secret chat word is now aaa.</item>
+        <item>Tool memory: weather, calculator, passwords, network.</item>
+        <item>User notification settings: charge and temperature thresholds.</item>
+    </string-array>
     <string-array name="changelog_1_8_7">
         <item>Weather: a built-in list of Armenian places (Mikhayelovka, Tashir, Vanadzor and others) with real coordinates.</item>
         <item>If a place is not found, approximate data for the last place (or Yerevan) is shown with a note.</item>
@@ -519,4 +528,34 @@
     <string name="schedule_from">Dark theme start hour (0–23)</string>
     <string name="schedule_to">Dark theme end hour (0–23)</string>
     <string name="schedule_invalid">Enter an hour from 0 to 23</string>
+
+    <!-- 1.9.0: new interface and admin panel -->
+    <string name="main_categories">Categories</string>
+    <string name="section_notifications">Notifications</string>
+    <string name="settings_notifications">Notifications</string>
+    <string name="settings_low_level">Low battery threshold, %</string>
+    <string name="settings_high_temp">Overheat threshold, °C</string>
+    <string name="settings_charge_reminders">Charging reminders</string>
+    <string name="settings_invalid_number">Invalid value</string>
+    <string name="value_on">On</string>
+    <string name="value_off">Off</string>
+    <string name="value_percent">%1$d%%</string>
+    <string name="value_celsius">%1$s °C</string>
+    <string name="admin_enter_password">Enter password</string>
+    <string name="admin_password_hint">Password</string>
+    <string name="admin_password_default_hint">Default password: admin</string>
+    <string name="admin_wrong_password">Wrong password</string>
+    <string name="admin_field_new_password">New password (empty — do not change)</string>
+    <string name="admin_field_greeting">Chat greeting (empty — default)</string>
+    <string name="admin_section_interface">Interface</string>
+    <string name="admin_show_battery">Show battery block</string>
+    <string name="admin_section_sync">Shared config (GitHub)</string>
+    <string name="admin_config_note">Settings apply to all users after sync. The API key stays personal.</string>
+    <string name="admin_publish_config">Publish shared config</string>
+    <string name="admin_sync_config">Download shared config</string>
+    <string name="admin_publishing">Publishing…</string>
+    <string name="admin_config_published">Shared config published</string>
+    <string name="admin_config_publish_failed">Could not publish: check the token and write access</string>
+    <string name="admin_config_synced">Shared config updated</string>
+    <string name="admin_config_sync_failed">Could not download the shared config</string>
 </resources>

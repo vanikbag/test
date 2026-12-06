@@ -17,6 +17,7 @@ import com.example.batteryinfo.BuildConfig
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.BatteryEstimator
 import com.example.batteryinfo.data.BatteryInfo
+import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.appPalette
@@ -25,7 +26,8 @@ import com.example.batteryinfo.ui.views.BatteryGaugeView
 class BatteryScreen(
     private val context: Context,
     isDark: Boolean,
-    private val onMetricClick: (String, String, String) -> Unit
+    private val onMetricClick: (String, String, String) -> Unit,
+    private val onOpenCategory: (String) -> Unit
 ) {
     private val palette: AppPalette = appPalette(isDark)
     private val valueViews = mutableMapOf<String, TextView>()
@@ -43,10 +45,13 @@ class BatteryScreen(
             setPadding(dp(16), dp(16), dp(16), dp(24))
         }
 
-        content.addView(createSubtitle(), matchWrap(bottom = 16))
-        content.addView(createWarningCard(), matchWrap(bottom = 16))
-        content.addView(createGaugeCard(), matchWrap(bottom = 16))
-        content.addView(createDetailsCard(), matchWrap(bottom = 16))
+        if (AppSettings.batterySectionVisible(context)) {
+            content.addView(createSubtitle(), matchWrap(bottom = 16))
+            content.addView(createWarningCard(), matchWrap(bottom = 16))
+            content.addView(createGaugeCard(), matchWrap(bottom = 16))
+            content.addView(createDetailsCard(), matchWrap(bottom = 16))
+        }
+        content.addView(createCategoriesCard(), matchWrap(bottom = 16))
         content.addView(createVersionText())
 
         rootView = ScrollView(context).apply {
@@ -273,6 +278,64 @@ class BatteryScreen(
             dp(1)
         )
         setBackgroundColor(palette.divider)
+    }
+
+    private fun createCategoriesCard(): LinearLayout {
+        val card = createCard()
+        card.setPadding(0, dp(8), 0, dp(8))
+
+        card.addView(TextView(context).apply {
+            text = context.getString(R.string.main_categories)
+            textSize = 13f
+            setTextColor(palette.textSecondary)
+            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+            setPadding(dp(16), dp(8), dp(16), dp(8))
+        })
+
+        val categories = listOf(
+            Triple("device", "🔌", context.getString(R.string.tools_group_device)),
+            Triple("utility", "🧰", context.getString(R.string.tools_group_utility)),
+            Triple("network", "🌐", context.getString(R.string.tools_group_network)),
+            Triple("media", "🎵", context.getString(R.string.tools_group_media)),
+            Triple("data", "💾", context.getString(R.string.tools_group_data))
+        )
+
+        var first = true
+        categories.forEach { (id, emoji, title) ->
+            if (!AppSettings.categoryVisible(context, id)) return@forEach
+            if (!first) card.addView(createDivider())
+            first = false
+            card.addView(createCategoryRow(emoji, title) { onOpenCategory(id) })
+        }
+
+        return card
+    }
+
+    private fun createCategoryRow(
+        emoji: String,
+        label: String,
+        onClick: () -> Unit
+    ): LinearLayout {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = RippleDrawable(ColorStateList.valueOf(palette.divider), null, null)
+            isClickable = true
+            setOnClickListener { onClick() }
+        }
+        row.addView(TextView(context).apply {
+            text = "$emoji  $label"
+            textSize = 15f
+            setTextColor(palette.textPrimary)
+        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
+        row.addView(TextView(context).apply {
+            text = "›"
+            textSize = 20f
+            setTextColor(palette.textSecondary)
+            setPadding(dp(8), 0, 0, dp(2))
+        })
+        return row
     }
 
     private fun createVersionText(): TextView = TextView(context).apply {

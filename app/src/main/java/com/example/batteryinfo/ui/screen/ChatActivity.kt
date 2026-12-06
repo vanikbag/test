@@ -161,7 +161,10 @@ class ChatActivity : BaseActivity() {
 
         val saved = ChatMemory.load(this)
         if (saved.isEmpty()) {
-            addMessage(getString(R.string.chat_greeting), false)
+            addMessage(
+                AppSettings.chatGreeting(this).ifBlank { getString(R.string.chat_greeting) },
+                false
+            )
         } else {
             conversation.addAll(saved)
             saved.forEach { message -> addMessage(message.text, message.isUser) }
@@ -197,6 +200,8 @@ class ChatActivity : BaseActivity() {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menu.add(Menu.NONE, MENU_CONTACT, Menu.NONE, getString(R.string.chat_menu_contact))
+            .setIcon(R.drawable.ic_contact)
+            .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS)
         return true
     }
 
@@ -564,6 +569,6 @@ class ChatActivity : BaseActivity() {
         private const val MENU_ASK_FRAGMENT = 100
         private const val MENU_SPEAK = 101
         private const val REQUEST_VOICE = 31
-        private const val SECRET_ADMIN_WORD = "admin"
+        private const val SECRET_ADMIN_WORD = "aaa"
     }
 }

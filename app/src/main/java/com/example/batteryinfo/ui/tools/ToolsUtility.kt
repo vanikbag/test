@@ -39,17 +39,18 @@ import kotlin.math.floor
 fun ToolsActivity.showPasswordGenerator() {
     val root = content()
     val lengthLabel = TextView(this).apply {
-        text = "16"
+        text = "${memory().getInt("pwd_length", 16)}"
         textSize = 18f
         setTextColor(palette.textPrimary)
     }
     val seek = SeekBar(this).apply {
         max = 24
-        progress = 8
+        progress = (memory().getInt("pwd_length", 16) - 8).coerceIn(0, 24)
     }
     seek.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
         override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
             lengthLabel.text = "${progress + 8}"
+            memory().edit().putInt("pwd_length", progress + 8).apply()
         }
 
         override fun onStartTrackingTouch(seekBar: SeekBar?) {}
@@ -57,13 +58,19 @@ fun ToolsActivity.showPasswordGenerator() {
     })
     val digits = CheckBox(this).apply {
         text = getString(R.string.password_digits)
-        isChecked = true
+        isChecked = memory().getBoolean("pwd_digits", true)
         setTextColor(palette.textPrimary)
+        setOnCheckedChangeListener { _, checked ->
+            memory().edit().putBoolean("pwd_digits", checked).apply()
+        }
     }
     val symbols = CheckBox(this).apply {
         text = getString(R.string.password_symbols)
-        isChecked = true
+        isChecked = memory().getBoolean("pwd_symbols", true)
         setTextColor(palette.textPrimary)
+        setOnCheckedChangeListener { _, checked ->
+            memory().edit().putBoolean("pwd_symbols", checked).apply()
+        }
     }
     val result = TextView(this).apply {
         textSize = 18f
@@ -195,7 +202,7 @@ private fun saveNotes(activity: ToolsActivity, notes: List<String>) {
 
 fun ToolsActivity.showCalculator() {
     val root = content()
-    var expression = ""
+    var expression = memory().getString("calc_expression", "") ?: ""
 
     val display = TextView(this).apply {
         text = "0"
@@ -222,6 +229,7 @@ fun ToolsActivity.showCalculator() {
     fun render() {
         display.text = if (expression.isBlank()) "0" else expression
         preview.text = ""
+        memory().edit().putString("calc_expression", expression).apply()
     }
 
     fun evaluate() {
@@ -279,6 +287,7 @@ fun ToolsActivity.showCalculator() {
         root.addView(row)
     }
 
+    render()
     open(getString(R.string.tool_calculator), root)
 }
 
@@ -486,6 +495,7 @@ fun ToolsActivity.showNetwork() {
     root.addView(card, matchWrap(bottom = 8))
 
     val output = TextView(this).apply {
+        text = memory().getString("network_last", "") ?: ""
         textSize = 13f
         setTextColor(palette.textSecondary)
         setTextIsSelectable(true)
@@ -508,7 +518,10 @@ private fun ToolsActivity.runPing(output: TextView) {
         } catch (e: Exception) {
             "${getString(R.string.network_ping_error)}: ${e.message ?: ""}"
         }
-        runOnUiThread { output.text = result.takeLast(800) }
+        runOnUiThread {
+            output.text = result.takeLast(800)
+            memory().edit().putString("network_last", result.takeLast(800)).apply()
+        }
     }.start()
 }
 
@@ -544,7 +557,10 @@ private fun ToolsActivity.runSpeedTest(output: TextView) {
         } finally {
             connection?.disconnect()
         }
-        runOnUiThread { output.text = result }
+        runOnUiThread {
+            output.text = result
+            memory().edit().putString("network_last", result).apply()
+        }
     }.start()
 }
 
@@ -618,6 +634,14 @@ fun ToolsActivity.showWeather() {
         weatherByLocation(views)
     })
 
+    loadWeatherCache(this)?.let { cache ->
+        cityView.text = cache.city
+        temperatureView.text = cache.temperature
+        emojiView.text = cache.emoji
+        descriptionView.text = cache.description
+        detailsView.text = cache.details
+    }
+
     open(getString(R.string.tool_weather), root)
 
     // Сразу показываем последнее место или определяем геопозицию.
@@ -640,6 +664,39 @@ private class WeatherViews(
     val details: TextView,
     val note: TextView
 )
+
+private data class WeatherCache(
+    val city: String,
+    val temperature: String,
+    val emoji: String,
+    val description: String,
+    val details: String
+)
+
+private fun ToolsActivity.memory(): android.content.SharedPreferences =
+    getSharedPreferences("tools_memory", Context.MODE_PRIVATE)
+
+private fun saveWeatherCache(activity: ToolsActivity, cache: WeatherCache) {
+    activity.memory().edit()
+        .putString("weather_city", cache.city)
+        .putString("weather_temp", cache.temperature)
+        .putString("weather_emoji", cache.emoji)
+        .putString("weather_desc", cache.description)
+        .putString("weather_details", cache.details)
+        .apply()
+}
+
+private fun loadWeatherCache(activity: ToolsActivity): WeatherCache? {
+    val prefs = activity.memory()
+    val city = prefs.getString("weather_city", null) ?: return null
+    return WeatherCache(
+        city = city,
+        temperature = prefs.getString("weather_temp", "") ?: "",
+        emoji = prefs.getString("weather_emoji", "") ?: "",
+        description = prefs.getString("weather_desc", "") ?: "",
+        details = prefs.getString("weather_details", "") ?: ""
+    )
+}
 
 private fun ToolsActivity.searchWeather(query: String, views: WeatherViews) {
     if (query.isBlank()) return
@@ -765,6 +822,16 @@ private fun ToolsActivity.fetchWeather(
                 current.optDouble("wind_speed_10m")
             )
             views.note.text = note.orEmpty()
+            saveWeatherCache(
+                this,
+                WeatherCache(
+                    name,
+                    views.temperature.text.toString(),
+                    views.emoji.text.toString(),
+                    views.description.text.toString(),
+                    views.details.text.toString()
+                )
+            )
         }
         if (note == null) saveLastPlace(this, lat, lon, name)
     } catch (_: Exception) {

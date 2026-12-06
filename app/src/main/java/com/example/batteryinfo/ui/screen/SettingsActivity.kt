@@ -124,6 +124,58 @@ class SettingsActivity : BaseActivity() {
         }
         content.addView(updateCard, matchWrap(bottom = 8))
 
+        addSection(content, getString(R.string.section_notifications))
+        val notificationsCard = createCard()
+        addRow(
+            notificationsCard,
+            getString(R.string.settings_notifications),
+            onOff(AppSettings.notificationsEnabled(this))
+        ) {
+            AppSettings.setNotificationsEnabled(this, !AppSettings.notificationsEnabled(this))
+            recreate()
+        }
+        addDivider(notificationsCard)
+        addRow(
+            notificationsCard,
+            getString(R.string.settings_low_level),
+            getString(R.string.value_percent, AppSettings.lowBatteryLevel(this))
+        ) {
+            showNumberDialog(
+                getString(R.string.settings_low_level),
+                AppSettings.lowBatteryLevel(this).toString()
+            ) { value ->
+                AppSettings.setLowBatteryLevel(this, value.toInt())
+                recreate()
+            }
+        }
+        addDivider(notificationsCard)
+        addRow(
+            notificationsCard,
+            getString(R.string.settings_high_temp),
+            getString(R.string.value_celsius, AppSettings.highTemperature(this))
+        ) {
+            showNumberDialog(
+                getString(R.string.settings_high_temp),
+                AppSettings.highTemperature(this).toString()
+            ) { value ->
+                AppSettings.setHighTemperature(this, value.toFloat())
+                recreate()
+            }
+        }
+        addDivider(notificationsCard)
+        addRow(
+            notificationsCard,
+            getString(R.string.settings_charge_reminders),
+            onOff(AppSettings.chargeRemindersEnabled(this))
+        ) {
+            AppSettings.setChargeRemindersEnabled(
+                this,
+                !AppSettings.chargeRemindersEnabled(this)
+            )
+            recreate()
+        }
+        content.addView(notificationsCard, matchWrap(bottom = 8))
+
         addSection(content, getString(R.string.section_ai))
         val aiCard = createCard()
         providerValue = addRow(aiCard, getString(R.string.settings_provider), currentProvider().title) {
@@ -375,6 +427,33 @@ class SettingsActivity : BaseActivity() {
                     .show()
             }
         }.start()
+    }
+
+    private fun onOff(value: Boolean): String =
+        getString(if (value) R.string.value_on else R.string.value_off)
+
+    private fun showNumberDialog(title: String, initial: String, onSave: (String) -> Unit) {
+        val input = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_FLAG_DECIMAL
+            setText(initial)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(input)
+            .setPositiveButton(getString(R.string.save)) { _, _ ->
+                val value = input.text.toString().trim().replace(',', '.')
+                if (value.toDoubleOrNull() == null) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.settings_invalid_number),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    onSave(value)
+                }
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
+            .show()
     }
 
     private fun showApiKeyGuideDialog() {
