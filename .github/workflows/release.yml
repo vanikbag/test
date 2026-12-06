@@ -37,7 +37,7 @@ jobs:
         run: |
           if [ -n "$KEYSTORE_BASE64" ]; then
             echo "$KEYSTORE_BASE64" | base64 -d > release.keystore
-            export KEYSTORE_PATH=release.keystore
+            export KEYSTORE_PATH="$PWD/release.keystore"
           fi
           gradle assembleRelease --stacktrace
 
