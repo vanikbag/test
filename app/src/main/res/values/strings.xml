@@ -1,3 +1,7 @@
 <resources>
     <string name="app_name">BatteryInfo</string>
+    <string name="menu_theme">Тема</string>
+    <string name="theme_system">Системная</string>
+    <string name="theme_light">Светлая</string>
+    <string name="theme_dark">Тёмная</string>
 </resources>
