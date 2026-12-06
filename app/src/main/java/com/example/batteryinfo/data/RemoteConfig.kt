@@ -15,7 +15,7 @@ object RemoteConfig {
     private const val CACHE_PREFS = "remote_config"
     private const val KEY_CACHE = "json"
     private const val KEY_TIME = "time"
-    private const val CATEGORY_IDS = listOf("device", "utility", "network", "media", "data")
+    private val CATEGORY_IDS = listOf("device", "utility", "network", "media", "data")
 
     fun applyCached(context: Context) {
         val raw = context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
