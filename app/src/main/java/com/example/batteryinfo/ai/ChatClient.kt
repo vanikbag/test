@@ -21,7 +21,13 @@ object ChatClient {
             return noApiKeyAnswer(context)
         }
 
-        return askAi(context, userMessage, apiKey) ?: aiErrorAnswer()
+        return when (val result = askAi(context, userMessage, apiKey)) {
+            is AiResult.Ok -> result.text
+            is AiResult.Error ->
+                "Не удалось получить ответ от AI.\n${result.message}\n\n" +
+                        "Проверьте API-ключ, выбранную модель и интернет " +
+                        "(Настройки → AI-помощник)."
+        }
     }
 
     private fun noApiKeyAnswer(context: Context): String {
@@ -34,11 +40,12 @@ object ChatClient {
                 "Пока я умею рассказывать про обновления, планы и контакты разработчика."
     }
 
-    private fun aiErrorAnswer(): String =
-        "Не удалось получить ответ от AI. Проверьте API-ключ, выбранную модель и интернет.\n\n" +
-                "Локально я могу рассказать про обновления, планы и контакты разработчика."
+    private sealed class AiResult {
+        data class Ok(val text: String) : AiResult()
+        data class Error(val message: String) : AiResult()
+    }
 
-    private fun askAi(context: Context, userMessage: String, apiKey: String): String? {
+    private fun askAi(context: Context, userMessage: String, apiKey: String): AiResult {
         var connection: HttpURLConnection? = null
         return try {
             val provider = AiProviders.byId(AppSettings.aiProvider(context))
@@ -68,19 +75,95 @@ object ChatClient {
             }.toString()
 
             http.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
-            if (http.responseCode != 200) return null
+
+            val code = http.responseCode
+            if (code !in 200..299) {
+                val errorBody = http.errorStream
+                    ?.bufferedReader()
+                    ?.use { it.readText() }
+                    .orEmpty()
+                return AiResult.Error(describeAiError(code, errorBody))
+            }
 
             val response = http.inputStream.bufferedReader().use { it.readText() }
             val json = JSONObject(response)
-            json.getJSONArray("choices")
+            val content = json.getJSONArray("choices")
                 .getJSONObject(0)
                 .getJSONObject("message")
                 .optString("content")
-                .ifBlank { null }
-        } catch (_: Exception) {
-            null
+            if (content.isBlank()) {
+                AiResult.Error("Провайдер вернул пустой ответ.")
+            } else {
+                AiResult.Ok(content)
+            }
+        } catch (e: Exception) {
+            AiResult.Error("Ошибка сети: ${e.message ?: e.javaClass.simpleName}")
         } finally {
             connection?.disconnect()
+        }
+    }
+
+    /**
+     * Проверяет API-ключ тестовым запросом списка моделей.
+     * Возвращает человекочитаемый результат.
+     */
+    fun checkApiKey(context: Context, apiKey: String): String {
+        var connection: HttpURLConnection? = null
+        return try {
+            val provider = AiProviders.byId(AppSettings.aiProvider(context))
+            val url = "${provider.baseUrl.trimEnd('/')}/models"
+            val http = URL(url).openConnection() as HttpURLConnection
+            connection = http
+            http.requestMethod = "GET"
+            http.connectTimeout = 15000
+            http.readTimeout = 15000
+            http.setRequestProperty("Authorization", "Bearer ${apiKey.trim()}")
+            http.setRequestProperty("Accept", "application/json")
+
+            val code = http.responseCode
+            if (code !in 200..299) {
+                val errorBody = http.errorStream
+                    ?.bufferedReader()
+                    ?.use { it.readText() }
+                    .orEmpty()
+                "Ключ не работает.\n${describeAiError(code, errorBody)}"
+            } else {
+                val body = http.inputStream.bufferedReader().use { it.readText() }
+                val count = try {
+                    JSONObject(body).optJSONArray("data")?.length() ?: 0
+                } catch (_: Exception) {
+                    0
+                }
+                if (count > 0) {
+                    "Ключ работает. Провайдер ${provider.title}, доступно моделей: $count."
+                } else {
+                    "Ключ принят провайдером ${provider.title}."
+                }
+            }
+        } catch (e: Exception) {
+            "Не удалось проверить ключ: ${e.message ?: e.javaClass.simpleName}"
+        } finally {
+            connection?.disconnect()
+        }
+    }
+
+    private fun describeAiError(code: Int, body: String): String {
+        val detail = try {
+            JSONObject(body).optJSONObject("error")?.optString("message").orEmpty()
+        } catch (_: Exception) {
+            ""
+        }
+        val hint = when (code) {
+            401, 403 -> "Ключ отклонён провайдером."
+            404 -> "Модель или адрес API не найдены."
+            429 -> "Превышен лимит запросов."
+            in 500..599 -> "Ошибка на стороне провайдера."
+            else -> ""
+        }
+        return buildString {
+            append("HTTP $code")
+            if (detail.isNotBlank()) append(": ").append(detail)
+            if (hint.isNotBlank()) append("\n").append(hint)
         }
     }
 
@@ -95,9 +178,12 @@ object ChatClient {
     private fun localReply(context: Context, message: String): String? {
         val text = message.lowercase()
         return when {
-            text.contains("план") || text.contains("roadmap") || text.contains("будет") ->
+            text.contains("план") || text.contains("roadmap") || text.contains("что будет") ->
                 roadmapAnswer(context)
-            text.contains("измен") || text.contains("обнов") || text.contains("нов") ->
+            text.contains("что нового") || text.contains("новост") ||
+                    text.contains("обнов") || text.contains("изменен") ||
+                    text.contains("что изменилось") || text.contains("релиз") ||
+                    text.contains("changelog") ->
                 changesAnswer(context)
             text.contains("связ") || text.contains("контакт") || text.contains("поддерж") ->
                 contactsAnswer(context)

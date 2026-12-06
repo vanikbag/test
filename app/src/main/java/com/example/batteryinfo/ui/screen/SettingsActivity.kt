@@ -9,7 +9,9 @@ import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.text.Editable
 import android.text.InputType
+import android.text.TextWatcher
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.MenuItem
@@ -22,6 +24,7 @@ import android.widget.Toast
 import com.example.batteryinfo.BuildConfig
 import com.example.batteryinfo.ai.AiProviders
 import com.example.batteryinfo.ai.ApiKeyGuides
+import com.example.batteryinfo.ai.ChatClient
 import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.WhatsNew
 import com.example.batteryinfo.ui.theme.AppPalette
@@ -37,6 +40,7 @@ class SettingsActivity : Activity() {
     private lateinit var providerValue: TextView
     private lateinit var modelValue: TextView
     private lateinit var apiGuideValue: TextView
+    private lateinit var apiCheckValue: TextView
     private lateinit var apiKeyField: EditText
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -110,6 +114,14 @@ class SettingsActivity : Activity() {
             setPadding(dp(12), dp(10), dp(12), dp(10))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
+        // Сохраняем ключ сразу при вводе, а не только при выходе из настроек.
+        apiKeyField.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {}
+            override fun afterTextChanged(s: Editable?) {
+                AppSettings.setApiKey(this@SettingsActivity, s?.toString()?.trim().orEmpty())
+            }
+        })
         aiCard.addView(apiKeyField, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
@@ -120,6 +132,10 @@ class SettingsActivity : Activity() {
             bottomMargin = dp(8)
         })
 
+        addDivider(aiCard)
+        apiCheckValue = addRow(aiCard, "Проверить API-ключ", currentProvider().title) {
+            checkApiKey()
+        }
         addDivider(aiCard)
         apiGuideValue = addRow(aiCard, "Как получить ключ?", currentProvider().title) {
             showApiKeyGuideDialog()
@@ -204,6 +220,27 @@ class SettingsActivity : Activity() {
         providerValue.text = currentProvider().title
         modelValue.text = currentModel()
         apiGuideValue.text = currentProvider().title
+        apiCheckValue.text = currentProvider().title
+    }
+
+    private fun checkApiKey() {
+        val key = apiKeyField.text.toString().trim()
+        if (key.isBlank()) {
+            Toast.makeText(this, "Сначала введите API-ключ", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val provider = currentProvider()
+        Toast.makeText(this, "Проверяю ключ ${provider.title}…", Toast.LENGTH_SHORT).show()
+        Thread {
+            val result = ChatClient.checkApiKey(this, key)
+            runOnUiThread {
+                AlertDialog.Builder(this)
+                    .setTitle("Проверка API-ключа")
+                    .setMessage(result)
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            }
+        }.start()
     }
 
     private fun showApiKeyGuideDialog() {
