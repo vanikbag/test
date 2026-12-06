@@ -20,7 +20,12 @@ class ApkFileProvider : ContentProvider() {
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
 
-    override fun getType(uri: Uri): String = "application/vnd.android.package-archive"
+    override fun getType(uri: Uri): String = when {
+        uri.lastPathSegment?.endsWith(".csv") == true -> "text/csv"
+        uri.lastPathSegment?.endsWith(".json") == true -> "application/json"
+        uri.lastPathSegment?.endsWith(".m4a") == true -> "audio/mp4"
+        else -> "application/vnd.android.package-archive"
+    }
 
     override fun query(
         uri: Uri,

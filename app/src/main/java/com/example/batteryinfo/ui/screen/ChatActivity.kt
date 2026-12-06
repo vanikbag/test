@@ -1,11 +1,14 @@
 package com.example.batteryinfo.ui.screen
 
 import android.app.AlertDialog
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
+import android.speech.RecognizerIntent
+import android.speech.tts.TextToSpeech
 import android.text.InputType
 import android.util.TypedValue
 import android.view.ActionMode
@@ -28,9 +31,11 @@ import com.example.batteryinfo.data.BatteryReport
 import com.example.batteryinfo.data.ChatMemory
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
+import com.example.batteryinfo.ui.theme.LanguagePrefs
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.update.UpdateChecker
+import java.util.Locale
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 
@@ -44,6 +49,7 @@ class ChatActivity : BaseActivity() {
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
     private val conversation = mutableListOf<ChatMemory.Message>()
     private var suggestionGeneration = 0
+    private var tts: TextToSpeech? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val isDark = ThemeHelper.applyTheme(this)
@@ -99,12 +105,27 @@ class ChatActivity : BaseActivity() {
             setOnClickListener { sendMessage() }
         }
 
+        val micButton = Button(this).apply {
+            text = "🎤"
+            textSize = 16f
+            setTextColor(0xFFFFFFFF.toInt())
+            backgroundTintList = ColorStateList.valueOf(palette.accent)
+            minWidth = 0
+            minimumWidth = 0
+            setPadding(dp(10), 0, dp(10), 0)
+            setOnClickListener { startVoiceInput() }
+        }
+
         inputRow.addView(
             inputField,
             LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f).apply {
                 marginEnd = dp(8)
             }
         )
+        inputRow.addView(micButton, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { marginEnd = dp(8) })
         inputRow.addView(sendButton)
 
         root.addView(scrollView, LinearLayout.LayoutParams(
@@ -126,6 +147,18 @@ class ChatActivity : BaseActivity() {
 
         setContentView(root)
 
+        tts = TextToSpeech(this) { status ->
+            if (status == TextToSpeech.SUCCESS) {
+                val locale = Locale(LanguagePrefs.get(this))
+                val result = tts?.setLanguage(locale)
+                if (result == TextToSpeech.LANG_MISSING_DATA ||
+                    result == TextToSpeech.LANG_NOT_SUPPORTED
+                ) {
+                    tts?.setLanguage(Locale.getDefault())
+                }
+            }
+        }
+
         val saved = ChatMemory.load(this)
         if (saved.isEmpty()) {
             addMessage(getString(R.string.chat_greeting), false)
@@ -143,8 +176,23 @@ class ChatActivity : BaseActivity() {
     }
 
     override fun onDestroy() {
-        super.onDestroy()
+        tts?.stop()
+        tts?.shutdown()
+        tts = null
         executor.shutdown()
+        super.onDestroy()
+    }
+
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == REQUEST_VOICE && resultCode == RESULT_OK) {
+            val text = data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+                ?.firstOrNull()
+            if (!text.isNullOrBlank()) {
+                inputField.setText(text)
+                sendMessage()
+            }
+        }
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -174,6 +222,22 @@ class ChatActivity : BaseActivity() {
     /** Отправляет каноническую команду, но показывает пользователю локализованный текст. */
     private fun sendCommand(command: String, display: String) {
         sendInternal(command, display)
+    }
+
+    private fun startVoiceInput() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(
+                RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                RecognizerIntent.LANGUAGE_MODEL_FREE_FORM
+            )
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, LanguagePrefs.get(this@ChatActivity))
+            putExtra(RecognizerIntent.EXTRA_PROMPT, getString(R.string.chat_input_hint))
+        }
+        try {
+            startActivityForResult(intent, REQUEST_VOICE)
+        } catch (_: ActivityNotFoundException) {
+            Toast.makeText(this, getString(R.string.voice_unavailable), Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun sendInternal(command: String, display: String) {
@@ -377,6 +441,14 @@ class ChatActivity : BaseActivity() {
                         this@ChatActivity.getString(R.string.msg_action_ask_fragment)
                     )
                 }
+                if (menu.findItem(MENU_SPEAK) == null) {
+                    menu.add(
+                        Menu.NONE,
+                        MENU_SPEAK,
+                        1,
+                        this@ChatActivity.getString(R.string.speak)
+                    )
+                }
                 return true
             }
 
@@ -386,6 +458,20 @@ class ChatActivity : BaseActivity() {
                     val end = bubble.selectionEnd
                     if (start >= 0 && end > start) {
                         askAboutFragment(bubble.text.substring(start, end))
+                    }
+                    mode.finish()
+                    return true
+                }
+                if (item.itemId == MENU_SPEAK) {
+                    val start = bubble.selectionStart
+                    val end = bubble.selectionEnd
+                    if (start >= 0 && end > start) {
+                        tts?.speak(
+                            bubble.text.substring(start, end),
+                            TextToSpeech.QUEUE_FLUSH,
+                            null,
+                            "chat"
+                        )
                     }
                     mode.finish()
                     return true
@@ -476,6 +562,8 @@ class ChatActivity : BaseActivity() {
         const val EXTRA_AUTO_QUESTION = "auto_question"
         private const val MENU_CONTACT = 1
         private const val MENU_ASK_FRAGMENT = 100
+        private const val MENU_SPEAK = 101
+        private const val REQUEST_VOICE = 31
         private const val SECRET_ADMIN_WORD = "admin"
     }
 }

@@ -21,6 +21,7 @@ import com.example.batteryinfo.ui.screen.SettingsActivity
 import com.example.batteryinfo.ui.theme.LanguagePrefs
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.ThemePrefs
+import com.example.batteryinfo.ui.tools.ToolsActivity
 import com.example.batteryinfo.update.UpdateChecker
 import com.example.batteryinfo.widget.BatteryWidgetProvider
 
@@ -30,9 +31,11 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
     private lateinit var batteryMonitor: BatteryStateMonitor
     private var appliedThemeMode: String? = null
     private var appliedLanguage: String? = null
+    private var appliedIsDark = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         val isDark = ThemeHelper.applyTheme(this)
+        appliedIsDark = isDark
         appliedThemeMode = ThemePrefs.getThemeMode(this)
         appliedLanguage = LanguagePrefs.get(this)
         super.onCreate(savedInstanceState)
@@ -87,6 +90,7 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
         menu.add(Menu.NONE, MENU_ASSISTANT, Menu.NONE, R.string.menu_assistant)
+        menu.add(Menu.NONE, MENU_TOOLS, Menu.NONE, R.string.menu_tools)
         menu.add(Menu.NONE, MENU_SETTINGS, Menu.NONE, R.string.menu_settings)
         return true
     }
@@ -95,6 +99,10 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
         when (item.itemId) {
             MENU_ASSISTANT -> {
                 startActivity(Intent(this, ChatActivity::class.java))
+                return true
+            }
+            MENU_TOOLS -> {
+                startActivity(Intent(this, ToolsActivity::class.java))
                 return true
             }
             MENU_SETTINGS -> {
@@ -108,6 +116,12 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
     override fun onResume() {
         super.onResume()
         if (appliedThemeMode != null && appliedThemeMode != ThemePrefs.getThemeMode(this)) {
+            recreate()
+            return
+        }
+        if (ThemePrefs.getThemeMode(this) == ThemePrefs.THEME_SCHEDULE &&
+            appliedIsDark != ThemePrefs.isDarkNow(this)
+        ) {
             recreate()
             return
         }
@@ -132,6 +146,7 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
 
     companion object {
         private const val MENU_ASSISTANT = 1
+        private const val MENU_TOOLS = 3
         private const val MENU_SETTINGS = 2
         private const val REQUEST_NOTIFICATIONS = 10
     }

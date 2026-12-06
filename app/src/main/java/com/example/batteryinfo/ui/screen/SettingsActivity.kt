@@ -86,6 +86,12 @@ class SettingsActivity : BaseActivity() {
         ) {
             showThemeDialog()
         }
+        if (ThemePrefs.getThemeMode(this) == ThemePrefs.THEME_SCHEDULE) {
+            addDivider(themeCard)
+            addRow(themeCard, getString(R.string.settings_schedule), scheduleLabel()) {
+                showScheduleDialog()
+            }
+        }
         content.addView(themeCard, matchWrap(bottom = 8))
 
         addSection(content, getString(R.string.section_language))
@@ -210,15 +216,28 @@ class SettingsActivity : BaseActivity() {
     private fun themeLabel(mode: String): String = when (mode) {
         ThemePrefs.THEME_LIGHT -> getString(R.string.theme_light)
         ThemePrefs.THEME_DARK -> getString(R.string.theme_dark)
+        ThemePrefs.THEME_SCHEDULE -> getString(R.string.theme_schedule)
         else -> getString(R.string.theme_system)
     }
 
+    private fun scheduleLabel(): String = getString(
+        R.string.schedule_value,
+        ThemePrefs.darkFrom(this),
+        ThemePrefs.darkTo(this)
+    )
+
     private fun showThemeDialog() {
-        val values = arrayOf(ThemePrefs.THEME_SYSTEM, ThemePrefs.THEME_LIGHT, ThemePrefs.THEME_DARK)
+        val values = arrayOf(
+            ThemePrefs.THEME_SYSTEM,
+            ThemePrefs.THEME_LIGHT,
+            ThemePrefs.THEME_DARK,
+            ThemePrefs.THEME_SCHEDULE
+        )
         val labels = arrayOf(
             getString(R.string.theme_system),
             getString(R.string.theme_light),
-            getString(R.string.theme_dark)
+            getString(R.string.theme_dark),
+            getString(R.string.theme_schedule)
         )
         val current = values.indexOf(ThemePrefs.getThemeMode(this)).coerceAtLeast(0)
         AlertDialog.Builder(this)
@@ -228,6 +247,47 @@ class SettingsActivity : BaseActivity() {
                 dialog.dismiss()
                 recreate()
             }
+            .show()
+    }
+
+    private fun showScheduleDialog() {
+        val from = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.schedule_from)
+            setText(ThemePrefs.darkFrom(this@SettingsActivity).toString())
+        }
+        val to = EditText(this).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            hint = getString(R.string.schedule_to)
+            setText(ThemePrefs.darkTo(this@SettingsActivity).toString())
+        }
+        val container = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(16), 0)
+            addView(from)
+            addView(to)
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.settings_schedule))
+            .setView(container)
+            .setPositiveButton(getString(R.string.save)) { _, _ ->
+                val fromHour = from.text.toString().toIntOrNull()
+                val toHour = to.text.toString().toIntOrNull()
+                if (fromHour == null || toHour == null ||
+                    fromHour !in 0..23 || toHour !in 0..23
+                ) {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.schedule_invalid),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    ThemePrefs.setDarkFrom(this, fromHour)
+                    ThemePrefs.setDarkTo(this, toHour)
+                    recreate()
+                }
+            }
+            .setNegativeButton(getString(R.string.cancel), null)
             .show()
     }
 

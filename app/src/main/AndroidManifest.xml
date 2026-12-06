@@ -5,6 +5,11 @@
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <uses-permission android:name="android.permission.ACTIVITY_RECOGNITION" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
     <application
         android:allowBackup="true"
@@ -43,6 +48,21 @@
         <activity
             android:name=".ui.screen.ApiKeysHelpActivity"
             android:exported="false" />
+
+        <activity
+            android:name=".ui.tools.ToolsActivity"
+            android:exported="false" />
+
+        <service
+            android:name=".alerts.BatteryTileService"
+            android:exported="true"
+            android:icon="@drawable/ic_stat_battery"
+            android:label="@string/tile_battery"
+            android:permission="android.permission.BIND_QUICK_SETTINGS_TILE">
+            <intent-filter>
+                <action android:name="android.service.quicksettings.action.QS_TILE" />
+            </intent-filter>
+        </service>
 
         <provider
             android:name=".update.ApkFileProvider"

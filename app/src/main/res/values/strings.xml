@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">BatteryInfo</string>
+    <string name="app_name">MasterIO</string>
 
     <!-- Меню -->
     <string name="menu_theme">Тема</string>
@@ -223,6 +223,18 @@
     <string name="whats_new_title">Что нового</string>
 
     <!-- Списки изменений -->
+    <string-array name="changelog_1_8_3">
+        <item>Приложение переименовано в MasterIO и получило новый логотип.</item>
+        <item>Центр инструментов: датчики, компас, уровень, тест железа, шагомер.</item>
+        <item>Генератор паролей, зашифрованные заметки, калькулятор, список покупок.</item>
+        <item>Сеть: пинг, Wi-Fi, IP и проверка скорости; погода без API-ключа.</item>
+        <item>Диктофон, секундомер, таймер и дыхательные упражнения.</item>
+        <item>Экспорт истории батареи в CSV, резервная копия и восстановление.</item>
+        <item>Плитка батареи в шторке, напоминание снять с зарядки на 80 % и 100 %.</item>
+        <item>Озвучивание текста и голосовой ввод в чате.</item>
+        <item>Тёмная тема по расписанию.</item>
+        <item>Имя файла релиза теперь MasterIO-&lt;версия&gt;.apk.</item>
+    </string-array>
     <string-array name="changelog_1_8_2">
         <item>«Спросить AI» при выделении текста на экранах приложения: ответ приходит сразу в чате.</item>
         <item>Метрики тока (мА) и циклов зарядки.</item>
@@ -379,4 +391,111 @@
     <string name="report_cycles">Циклы зарядки: %1$s</string>
     <string name="report_eta">До полного заряда: %1$s</string>
     <string name="report_history">История за 24 ч: мин %1$d%%, макс %2$d%%, среднее %3$d%%, точек: %4$d</string>
+
+    <!-- Инструменты -->
+    <string name="menu_tools">Инструменты</string>
+    <string name="tools_title">Инструменты</string>
+    <string name="tools_group_device">Устройство и датчики</string>
+    <string name="tools_group_utility">Полезное</string>
+    <string name="tools_group_network">Сеть</string>
+    <string name="tools_group_media">Звук и время</string>
+    <string name="tools_group_data">Данные</string>
+    <string name="tool_device_info">Об устройстве</string>
+    <string name="tool_sensors">Датчики</string>
+    <string name="tool_hardware">Тест железа</string>
+    <string name="tool_compass">Компас</string>
+    <string name="tool_level">Уровень</string>
+    <string name="tool_steps">Шагомер</string>
+    <string name="tool_password">Генератор паролей</string>
+    <string name="tool_notes">Заметки</string>
+    <string name="tool_calculator">Калькулятор</string>
+    <string name="tool_shopping">Список покупок</string>
+    <string name="tool_network">Сеть</string>
+    <string name="tool_weather">Погода</string>
+    <string name="tool_recorder">Диктофон</string>
+    <string name="tool_stopwatch">Секундомер и таймер</string>
+    <string name="tool_breathing">Дыхание</string>
+    <string name="tool_export_csv">Экспорт истории в CSV</string>
+    <string name="tool_backup">Резервная копия</string>
+    <string name="tool_restore">Восстановить из копии</string>
+    <string name="device_model">Устройство</string>
+    <string name="device_android">Android</string>
+    <string name="device_cpu">Процессор</string>
+    <string name="device_ram">Оперативная память</string>
+    <string name="device_storage">Хранилище</string>
+    <string name="sensors_unavailable">Датчики недоступны.</string>
+    <string name="sensor_unavailable">Датчик недоступен на этом устройстве.</string>
+    <string name="steps_note">Шаги за сегодня. Счётчик работает, пока приложение открыто.</string>
+    <string name="steps_unavailable">Шагомер недоступен на этом устройстве.</string>
+    <string name="test_vibration">Тест вибрации</string>
+    <string name="test_sound">Тест звука</string>
+    <string name="test_screen">Тест экрана</string>
+    <string name="test_screen_hint">Нажимайте на экран, чтобы менять цвет</string>
+    <string name="password_digits">Цифры</string>
+    <string name="password_symbols">Символы</string>
+    <string name="password_generate">Сгенерировать</string>
+    <string name="notes_empty">Заметок пока нет.</string>
+    <string name="notes_add">Добавить заметку</string>
+    <string name="notes_hint">Текст заметки</string>
+    <string name="notes_delete_title">Удалить заметку?</string>
+    <string name="delete">Удалить</string>
+    <string name="calc_equal">=</string>
+    <string name="calc_error">Ошибка выражения</string>
+    <string name="shopping_empty">Список пуст.</string>
+    <string name="shopping_hint">Что купить?</string>
+    <string name="shopping_add">Добавить</string>
+    <string name="network_type">Подключение</string>
+    <string name="network_none">Нет подключения</string>
+    <string name="network_cellular">Мобильная сеть</string>
+    <string name="network_other">Другое</string>
+    <string name="network_unavailable">Недоступно</string>
+    <string name="network_ping">Пинг (8.8.8.8)</string>
+    <string name="network_ping_empty">Пинг не вернул данных.</string>
+    <string name="network_ping_error">Ошибка пинга</string>
+    <string name="network_speed_test">Проверить скорость</string>
+    <string name="network_speed_testing">Замеряю скорость…</string>
+    <string name="network_speed_error">Не удалось измерить скорость</string>
+    <string name="weather_city_hint">Город</string>
+    <string name="weather_check">Узнать погоду</string>
+    <string name="weather_not_found">Город не найден.</string>
+    <string name="weather_error">Не удалось получить погоду.</string>
+    <string name="weather_result">%1$s: %2$.1f °C, влажность %3$d %%, ветер %4$.1f км/ч, %5$s</string>
+    <string name="weather_clear">Ясно</string>
+    <string name="weather_clouds">Облачно</string>
+    <string name="weather_fog">Туман</string>
+    <string name="weather_rain">Дождь</string>
+    <string name="weather_snow">Снег</string>
+    <string name="weather_storm">Гроза</string>
+    <string name="weather_unknown">Погода неизвестна</string>
+    <string name="recorder_ready">Готово к записи.</string>
+    <string name="recorder_recording">Идёт запись…</string>
+    <string name="recorder_saved">Запись сохранена.</string>
+    <string name="recorder_start">Начать запись</string>
+    <string name="recorder_stop">Остановить</string>
+    <string name="stopwatch_start">Старт / пауза</string>
+    <string name="stopwatch_reset">Сброс</string>
+    <string name="timer_minutes">Таймер, минут:</string>
+    <string name="timer_start">Запустить таймер</string>
+    <string name="timer_finished">Время вышло!</string>
+    <string name="breath_inhale">Вдох</string>
+    <string name="breath_hold">Задержка</string>
+    <string name="breath_exhale">Выдох</string>
+    <string name="breath_hint">Следуйте ритму: вдох 4 с, задержка 4 с, выдох 6 с.</string>
+    <string name="export_empty">Пока нет истории батареи для экспорта.</string>
+    <string name="backup_error">Не удалось создать резервную копию.</string>
+    <string name="restore_done">Резервная копия восстановлена.</string>
+    <string name="restore_error">Не удалось восстановить резервную копию.</string>
+    <string name="notif_charge_80_title">Пора снять с зарядки</string>
+    <string name="notif_charge_80_text">Заряд 80 %. Для долговечности батареи лучше отключить зарядку.</string>
+    <string name="notif_charge_100_title">Батарея заряжена</string>
+    <string name="notif_charge_100_text">100 %. Отключите зарядное устройство.</string>
+    <string name="tile_battery">Батарея</string>
+    <string name="speak">Озвучить</string>
+    <string name="voice_unavailable">Голосовой ввод недоступен на устройстве.</string>
+    <string name="theme_schedule">По расписанию</string>
+    <string name="settings_schedule">Расписание</string>
+    <string name="schedule_value">%1$d:00–%2$d:00</string>
+    <string name="schedule_from">Час начала тёмной темы (0–23)</string>
+    <string name="schedule_to">Час окончания тёмной темы (0–23)</string>
+    <string name="schedule_invalid">Введите час от 0 до 23</string>
 </resources>

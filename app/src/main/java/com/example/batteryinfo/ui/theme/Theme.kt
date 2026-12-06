@@ -9,6 +9,7 @@ object ThemeHelper {
         val isDark = when (ThemePrefs.getThemeMode(activity)) {
             ThemePrefs.THEME_LIGHT -> false
             ThemePrefs.THEME_DARK -> true
+            ThemePrefs.THEME_SCHEDULE -> ThemePrefs.isDarkNow(activity)
             else -> isSystemInNightMode(activity)
         }
         activity.setTheme(

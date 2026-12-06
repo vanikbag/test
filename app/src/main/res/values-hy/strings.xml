@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">BatteryInfo</string>
+    <string name="app_name">MasterIO</string>
 
     <!-- Menu -->
     <string name="menu_theme">Թեմա</string>
@@ -223,6 +223,18 @@
     <string name="whats_new_title">Ինչ նոր է</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_3">
+        <item>Հավելվածը վերանվանվել է MasterIO և ստացել նոր լոգո։</item>
+        <item>Գործիքների կենտրոն՝ սենսորներ, կողմնացույց, մակարդակ, սարքավորումների թեստ, քայլաչափ։</item>
+        <item>Գաղտնաբառերի գեներատոր, գաղտնագրված գրառումներ, հաշվիչ, գնումների ցանկ։</item>
+        <item>Ցանց՝ ping, Wi-Fi, IP և արագության ստուգում; եղանակ առանց API բանալու։</item>
+        <item>Ձայնագրիչ, վայրկյանաչափ, ժամաչափ և շնչառական վարժություններ։</item>
+        <item>Մարտկոցի պատմության արտահանում CSV, պահուստային պատճեն և վերականգնում։</item>
+        <item>Մարտկոցի սալիկը արագ կարգավորումներում, լիցքավորիչն անջատելու հիշեցում 80 % և 100 %։</item>
+        <item>Տեքստի հնչեցում և ձայնային մուտք զրույցում։</item>
+        <item>Մուգ թեմա ըստ ժամանակացույցի։</item>
+        <item>Թողարկման ֆայլն այժմ կոչվում է MasterIO-&lt;version&gt;.apk։</item>
+    </string-array>
     <string-array name="changelog_1_8_2">
         <item>«Հարցնել AI-ին» հավելվածի էկրաններում տեքստ ընտրելիս՝ պատասխանը գալիս է զրույցում անմիջապես։</item>
         <item>Հոսանքի (մԱ) և լիցքավորման ցիկլերի ցուցանիշներ։</item>
@@ -379,4 +391,111 @@
     <string name="report_cycles">Լիցքավորման ցիկլեր՝ %1$s</string>
     <string name="report_eta">Մինչև լրիվ լիցք՝ %1$s</string>
     <string name="report_history">24 ժամվա պատմություն՝ նվազ %1$d%%, առավ %2$d%%, միջին %3$d%%, կետեր՝ %4$d</string>
+
+    <!-- Գործիքներ -->
+    <string name="menu_tools">Գործիքներ</string>
+    <string name="tools_title">Գործիքներ</string>
+    <string name="tools_group_device">Սարք և սենսորներ</string>
+    <string name="tools_group_utility">Օգտակար</string>
+    <string name="tools_group_network">Ցանց</string>
+    <string name="tools_group_media">Ձայն և ժամանակ</string>
+    <string name="tools_group_data">Տվյալներ</string>
+    <string name="tool_device_info">Սարքի մասին</string>
+    <string name="tool_sensors">Սենսորներ</string>
+    <string name="tool_hardware">Սարքավորումների թեստ</string>
+    <string name="tool_compass">Կողմնացույց</string>
+    <string name="tool_level">Մակարդակ</string>
+    <string name="tool_steps">Քայլաչափ</string>
+    <string name="tool_password">Գաղտնաբառերի գեներատոր</string>
+    <string name="tool_notes">Գրառումներ</string>
+    <string name="tool_calculator">Հաշվիչ</string>
+    <string name="tool_shopping">Գնումների ցանկ</string>
+    <string name="tool_network">Ցանց</string>
+    <string name="tool_weather">Եղանակ</string>
+    <string name="tool_recorder">Ձայնագրիչ</string>
+    <string name="tool_stopwatch">Վայրկյանաչափ և ժամաչափ</string>
+    <string name="tool_breathing">Շնչառություն</string>
+    <string name="tool_export_csv">Արտահանել պատմությունը CSV</string>
+    <string name="tool_backup">Պահուստային պատճեն</string>
+    <string name="tool_restore">Վերականգնել պահուստից</string>
+    <string name="device_model">Սարք</string>
+    <string name="device_android">Android</string>
+    <string name="device_cpu">Պրոցեսոր</string>
+    <string name="device_ram">Օպերատիվ հիշողություն</string>
+    <string name="device_storage">Պահոց</string>
+    <string name="sensors_unavailable">Սենսորները հասանելի չեն։</string>
+    <string name="sensor_unavailable">Տվյալ սենսորը հասանելի չէ այս սարքում։</string>
+    <string name="steps_note">Քայլերը այսօր։ Հաշվիչը աշխատում է, քանի դեռ հավելվածը բաց է։</string>
+    <string name="steps_unavailable">Քայլաչափը հասանելի չէ այս սարքում։</string>
+    <string name="test_vibration">Վիբրացիայի թեստ</string>
+    <string name="test_sound">Ձայնի թեստ</string>
+    <string name="test_screen">Էկրանի թեստ</string>
+    <string name="test_screen_hint">Սեղմե՛ք էկրանին գույնը փոխելու համար</string>
+    <string name="password_digits">Թվանշաններ</string>
+    <string name="password_symbols">Նշաններ</string>
+    <string name="password_generate">Ստեղծել</string>
+    <string name="notes_empty">Դեռ գրառումներ չկան։</string>
+    <string name="notes_add">Ավելացնել գրառում</string>
+    <string name="notes_hint">Գրառման տեքստը</string>
+    <string name="notes_delete_title">Ջնջե՞լ գրառումը</string>
+    <string name="delete">Ջնջել</string>
+    <string name="calc_equal">=</string>
+    <string name="calc_error">Արտահայտության սխալ</string>
+    <string name="shopping_empty">Ցանկը դատարկ է։</string>
+    <string name="shopping_hint">Ի՞նչ գնել։</string>
+    <string name="shopping_add">Ավելացնել</string>
+    <string name="network_type">Միացում</string>
+    <string name="network_none">Կապ չկա</string>
+    <string name="network_cellular">Բջջային ցանց</string>
+    <string name="network_other">Այլ</string>
+    <string name="network_unavailable">Անհասանելի է</string>
+    <string name="network_ping">Ping (8.8.8.8)</string>
+    <string name="network_ping_empty">Ping-ը տվյալներ չվերադարձրեց։</string>
+    <string name="network_ping_error">Ping-ի սխալ</string>
+    <string name="network_speed_test">Ստուգել արագությունը</string>
+    <string name="network_speed_testing">Չափում եմ արագությունը…</string>
+    <string name="network_speed_error">Չհաջողվեց չափել արագությունը</string>
+    <string name="weather_city_hint">Քաղաք</string>
+    <string name="weather_check">Իմանալ եղանակը</string>
+    <string name="weather_not_found">Քաղաքը չի գտնվել։</string>
+    <string name="weather_error">Չհաջողվեց ստանալ եղանակը։</string>
+    <string name="weather_result">%1$s՝ %2$.1f °C, խոնավություն %3$d %%, քամի %4$.1f կմ/ժ, %5$s</string>
+    <string name="weather_clear">Պարզ</string>
+    <string name="weather_clouds">Ամպամած</string>
+    <string name="weather_fog">Մառախուղ</string>
+    <string name="weather_rain">Անձրև</string>
+    <string name="weather_snow">Ձյուն</string>
+    <string name="weather_storm">Ամպրոպ</string>
+    <string name="weather_unknown">Եղանակը անհայտ է</string>
+    <string name="recorder_ready">Պատրաստ է ձայնագրման։</string>
+    <string name="recorder_recording">Ձայնագրում…</string>
+    <string name="recorder_saved">Ձայնագրությունը պահպանված է։</string>
+    <string name="recorder_start">Սկսել ձայնագրումը</string>
+    <string name="recorder_stop">Կանգնեցնել</string>
+    <string name="stopwatch_start">Սկսել / դադար</string>
+    <string name="stopwatch_reset">Զրոյացնել</string>
+    <string name="timer_minutes">Ժմկաչափ, րոպեներ՝</string>
+    <string name="timer_start">Միացնել ժմկաչափը</string>
+    <string name="timer_finished">Ժամանակն ավարտվեց։</string>
+    <string name="breath_inhale">Ներշնչում</string>
+    <string name="breath_hold">Պահում</string>
+    <string name="breath_exhale">Արտաշնչում</string>
+    <string name="breath_hint">Հետևե՛ք ռիթմին՝ ներշնչում 4 վ, պահում 4 վ, արտաշնչում 6 վ։</string>
+    <string name="export_empty">Դեռ մարտկոցի պատմություն չկա արտահանելու համար։</string>
+    <string name="backup_error">Չհաջողվեց ստեղծել պահուստային պատճենը։</string>
+    <string name="restore_done">Պահուստային պատճենը վերականգնված է։</string>
+    <string name="restore_error">Չհաջողվեց վերականգնել պահուստային պատճենը։</string>
+    <string name="notif_charge_80_title">Ժամանակն է անջատել լիցքավորիչը</string>
+    <string name="notif_charge_80_text">Լիցքը 80 % է։ Մարտկոցի երկարակեցության համար ավելի լավ է անջատել լիցքավորիչը։</string>
+    <string name="notif_charge_100_title">Մարտկոցը լիցքավորված է</string>
+    <string name="notif_charge_100_text">100 %։ Անջատե՛ք լիցքավորիչը։</string>
+    <string name="tile_battery">Մարտկոց</string>
+    <string name="speak">Հնչեցնել</string>
+    <string name="voice_unavailable">Ձայնային մուտքը հասանելի չէ սարքում։</string>
+    <string name="theme_schedule">Ըստ ժամանակացույցի</string>
+    <string name="settings_schedule">Ժամանակացույց</string>
+    <string name="schedule_value">%1$d:00–%2$d:00</string>
+    <string name="schedule_from">Մուգ թեմայի սկսման ժամը (0–23)</string>
+    <string name="schedule_to">Մուգ թեմայի ավարտի ժամը (0–23)</string>
+    <string name="schedule_invalid">Մուտքագրե՛ք ժամը 0-ից 23</string>
 </resources>

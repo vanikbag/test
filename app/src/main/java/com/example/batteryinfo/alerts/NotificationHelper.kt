@@ -24,10 +24,14 @@ object NotificationHelper {
     private const val PREFS_NAME = "battery_alerts"
     private const val KEY_LAST_LOW = "last_low"
     private const val KEY_LAST_HOT = "last_hot"
+    private const val KEY_NOTIFIED_80 = "notified_80"
+    private const val KEY_NOTIFIED_100 = "notified_100"
     private const val COOLDOWN_MS = 30 * 60 * 1000L
     private const val INTERVAL_MS = 15 * 60 * 1000L
     private const val ID_LOW = 1001
     private const val ID_HOT = 1002
+    private const val ID_CHARGE_80 = 1003
+    private const val ID_CHARGE_100 = 1004
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -79,6 +83,34 @@ object NotificationHelper {
                 context.getString(R.string.notif_hot_text, info.temperature)
             )
         }
+        checkChargingReminder(context, info)
+    }
+
+    /** Напоминание снять с зарядки на 80 % и 100 % (один раз за сессию зарядки). */
+    private fun checkChargingReminder(context: Context, info: BatteryInfo) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!info.isCharging) {
+            prefs.edit().remove(KEY_NOTIFIED_80).remove(KEY_NOTIFIED_100).apply()
+            return
+        }
+        if (info.level in 80..99 && !prefs.getBoolean(KEY_NOTIFIED_80, false)) {
+            val posted = post(
+                context,
+                ID_CHARGE_80,
+                context.getString(R.string.notif_charge_80_title),
+                context.getString(R.string.notif_charge_80_text)
+            )
+            if (posted) prefs.edit().putBoolean(KEY_NOTIFIED_80, true).apply()
+        }
+        if (info.level >= 100 && !prefs.getBoolean(KEY_NOTIFIED_100, false)) {
+            val posted = post(
+                context,
+                ID_CHARGE_100,
+                context.getString(R.string.notif_charge_100_title),
+                context.getString(R.string.notif_charge_100_text)
+            )
+            if (posted) prefs.edit().putBoolean(KEY_NOTIFIED_100, true).apply()
+        }
     }
 
     private fun notifyOnce(
@@ -88,15 +120,19 @@ object NotificationHelper {
         title: String,
         text: String
     ) {
-        if (!canNotify(context)) return
-
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
         val now = System.currentTimeMillis()
         if (now - prefs.getLong(key, 0L) < COOLDOWN_MS) return
-        prefs.edit().putLong(key, now).apply()
+        if (post(context, id, title, text)) {
+            prefs.edit().putLong(key, now).apply()
+        }
+    }
 
-        val manager = context.getSystemService(NotificationManager::class.java) ?: return
+    private fun post(context: Context, id: Int, title: String, text: String): Boolean {
+        if (!canNotify(context)) return false
+        val manager = context.getSystemService(NotificationManager::class.java) ?: return false
         manager.notify(id, buildNotification(context, title, text))
+        return true
     }
 
     private fun canNotify(context: Context): Boolean =
