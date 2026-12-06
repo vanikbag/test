@@ -45,13 +45,22 @@ class BatteryScreen(
             setPadding(dp(16), dp(16), dp(16), dp(24))
         }
 
+        content.addView(
+            createSectionHeader(context.getString(R.string.main_categories)),
+            matchWrap(bottom = 4)
+        )
+        content.addView(createTilesGrid(), matchWrap(bottom = 8))
+
         if (AppSettings.batterySectionVisible(context)) {
-            content.addView(createSubtitle(), matchWrap(bottom = 16))
+            content.addView(
+                createSectionHeader(context.getString(R.string.section_battery)),
+                matchWrap(bottom = 4)
+            )
+            content.addView(createSubtitle(), matchWrap(bottom = 12))
             content.addView(createWarningCard(), matchWrap(bottom = 16))
             content.addView(createGaugeCard(), matchWrap(bottom = 16))
             content.addView(createDetailsCard(), matchWrap(bottom = 16))
         }
-        content.addView(createCategoriesCard(), matchWrap(bottom = 16))
         content.addView(createVersionText())
 
         rootView = ScrollView(context).apply {
@@ -280,62 +289,84 @@ class BatteryScreen(
         setBackgroundColor(palette.divider)
     }
 
-    private fun createCategoriesCard(): LinearLayout {
-        val card = createCard()
-        card.setPadding(0, dp(8), 0, dp(8))
+    private fun createSectionHeader(title: String): TextView = TextView(context).apply {
+        text = title
+        textSize = 13f
+        setTextColor(palette.textSecondary)
+        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+        setPadding(dp(4), dp(12), dp(4), dp(8))
+    }
 
-        card.addView(TextView(context).apply {
-            text = context.getString(R.string.main_categories)
-            textSize = 13f
-            setTextColor(palette.textSecondary)
-            typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setPadding(dp(16), dp(8), dp(16), dp(8))
-        })
+    private fun createTilesGrid(): LinearLayout {
+        val grid = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+        }
 
-        val categories = listOf(
+        val tiles = listOf(
             Triple("device", "🔌", context.getString(R.string.tools_group_device)),
             Triple("utility", "🧰", context.getString(R.string.tools_group_utility)),
             Triple("network", "🌐", context.getString(R.string.tools_group_network)),
             Triple("media", "🎵", context.getString(R.string.tools_group_media)),
             Triple("data", "💾", context.getString(R.string.tools_group_data))
-        )
+        ).filter { (id, _, _) -> AppSettings.categoryVisible(context, id) }
 
-        var first = true
-        categories.forEach { (id, emoji, title) ->
-            if (!AppSettings.categoryVisible(context, id)) return@forEach
-            if (!first) card.addView(createDivider())
-            first = false
-            card.addView(createCategoryRow(emoji, title) { onOpenCategory(id) })
+        tiles.chunked(2).forEach { rowTiles ->
+            val row = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+            }
+            rowTiles.forEachIndexed { index, (id, emoji, title) ->
+                val params = LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f
+                ).apply {
+                    if (index > 0) leftMargin = dp(10)
+                }
+                row.addView(createTile(emoji, title) { onOpenCategory(id) }, params)
+            }
+            if (rowTiles.size == 1) {
+                row.addView(
+                    View(context),
+                    LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                )
+            }
+            grid.addView(row, matchWrap(bottom = 10))
         }
 
-        return card
+        return grid
     }
 
-    private fun createCategoryRow(
-        emoji: String,
-        label: String,
-        onClick: () -> Unit
-    ): LinearLayout {
-        val row = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = RippleDrawable(ColorStateList.valueOf(palette.divider), null, null)
+    private fun createTile(emoji: String, title: String, onClick: () -> Unit): LinearLayout {
+        val shape = GradientDrawable().apply {
+            shape = GradientDrawable.RECTANGLE
+            cornerRadius = dp(16).toFloat()
+            setColor(palette.surface)
+        }
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            minimumHeight = dp(108)
+            background = RippleDrawable(ColorStateList.valueOf(palette.divider), shape, null)
+            elevation = dp(2).toFloat()
+            clipToOutline = true
+            setPadding(dp(12), dp(18), dp(12), dp(18))
             isClickable = true
             setOnClickListener { onClick() }
+
+            addView(TextView(context).apply {
+                text = emoji
+                textSize = 30f
+                gravity = Gravity.CENTER
+            })
+            addView(TextView(context).apply {
+                text = title
+                textSize = 14f
+                setTextColor(palette.textPrimary)
+                gravity = Gravity.CENTER
+                typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
+                setPadding(0, dp(10), 0, 0)
+            })
         }
-        row.addView(TextView(context).apply {
-            text = "$emoji  $label"
-            textSize = 15f
-            setTextColor(palette.textPrimary)
-        }, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f))
-        row.addView(TextView(context).apply {
-            text = "›"
-            textSize = 20f
-            setTextColor(palette.textSecondary)
-            setPadding(dp(8), 0, 0, dp(2))
-        })
-        return row
     }
 
     private fun createVersionText(): TextView = TextView(context).apply {

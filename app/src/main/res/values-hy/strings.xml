@@ -223,6 +223,13 @@
     <string name="whats_new_title">Ինչ նոր է</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_9_2">
+        <item>Գլխավոր էկրանը վերափոխվել՝ կատեգորիաների սալիկները վերևում, մարտկոցի բլոկը՝ առանձին բաժին՝ ներքևում։</item>
+        <item>Յուրաքանչյուր սալիկ բացում է իր կատեգորիան՝ գործիքների ցանկով։</item>
+    </string-array>
+    <string-array name="changelog_1_9_1">
+        <item>Շինարարության սխալը ուղղվել է։</item>
+    </string-array>
     <string-array name="changelog_1_9_0">
         <item>Նոր գլխավոր էկրան՝ կատեգորիաների քարտեր (մարտկոց, գործիքներ, ցանց, ձայն, տվյալներ)։</item>
         <item>Զրույցը բացվում է ներքևի աջ կլոր կոճակով, կարգավորումները՝ վերևի աջ փոխանցիկով։</item>
@@ -531,6 +538,7 @@
 
     <!-- 1.9.0: նոր ինտերֆեյս և ադմին վահանակ -->
     <string name="main_categories">Կատեգորիաներ</string>
+    <string name="section_battery">Մարտկոց</string>
     <string name="section_notifications">Ծանուցումներ</string>
     <string name="settings_notifications">Ծանուցումներ</string>
     <string name="settings_low_level">Ցածր լիցքի շեմ, %</string>

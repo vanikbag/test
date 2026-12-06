@@ -223,6 +223,13 @@
     <string name="whats_new_title">Что нового</string>
 
     <!-- Списки изменений -->
+    <string-array name="changelog_1_9_2">
+        <item>Главный экран переделан: плитки категорий сверху, блок батареи — отдельной секцией ниже.</item>
+        <item>Каждая плитка открывает свою категорию со списком инструментов.</item>
+    </string-array>
+    <string-array name="changelog_1_9_1">
+        <item>Исправлена ошибка сборки.</item>
+    </string-array>
     <string-array name="changelog_1_9_0">
         <item>Новый главный экран: карточки-категории (батарея, инструменты, сеть, звук, данные).</item>
         <item>Чат открывается круглой кнопкой снизу справа, настройки — шестерёнкой сверху справа.</item>
@@ -531,6 +538,7 @@
 
     <!-- 1.9.0: новый интерфейс и админка -->
     <string name="main_categories">Категории</string>
+    <string name="section_battery">Батарея</string>
     <string name="section_notifications">Уведомления</string>
     <string name="settings_notifications">Уведомления</string>
     <string name="settings_low_level">Порог низкого заряда, %</string>

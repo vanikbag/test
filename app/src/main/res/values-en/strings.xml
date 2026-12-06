@@ -223,6 +223,13 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_9_2">
+        <item>Redesigned main screen: category tiles on top, battery block as a separate section below.</item>
+        <item>Each tile opens its own category with the list of tools.</item>
+    </string-array>
+    <string-array name="changelog_1_9_1">
+        <item>Fixed a build error.</item>
+    </string-array>
     <string-array name="changelog_1_9_0">
         <item>New main screen: category cards (battery, tools, network, sound, data).</item>
         <item>Chat opens from a round button at the bottom right, settings from a gear at the top right.</item>
@@ -531,6 +538,7 @@
 
     <!-- 1.9.0: new interface and admin panel -->
     <string name="main_categories">Categories</string>
+    <string name="section_battery">Battery</string>
     <string name="section_notifications">Notifications</string>
     <string name="settings_notifications">Notifications</string>
     <string name="settings_low_level">Low battery threshold, %</string>
