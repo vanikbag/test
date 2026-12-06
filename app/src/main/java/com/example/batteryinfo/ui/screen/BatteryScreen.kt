@@ -11,52 +11,56 @@ import com.example.batteryinfo.data.BatteryInfo
 class BatteryScreen(context: Context) {
 
     val rootView: View
-    private val tvLevel: TextView
-    private val tvStatus: TextView
-    private val tvSource: TextView
-    private val tvTemperature: TextView
-    private val tvVoltage: TextView
-    private val tvHealth: TextView
+
+    private val levelView: TextView
+    private val statusView: TextView
+    private val sourceView: TextView
+    private val temperatureView: TextView
+    private val voltageView: TextView
+    private val healthView: TextView
 
     init {
-        val scrollView = ScrollView(context).apply {
-            isFillViewport = true
-        }
-
-        val layout = LinearLayout(context).apply {
+        val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 48, 48, 48)
             gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(48, 48, 48, 48)
         }
 
-        tvLevel = TextView(context).apply {
-            textSize = 32f
-            setPadding(0, 0, 0, 24)
+        levelView = createTextView(context, textSizeSp = 32f, bottomPadding = 24)
+        statusView = createTextView(context)
+        sourceView = createTextView(context)
+        temperatureView = createTextView(context)
+        voltageView = createTextView(context)
+        healthView = createTextView(context)
+
+        content.addView(levelView)
+        content.addView(statusView)
+        content.addView(sourceView)
+        content.addView(temperatureView)
+        content.addView(voltageView)
+        content.addView(healthView)
+
+        rootView = ScrollView(context).apply {
+            isFillViewport = true
+            addView(content)
         }
-
-        tvStatus = TextView(context).apply { textSize = 18f; setPadding(0, 8, 0, 8) }
-        tvSource = TextView(context).apply { textSize = 18f; setPadding(0, 8, 0, 8) }
-        tvTemperature = TextView(context).apply { textSize = 18f; setPadding(0, 8, 0, 8) }
-        tvVoltage = TextView(context).apply { textSize = 18f; setPadding(0, 8, 0, 8) }
-        tvHealth = TextView(context).apply { textSize = 18f; setPadding(0, 8, 0, 8) }
-
-        layout.addView(tvLevel)
-        layout.addView(tvStatus)
-        layout.addView(tvSource)
-        layout.addView(tvTemperature)
-        layout.addView(tvVoltage)
-        layout.addView(tvHealth)
-
-        scrollView.addView(layout)
-        rootView = scrollView
     }
 
     fun updateBatteryInfo(info: BatteryInfo) {
-        tvLevel.text = "Заряд: ${info.level}%"
-        tvStatus.text = "Статус: ${if (info.isCharging) "Заряжается" else "Разряжается"}"
-        tvSource.text = "Источник: ${info.chargingSource}"
-        tvTemperature.text = "Температура: ${info.temperature} °C"
-        tvVoltage.text = "Напряжение: ${info.voltage} мВ"
-        tvHealth.text = "Состояние: ${info.health}"
+        levelView.text = "Заряд: ${info.level}%"
+        statusView.text = "Статус: ${if (info.isCharging) "Заряжается" else "Разряжается"}"
+        sourceView.text = "Источник: ${info.chargingSource}"
+        temperatureView.text = "Температура: ${info.temperature} °C"
+        voltageView.text = "Напряжение: ${info.voltage} мВ"
+        healthView.text = "Состояние: ${info.health}"
+    }
+
+    private fun createTextView(
+        context: Context,
+        textSizeSp: Float = 18f,
+        bottomPadding: Int = 8
+    ): TextView = TextView(context).apply {
+        textSize = textSizeSp
+        setPadding(0, 8, 0, bottomPadding)
     }
 }
