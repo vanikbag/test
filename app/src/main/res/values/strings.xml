@@ -223,6 +223,14 @@
     <string name="whats_new_title">Что нового</string>
 
     <!-- Списки изменений -->
+    <string-array name="changelog_1_8_2">
+        <item>«Спросить AI» при выделении текста на экранах приложения: ответ приходит сразу в чате.</item>
+        <item>Метрики тока (мА) и циклов зарядки.</item>
+        <item>Карточка диагностики при перегреве, низком заряде или аномальном состоянии батареи.</item>
+        <item>Локальные советы по уходу за батареей.</item>
+        <item>Отчёт о батарее с анализом через AI.</item>
+        <item>Кнопка «Спросить AI» в деталях параметра.</item>
+    </string-array>
     <string-array name="changelog_1_8_1">
         <item>Локальная база знаний отвечает только на точные команды («заряд», «что нового», «контакты»), остальное уходит в AI.</item>
         <item>После ответа AI предлагаются 3 уточняющих вопроса по теме ответа.</item>
@@ -336,4 +344,39 @@
         <item>Вставьте ключ в поле «API ключ» и выберите провайдера «Mistral».</item>
     </string-array>
     <string name="guide_mistral_tip">У Mistral есть пробный бесплатный лимит.</string>
+
+    <!-- Диагностика, отчёт и советы -->
+    <string name="metric_current">Ток</string>
+    <string name="metric_cycles">Циклы зарядки</string>
+    <string name="value_milliampere">%1$d мА</string>
+    <string name="unit_ma">мА</string>
+    <string name="cycles_unavailable">Недоступно</string>
+    <string name="detail_desc_current">Сила тока в миллиамперах: положительная при заряде, отрицательная при разряде. Скачки возможны при нагрузке.</string>
+    <string name="detail_desc_cycles">Количество полных циклов заряд-разряд, если устройство сообщает его. На многих телефонах этот показатель недоступен.</string>
+    <string name="warn_overheat">Батарея перегревается: %1$s °C</string>
+    <string name="warn_low_battery">Низкий заряд: %1$d%%</string>
+    <string name="warn_health">Состояние батареи: %1$s</string>
+    <string name="ask_ai">Спросить AI</string>
+    <string name="ai_explain_question">Объясни: «%1$s»</string>
+    <string name="chip_tips">Советы</string>
+    <string name="chip_analyze_battery">Проанализировать батарею</string>
+    <string name="tips_prefix">Советы по уходу за батареей:\n%1$s</string>
+    <string-array name="battery_tips">
+        <item>Держите заряд в диапазоне 20–80 % — это снижает износ.</item>
+        <item>Не оставляйте телефон на 100 % на зарядке надолго.</item>
+        <item>Избегайте жары: не заряжайте под подушкой и на солнце.</item>
+        <item>Сильный нагрев при зарядке вреднее, чем сам уровень заряда.</item>
+        <item>Полный разряд «в ноль» вреден для литий-ионных батарей.</item>
+        <item>Раз в пару месяцев дайте батарее разрядиться до ~5 % для калибровки индикатора.</item>
+    </string-array>
+    <string name="report_title">Отчёт о батарее:</string>
+    <string name="report_level">Заряд: %1$d%%</string>
+    <string name="report_temperature">Температура: %1$s °C</string>
+    <string name="report_voltage">Напряжение: %1$d мВ</string>
+    <string name="report_current">Ток: %1$d мА</string>
+    <string name="report_health">Состояние: %1$s</string>
+    <string name="report_source">Питание: %1$s</string>
+    <string name="report_cycles">Циклы зарядки: %1$s</string>
+    <string name="report_eta">До полного заряда: %1$s</string>
+    <string name="report_history">История за 24 ч: мин %1$d%%, макс %2$d%%, среднее %3$d%%, точек: %4$d</string>
 </resources>

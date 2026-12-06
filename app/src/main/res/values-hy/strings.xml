@@ -223,6 +223,14 @@
     <string name="whats_new_title">Ինչ նոր է</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_2">
+        <item>«Հարցնել AI-ին» հավելվածի էկրաններում տեքստ ընտրելիս՝ պատասխանը գալիս է զրույցում անմիջապես։</item>
+        <item>Հոսանքի (մԱ) և լիցքավորման ցիկլերի ցուցանիշներ։</item>
+        <item>Ախտորոշման քարտ գերտաքացման, ցածր լիցքի կամ մարտկոցի անոմալ վիճակի դեպքում։</item>
+        <item>Մարտկոցի խնամքի տեղական խորհուրդներ։</item>
+        <item>Մարտկոցի հաշվետվություն AI վերլուծությամբ։</item>
+        <item>«Հարցնել AI-ին» կոճակը պարամետրի մանրամասներում։</item>
+    </string-array>
     <string-array name="changelog_1_8_1">
         <item>Տեղական գիտելիքների բազան պատասխանում է միայն ճշգրիտ հրամաններին («լիցք», «ինչ նոր է», «կապ»), մնացածը գնում է AI-ին։</item>
         <item>AI-ի պատասխանից հետո առաջարկվում են 3 լրացուցիչ հարցեր՝ ըստ թեմայի։</item>
@@ -336,4 +344,39 @@
         <item>Տեղադրե՛ք բանալին «API բանալի» դաշտում և ընտրե՛ք «Mistral» մատակարարին։</item>
     </string-array>
     <string name="guide_mistral_tip">Mistral-ն ունի փորձնական անվճար սահմանաչափ։</string>
+
+    <!-- Ախտորոշում, հաշվետվություն և խորհուրդներ -->
+    <string name="metric_current">Հոսանք</string>
+    <string name="metric_cycles">Լիցքավորման ցիկլեր</string>
+    <string name="value_milliampere">%1$d մԱ</string>
+    <string name="unit_ma">մԱ</string>
+    <string name="cycles_unavailable">Անհասանելի է</string>
+    <string name="detail_desc_current">Հոսանքի ուժը միլիամպերով՝ դրական լիցքավորման ժամանակ, բացասական՝ լիցքաթափման։ Թռիչքները հնարավոր են ծանրաբեռնվածության դեպքում։</string>
+    <string name="detail_desc_cycles">Լրիվ լիցքավորման-լիցքաթափման ցիկլերի քանակը, եթե սարքը հաղորդում է այն։ Շատ հեռախոսներում այս ցուցանիշը հասանելի չէ։</string>
+    <string name="warn_overheat">Մարտկոցը գերտաքանում է՝ %1$s °C</string>
+    <string name="warn_low_battery">Ցածր լիցք՝ %1$d%%</string>
+    <string name="warn_health">Մարտկոցի վիճակը՝ %1$s</string>
+    <string name="ask_ai">Հարցնել AI-ին</string>
+    <string name="ai_explain_question">Բացատրի՛ր՝ «%1$s»</string>
+    <string name="chip_tips">Խորհուրդներ</string>
+    <string name="chip_analyze_battery">Վերլուծել մարտկոցը</string>
+    <string name="tips_prefix">Մարտկոցի խնամքի խորհուրդներ՝\n%1$s</string>
+    <string-array name="battery_tips">
+        <item>Պահե՛ք լիցքը 20–80 % միջակայքում՝ դա նվազեցնում է մաշվածությունը։</item>
+        <item>Երկար մի՛ թողեք հեռախոսը 100 %-ով լիցքավորիչի վրա։</item>
+        <item>Խուսափե՛ք տաքությունից՝ մի՛ լիցքավորեք բարձի տակ կամ արևի տակ։</item>
+        <item>Լիցքավորման ընթացքում ուժեղ տաքացումն ավելի վնասակար է, քան լիցքի մակարդակը։</item>
+        <item>Ամբողջական լիցքաթափումը «զրոյի» վնասակար է լիթիում-իոն մարտկոցների համար։</item>
+        <item>Մի քանի ամիսը մեկ թողե՛ք, որ մարտկոցը լիցքաթափվի մինչև ~5 % ցուցիչը չափորոշելու համար։</item>
+    </string-array>
+    <string name="report_title">Մարտկոցի հաշվետվություն՝</string>
+    <string name="report_level">Լիցք՝ %1$d%%</string>
+    <string name="report_temperature">Ջերմաստիճան՝ %1$s °C</string>
+    <string name="report_voltage">Լարում՝ %1$d մՎ</string>
+    <string name="report_current">Հոսանք՝ %1$d մԱ</string>
+    <string name="report_health">Վիճակ՝ %1$s</string>
+    <string name="report_source">Սնուցում՝ %1$s</string>
+    <string name="report_cycles">Լիցքավորման ցիկլեր՝ %1$s</string>
+    <string name="report_eta">Մինչև լրիվ լիցք՝ %1$s</string>
+    <string name="report_history">24 ժամվա պատմություն՝ նվազ %1$d%%, առավ %2$d%%, միջին %3$d%%, կետեր՝ %4$d</string>
 </resources>

@@ -18,6 +18,7 @@ import android.widget.Toast
 import com.example.batteryinfo.R
 import com.example.batteryinfo.ai.AiProviders
 import com.example.batteryinfo.ai.ApiKeyGuides
+import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.ThemeHelper
@@ -45,6 +46,7 @@ class ApiKeysHelpActivity : BaseActivity() {
             textSize = 13f
             setTextColor(palette.textSecondary)
             setPadding(dp(4), dp(4), dp(4), dp(12))
+            AskAi.install(this)
         })
 
         AiProviders.all.forEach { provider ->
@@ -106,6 +108,7 @@ class ApiKeysHelpActivity : BaseActivity() {
                     textSize = 14f
                     setTextColor(palette.textPrimary)
                     setPadding(0, dp(4), 0, dp(4))
+                    AskAi.install(this)
                 })
             }
         }

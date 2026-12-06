@@ -223,6 +223,14 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_2">
+        <item>Ask AI when selecting text on app screens: the answer arrives in chat right away.</item>
+        <item>Current (mA) and charge cycle metrics.</item>
+        <item>Diagnostics card on overheating, low battery or abnormal battery health.</item>
+        <item>Local battery care tips.</item>
+        <item>Battery report with AI analysis.</item>
+        <item>Ask AI button on the parameter details screen.</item>
+    </string-array>
     <string-array name="changelog_1_8_1">
         <item>The local knowledge base answers only exact commands («battery», «what\'s new», «contacts»); everything else goes to AI.</item>
         <item>After an AI answer, 3 follow-up questions on the topic are suggested.</item>
@@ -336,4 +344,39 @@
         <item>Paste the key into the «API key» field and select the «Mistral» provider.</item>
     </string-array>
     <string name="guide_mistral_tip">Mistral offers a trial free limit.</string>
+
+    <!-- Diagnostics, report and tips -->
+    <string name="metric_current">Current</string>
+    <string name="metric_cycles">Charge cycles</string>
+    <string name="value_milliampere">%1$d mA</string>
+    <string name="unit_ma">mA</string>
+    <string name="cycles_unavailable">Not available</string>
+    <string name="detail_desc_current">Current in milliamps: positive while charging, negative while discharging. Spikes may occur under load.</string>
+    <string name="detail_desc_cycles">The number of full charge-discharge cycles, if the device reports it. Many phones do not provide this value.</string>
+    <string name="warn_overheat">Battery is overheating: %1$s °C</string>
+    <string name="warn_low_battery">Low battery: %1$d%%</string>
+    <string name="warn_health">Battery health: %1$s</string>
+    <string name="ask_ai">Ask AI</string>
+    <string name="ai_explain_question">Explain: «%1$s»</string>
+    <string name="chip_tips">Tips</string>
+    <string name="chip_analyze_battery">Analyze battery</string>
+    <string name="tips_prefix">Battery care tips:\n%1$s</string>
+    <string-array name="battery_tips">
+        <item>Keep the charge between 20–80% to reduce wear.</item>
+        <item>Do not leave the phone at 100% on the charger for long.</item>
+        <item>Avoid heat: do not charge under a pillow or in the sun.</item>
+        <item>Strong heating while charging is more harmful than the charge level itself.</item>
+        <item>A full discharge to 0% is harmful for lithium-ion batteries.</item>
+        <item>Every couple of months let the battery drop to ~5% to calibrate the indicator.</item>
+    </string-array>
+    <string name="report_title">Battery report:</string>
+    <string name="report_level">Charge: %1$d%%</string>
+    <string name="report_temperature">Temperature: %1$s °C</string>
+    <string name="report_voltage">Voltage: %1$d mV</string>
+    <string name="report_current">Current: %1$d mA</string>
+    <string name="report_health">Health: %1$s</string>
+    <string name="report_source">Power: %1$s</string>
+    <string name="report_cycles">Charge cycles: %1$s</string>
+    <string name="report_eta">Until full: %1$s</string>
+    <string name="report_history">24 h history: min %1$d%%, max %2$d%%, avg %3$d%%, samples: %4$d</string>
 </resources>

@@ -24,6 +24,7 @@ import android.widget.Toast
 import com.example.batteryinfo.R
 import com.example.batteryinfo.ai.ChatClient
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.data.BatteryReport
 import com.example.batteryinfo.data.ChatMemory
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
@@ -133,6 +134,12 @@ class ChatActivity : BaseActivity() {
             saved.forEach { message -> addMessage(message.text, message.isUser) }
         }
         showStartSuggestions()
+
+        val autoQuestion = intent.getStringExtra(EXTRA_AUTO_QUESTION)
+        if (autoQuestion != null && savedInstanceState == null) {
+            intent.removeExtra(EXTRA_AUTO_QUESTION)
+            suggestionsRow.post { sendInternal(autoQuestion, autoQuestion) }
+        }
     }
 
     override fun onDestroy() {
@@ -228,6 +235,12 @@ class ChatActivity : BaseActivity() {
                 },
                 getString(R.string.chip_show_battery) to {
                     sendCommand("показать заряд", getString(R.string.chip_show_battery))
+                },
+                getString(R.string.chip_tips) to {
+                    sendCommand("советы", getString(R.string.chip_tips))
+                },
+                getString(R.string.chip_analyze_battery) to {
+                    sendCommand(BatteryReport.build(this), getString(R.string.chip_analyze_battery))
                 },
                 getString(R.string.chip_check_updates) to {
                     UpdateChecker.check(this, silentIfUpToDate = false, force = true)
@@ -460,6 +473,7 @@ class ChatActivity : BaseActivity() {
     ).toInt()
 
     companion object {
+        const val EXTRA_AUTO_QUESTION = "auto_question"
         private const val MENU_CONTACT = 1
         private const val MENU_ASK_FRAGMENT = 100
         private const val SECRET_ADMIN_WORD = "admin"

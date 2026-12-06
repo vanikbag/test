@@ -5,9 +5,11 @@ import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.RippleDrawable
+import android.os.BatteryManager
 import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -15,6 +17,7 @@ import com.example.batteryinfo.BuildConfig
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.BatteryEstimator
 import com.example.batteryinfo.data.BatteryInfo
+import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.ui.views.BatteryGaugeView
@@ -29,6 +32,8 @@ class BatteryScreen(
     private val gaugeView = BatteryGaugeView(context)
     private val statusView = TextView(context)
     private val etaView = TextView(context)
+    private val warningCard = LinearLayout(context)
+    private val warningText = TextView(context)
 
     val rootView: View
 
@@ -39,6 +44,7 @@ class BatteryScreen(
         }
 
         content.addView(createSubtitle(), matchWrap(bottom = 16))
+        content.addView(createWarningCard(), matchWrap(bottom = 16))
         content.addView(createGaugeCard(), matchWrap(bottom = 16))
         content.addView(createDetailsCard(), matchWrap(bottom = 16))
         content.addView(createVersionText())
@@ -85,14 +91,68 @@ class BatteryScreen(
         valueViews["level"]?.text = "${info.level}%"
         valueViews["temperature"]?.text = "${info.temperature} °C"
         valueViews["voltage"]?.text = context.getString(R.string.value_millivolt, info.voltage)
+        valueViews["current"]?.text =
+            context.getString(R.string.value_milliampere, info.currentNowUa / 1000)
+        valueViews["cycles"]?.text =
+            info.cycleCount?.toString() ?: context.getString(R.string.cycles_unavailable)
         valueViews["health"]?.text = info.health
         valueViews["source"]?.text = info.chargingSource
+
+        val warning = when {
+            info.temperature >= 45f ->
+                context.getString(R.string.warn_overheat, info.temperature)
+            info.level in 1..15 && !info.isCharging ->
+                context.getString(R.string.warn_low_battery, info.level)
+            info.healthCode == BatteryManager.BATTERY_HEALTH_OVERHEAT ||
+                    info.healthCode == BatteryManager.BATTERY_HEALTH_DEAD ||
+                    info.healthCode == BatteryManager.BATTERY_HEALTH_OVER_VOLTAGE ->
+                context.getString(R.string.warn_health, info.health)
+            else -> null
+        }
+        if (warning != null) {
+            warningText.text = warning
+            warningCard.visibility = View.VISIBLE
+        } else {
+            warningCard.visibility = View.GONE
+        }
     }
 
     private fun createSubtitle(): TextView = TextView(context).apply {
         text = context.getString(R.string.main_subtitle)
         textSize = 13f
         setTextColor(palette.textSecondary)
+    }
+
+    private fun createWarningCard(): LinearLayout {
+        warningCard.apply {
+            orientation = LinearLayout.VERTICAL
+            visibility = View.GONE
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(20).toFloat()
+                setColor(palette.surface)
+                setStroke(dp(2), palette.warning)
+            }
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+        }
+        warningText.apply {
+            textSize = 14f
+            setTextColor(palette.textPrimary)
+        }
+        warningCard.addView(warningText)
+        warningCard.addView(Button(context).apply {
+            text = context.getString(R.string.ask_ai)
+            textSize = 13f
+            setTextColor(0xFFFFFFFF.toInt())
+            backgroundTintList = ColorStateList.valueOf(palette.warning)
+            setOnClickListener {
+                AskAi.openChat(context, warningText.text.toString())
+            }
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
+        return warningCard
     }
 
     private fun createGaugeCard(): LinearLayout {
@@ -151,6 +211,10 @@ class BatteryScreen(
         card.addView(createRow("health", context.getString(R.string.metric_health)))
         card.addView(createDivider())
         card.addView(createRow("source", context.getString(R.string.metric_source)))
+        card.addView(createDivider())
+        card.addView(createRow("current", context.getString(R.string.metric_current)))
+        card.addView(createDivider())
+        card.addView(createRow("cycles", context.getString(R.string.metric_cycles)))
 
         return card
     }
@@ -175,6 +239,10 @@ class BatteryScreen(
             textSize = 15f
             setTextColor(palette.textSecondary)
             gravity = Gravity.END
+        }
+        AskAi.install(valueView)
+        valueView.setOnClickListener {
+            onMetricClick(metric, label, valueView.text.toString())
         }
         valueViews[metric] = valueView
 

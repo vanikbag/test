@@ -303,6 +303,7 @@ object ChatClient {
         "батарея", "battery", "battery status", "charge", "լիցք", "մարտկոց",
         "ցույց տալ լիցքը"
     )
+    private val tipsCommands = setOf("советы", "tips", "խորհուրդներ")
 
     private fun localReply(context: Context, message: String): String? =
         when (normalizeCommand(message)) {
@@ -310,6 +311,7 @@ object ChatClient {
             in updateCommands -> changesAnswer(context)
             in contactCommands -> contactsAnswer(context)
             in batteryCommands -> batteryAnswer(context)
+            in tipsCommands -> tipsAnswer(context)
             else -> null
         }
 
@@ -410,5 +412,11 @@ object ChatClient {
                 )
             }
         }
+    }
+
+    private fun tipsAnswer(context: Context): String {
+        val tips = context.resources.getStringArray(R.array.battery_tips)
+        val list = tips.joinToString("\n") { "• $it" }
+        return context.getString(R.string.tips_prefix, list)
     }
 }

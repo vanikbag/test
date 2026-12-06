@@ -1,15 +1,18 @@
 package com.example.batteryinfo.ui.screen
 
 import android.graphics.Typeface
+import android.content.res.ColorStateList
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.MenuItem
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatterySample
+import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
@@ -45,7 +48,11 @@ class BatteryDetailActivity : BaseActivity() {
         })
 
         val samples = BatteryHistory.load(this)
-        val chartData = samples.map { it.time to sampleValue(it, metric) }
+        val chartData = if (metric in CHART_METRICS) {
+            samples.map { it.time to sampleValue(it, metric) }
+        } else {
+            emptyList()
+        }
 
         if (chartData.size >= 2) {
             content.addView(LineChartView(this).apply {
@@ -93,6 +100,19 @@ class BatteryDetailActivity : BaseActivity() {
             setPadding(0, dp(16), 0, 0)
         })
 
+        content.addView(Button(this).apply {
+            text = getString(R.string.ask_ai)
+            textSize = 14f
+            setTextColor(0xFFFFFFFF.toInt())
+            backgroundTintList = ColorStateList.valueOf(palette.accent)
+            setOnClickListener {
+                AskAi.openChat(this@BatteryDetailActivity, "$title: $currentValue")
+            }
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(16) })
+
         setContentView(ScrollView(this).apply {
             setBackgroundColor(palette.background)
             addView(content)
@@ -118,6 +138,7 @@ class BatteryDetailActivity : BaseActivity() {
         METRIC_LEVEL -> "%"
         METRIC_TEMPERATURE -> "°C"
         METRIC_VOLTAGE -> getString(R.string.unit_mv)
+        METRIC_CURRENT -> getString(R.string.unit_ma)
         else -> ""
     }
 
@@ -125,6 +146,8 @@ class BatteryDetailActivity : BaseActivity() {
         METRIC_LEVEL -> getString(R.string.detail_desc_level)
         METRIC_TEMPERATURE -> getString(R.string.detail_desc_temperature)
         METRIC_VOLTAGE -> getString(R.string.detail_desc_voltage)
+        METRIC_CURRENT -> getString(R.string.detail_desc_current)
+        METRIC_CYCLES -> getString(R.string.detail_desc_cycles)
         METRIC_HEALTH -> getString(R.string.detail_desc_health)
         METRIC_SOURCE -> getString(R.string.detail_desc_source)
         else -> ""
@@ -144,7 +167,11 @@ class BatteryDetailActivity : BaseActivity() {
         const val METRIC_LEVEL = "level"
         const val METRIC_TEMPERATURE = "temperature"
         const val METRIC_VOLTAGE = "voltage"
+        const val METRIC_CURRENT = "current"
+        const val METRIC_CYCLES = "cycles"
         const val METRIC_HEALTH = "health"
         const val METRIC_SOURCE = "source"
+
+        private val CHART_METRICS = setOf(METRIC_LEVEL, METRIC_TEMPERATURE, METRIC_VOLTAGE)
     }
 }

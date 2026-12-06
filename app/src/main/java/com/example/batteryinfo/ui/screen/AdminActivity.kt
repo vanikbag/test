@@ -17,6 +17,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.ThemeHelper
@@ -261,6 +262,7 @@ class AdminActivity : BaseActivity() {
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
         ))
+        AskAi.install(field)
         return field
     }
 

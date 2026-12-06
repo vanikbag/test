@@ -13,7 +13,10 @@ data class BatteryInfo(
     val chargingSource: String = "",
     val temperature: Float = 0f,
     val voltage: Int = 0,
-    val health: String = ""
+    val health: String = "",
+    val healthCode: Int = BatteryManager.BATTERY_HEALTH_UNKNOWN,
+    val currentNowUa: Int = 0,
+    val cycleCount: Int? = null
 )
 
 /** Разбор состояния батареи из системного интента. */
@@ -69,14 +72,44 @@ object BatteryStatus {
             else -> context.getString(R.string.battery_health_normal)
         }
 
+        val batteryManager = context.getSystemService(Context.BATTERY_SERVICE) as? BatteryManager
+        val currentNowUa =
+            batteryManager?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) ?: 0
+
         return BatteryInfo(
             level = batteryPercent,
             isCharging = isCharging,
             chargingSource = source,
             temperature = temperature,
             voltage = voltage,
-            health = health
+            health = health,
+            healthCode = healthExtra,
+            currentNowUa = currentNowUa,
+            cycleCount = readCycleCount(intent)
         )
+    }
+
+    /**
+     * Циклы зарядки отдают далеко не все устройства:
+     * сначала пробуем системный интент, затем sysfs.
+     */
+    private fun readCycleCount(intent: Intent): Int? {
+        if (intent.hasExtra("cycle_count")) {
+            val value = intent.getIntExtra("cycle_count", -1)
+            if (value >= 0) return value
+        }
+        val paths = listOf(
+            "/sys/class/power_supply/battery/cycle_count",
+            "/sys/class/power_supply/bms/cycle_count"
+        )
+        for (path in paths) {
+            try {
+                val value = java.io.File(path).readText().trim().toIntOrNull()
+                if (value != null && value >= 0) return value
+            } catch (_: Exception) {
+            }
+        }
+        return null
     }
 }
 
