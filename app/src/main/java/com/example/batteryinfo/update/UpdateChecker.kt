@@ -8,6 +8,7 @@ import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import com.example.batteryinfo.BuildConfig
+import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.data.GitHubApi
 import org.json.JSONObject
 import java.io.File
@@ -48,7 +49,11 @@ object UpdateChecker {
         data class Failure(val title: String, val message: String) : CheckResult()
     }
 
-    private data class Release(val version: String, val apkUrl: String)
+    private data class Release(
+        val version: String,
+        val apkUrl: String,
+        val assetApiUrl: String
+    )
 
     private fun handleResult(
         activity: Activity,
@@ -96,7 +101,7 @@ object UpdateChecker {
                         "Скачать и установить новую?"
             )
             .setPositiveButton("Обновить") { _, _ ->
-                downloadAndInstall(activity, release.apkUrl)
+                downloadAndInstall(activity, release)
             }
             .setNegativeButton("Позже", null)
             .show()
@@ -134,12 +139,14 @@ object UpdateChecker {
             }
 
             var apkUrl = ""
+            var assetApiUrl = ""
             val assets = json.optJSONArray("assets")
             if (assets != null) {
                 for (i in 0 until assets.length()) {
                     val asset = assets.getJSONObject(i)
                     if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
                         apkUrl = asset.optString("browser_download_url")
+                        assetApiUrl = asset.optString("url")
                         break
                     }
                 }
@@ -151,7 +158,7 @@ object UpdateChecker {
                     "В последнем релизе ($version) нет APK. Добавьте APK к релизу и попробуйте снова."
                 )
             } else {
-                CheckResult.Available(Release(version, apkUrl))
+                CheckResult.Available(Release(version, apkUrl, assetApiUrl))
             }
         } catch (e: Exception) {
             Log.w(TAG, "Не удалось разобрать ответ GitHub", e)
@@ -179,10 +186,10 @@ object UpdateChecker {
         data class Failure(val message: String) : DownloadResult()
     }
 
-    private fun downloadAndInstall(activity: Activity, apkUrl: String) {
+    private fun downloadAndInstall(activity: Activity, release: Release) {
         Toast.makeText(activity, "Скачиваю обновление…", Toast.LENGTH_SHORT).show()
         executor.execute {
-            val result = downloadApk(activity, apkUrl)
+            val result = downloadApk(activity, release)
             activity.runOnUiThread {
                 when (result) {
                     is DownloadResult.Ok -> installApk(activity, result.file)
@@ -193,15 +200,32 @@ object UpdateChecker {
         }
     }
 
-    private fun downloadApk(activity: Activity, apkUrl: String): DownloadResult {
+    private fun downloadApk(activity: Activity, release: Release): DownloadResult {
         var connection: HttpURLConnection? = null
         return try {
-            val http = URL(apkUrl).openConnection() as HttpURLConnection
+            // Для приватного репозитория скачиваем APK через API с токеном,
+            // иначе достаточно прямой ссылки из релиза.
+            val token = AppSettings.githubToken(activity).trim()
+            val useApi = token.isNotEmpty() && release.assetApiUrl.isNotBlank()
+            val url = if (useApi) release.assetApiUrl else release.apkUrl
+
+            var http = openDownloadConnection(url, if (useApi) token else null, useApi)
             connection = http
-            http.connectTimeout = 20000
-            http.readTimeout = 60000
-            http.setRequestProperty("User-Agent", "BatteryInfo")
-            val code = http.responseCode
+            var code = http.responseCode
+
+            // GitHub перенаправляет на подписанный URL хранилища. Токен туда
+            // передавать нельзя, поэтому переход обрабатываем вручную.
+            if (code in 300..399) {
+                val location = http.getHeaderField("Location")
+                http.disconnect()
+                if (location.isNullOrBlank()) {
+                    return DownloadResult.Failure("Сервер не вернул адрес для скачивания.")
+                }
+                http = openDownloadConnection(location, token = null, apiAsset = false)
+                connection = http
+                code = http.responseCode
+            }
+
             if (code != 200) {
                 Log.w(TAG, "Скачивание APK завершилось кодом $code")
                 return DownloadResult.Failure("Не удалось скачать обновление: сервер ответил кодом $code.")
@@ -220,6 +244,25 @@ object UpdateChecker {
         } finally {
             connection?.disconnect()
         }
+    }
+
+    private fun openDownloadConnection(
+        url: String,
+        token: String?,
+        apiAsset: Boolean
+    ): HttpURLConnection {
+        val http = URL(url).openConnection() as HttpURLConnection
+        http.connectTimeout = 20000
+        http.readTimeout = 60000
+        http.instanceFollowRedirects = false
+        http.setRequestProperty("User-Agent", "BatteryInfo")
+        if (token != null) {
+            http.setRequestProperty("Authorization", "Bearer $token")
+        }
+        if (apiAsset) {
+            http.setRequestProperty("Accept", "application/octet-stream")
+        }
+        return http
     }
 
     private fun installApk(activity: Activity, apkFile: File) {
