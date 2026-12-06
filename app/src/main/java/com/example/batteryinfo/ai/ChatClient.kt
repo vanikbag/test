@@ -12,13 +12,31 @@ import java.net.URL
 object ChatClient {
 
     fun reply(context: Context, userMessage: String): String {
+        // Сначала отвечаем из локальной базы знаний.
+        localReply(context, userMessage)?.let { return it }
+
+        // Если ответа нет — обращаемся к AI.
         val apiKey = AppSettings.apiKey(context)
-        if (apiKey.isNotBlank()) {
-            val aiReply = askAi(context, userMessage, apiKey)
-            if (aiReply != null) return aiReply
+        if (apiKey.isBlank()) {
+            return noApiKeyAnswer(context)
         }
-        return localReply(context, userMessage)
+
+        return askAi(context, userMessage, apiKey) ?: aiErrorAnswer()
     }
+
+    private fun noApiKeyAnswer(context: Context): String {
+        val announcement = AppSettings.announcement(context)
+        val prefix = if (announcement.isBlank()) "" else "Объявление: $announcement\n\n"
+        return prefix +
+                "Этого нет в моей локальной базе знаний.\n\n" +
+                "Добавьте API-ключ AI-провайдера в настройках (Настройки → AI-помощник) " +
+                "для полного функционала — тогда я смогу отвечать на любые вопросы.\n\n" +
+                "Пока я умею рассказывать про обновления, планы и контакты разработчика."
+    }
+
+    private fun aiErrorAnswer(): String =
+        "Не удалось получить ответ от AI. Проверьте API-ключ, выбранную модель и интернет.\n\n" +
+                "Локально я могу рассказать про обновления, планы и контакты разработчика."
 
     private fun askAi(context: Context, userMessage: String, apiKey: String): String? {
         var connection: HttpURLConnection? = null
@@ -74,7 +92,7 @@ object ChatClient {
                 "Текущее объявление: $announcement. Планы развития: $roadmap."
     }
 
-    private fun localReply(context: Context, message: String): String {
+    private fun localReply(context: Context, message: String): String? {
         val text = message.lowercase()
         return when {
             text.contains("план") || text.contains("roadmap") || text.contains("будет") ->
@@ -83,7 +101,7 @@ object ChatClient {
                 changesAnswer(context)
             text.contains("связ") || text.contains("контакт") || text.contains("поддерж") ->
                 contactsAnswer(context)
-            else -> defaultAnswer(context)
+            else -> null
         }
     }
 
@@ -146,15 +164,5 @@ object ChatClient {
         } else {
             "Связаться с разработчиком:\n" + contacts.joinToString("\n")
         }
-    }
-
-    private fun defaultAnswer(context: Context): String {
-        val announcement = AppSettings.announcement(context)
-        val prefix = if (announcement.isBlank()) "" else "Объявление: $announcement\n\n"
-        return prefix +
-                "Я мини-помощник BatteryInfo. Спросите меня:\n" +
-                "• «Что планируется?»\n" +
-                "• «Какие изменения были?»\n" +
-                "• «Как связаться с разработчиком?»"
     }
 }
