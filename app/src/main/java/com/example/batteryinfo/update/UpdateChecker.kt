@@ -44,6 +44,14 @@ object UpdateChecker {
         }
     }
 
+    /**
+     * Проверка при каждом запуске приложения.
+     * Если обновление есть — показываем диалог, если нет или ошибка — ничего не делаем.
+     */
+    fun checkOnStartup(activity: Activity) {
+        check(activity, silentIfUpToDate = true, force = true)
+    }
+
     private sealed class CheckResult {
         data class Available(val release: Release) : CheckResult()
         data class Failure(val title: String, val message: String) : CheckResult()

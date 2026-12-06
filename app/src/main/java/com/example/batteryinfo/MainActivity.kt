@@ -38,7 +38,7 @@ class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
 
         batteryMonitor = BatteryStateMonitor(this)
 
-        UpdateChecker.check(this, silentIfUpToDate = true)
+        UpdateChecker.checkOnStartup(this)
     }
 
     private fun openDetail(metric: String, title: String, value: String) {
