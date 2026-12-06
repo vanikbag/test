@@ -5,17 +5,20 @@ import android.content.res.Configuration
 
 object ThemeHelper {
 
-    fun applyTheme(activity: Activity) {
-        val themeRes = when (ThemePrefs.getThemeMode(activity)) {
-            ThemePrefs.THEME_LIGHT -> android.R.style.Theme_DeviceDefault_Light
-            ThemePrefs.THEME_DARK -> android.R.style.Theme_DeviceDefault
-            else -> if (isSystemInNightMode(activity)) {
+    fun applyTheme(activity: Activity): Boolean {
+        val isDark = when (ThemePrefs.getThemeMode(activity)) {
+            ThemePrefs.THEME_LIGHT -> false
+            ThemePrefs.THEME_DARK -> true
+            else -> isSystemInNightMode(activity)
+        }
+        activity.setTheme(
+            if (isDark) {
                 android.R.style.Theme_DeviceDefault
             } else {
                 android.R.style.Theme_DeviceDefault_Light
             }
-        }
-        activity.setTheme(themeRes)
+        )
+        return isDark
     }
 
     private fun isSystemInNightMode(activity: Activity): Boolean {

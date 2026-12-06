@@ -1,0 +1,154 @@
+package com.example.batteryinfo.ui.screen
+
+import android.app.Activity
+import android.graphics.Typeface
+import android.os.Bundle
+import android.util.TypedValue
+import android.view.MenuItem
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import android.widget.TextView
+import com.example.batteryinfo.data.BatteryHistory
+import com.example.batteryinfo.data.BatterySample
+import com.example.batteryinfo.ui.theme.ThemeHelper
+import com.example.batteryinfo.ui.theme.appPalette
+import com.example.batteryinfo.ui.views.LineChartView
+import java.util.Locale
+
+class BatteryDetailActivity : Activity() {
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        val isDark = ThemeHelper.applyTheme(this)
+        super.onCreate(savedInstanceState)
+
+        val metric = intent.getStringExtra(EXTRA_METRIC) ?: METRIC_LEVEL
+        val title = intent.getStringExtra(EXTRA_TITLE) ?: "Подробности"
+        val currentValue = intent.getStringExtra(EXTRA_VALUE) ?: "—"
+
+        actionBar?.title = title
+        actionBar?.setDisplayHomeAsUpEnabled(true)
+
+        val palette = appPalette(isDark)
+        val unit = unitFor(metric)
+
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(20), dp(20), dp(24))
+        }
+
+        content.addView(TextView(this).apply {
+            text = currentValue
+            textSize = 42f
+            setTextColor(palette.textPrimary)
+            typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
+        })
+
+        val samples = BatteryHistory.load(this)
+        val chartData = samples.map { it.time to sampleValue(it, metric) }
+
+        if (chartData.size >= 2) {
+            content.addView(LineChartView(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(220)
+                )
+                setData(
+                    data = chartData,
+                    unit = unit,
+                    lineColor = palette.accentAlt,
+                    gridColor = palette.divider,
+                    labelColor = palette.textSecondary
+                )
+            })
+
+            val values = chartData.map { it.second }
+            val min = values.minOrNull() ?: 0f
+            val max = values.maxOrNull() ?: 0f
+            val average = values.average()
+
+            content.addView(TextView(this).apply {
+                text = String.format(
+                    Locale.getDefault(),
+                    "Мин: %.1f%s · Макс: %.1f%s · Среднее: %.1f%s",
+                    min, unit, max, unit, average, unit
+                )
+                textSize = 13f
+                setTextColor(palette.textSecondary)
+                setPadding(0, dp(8), 0, 0)
+            })
+        } else {
+            content.addView(TextView(this).apply {
+                text = "Недостаточно данных для графика. Он появится по мере использования приложения."
+                textSize = 14f
+                setTextColor(palette.textSecondary)
+                setPadding(0, dp(16), 0, 0)
+            })
+        }
+
+        content.addView(TextView(this).apply {
+            text = descriptionFor(metric)
+            textSize = 14f
+            setTextColor(palette.textSecondary)
+            setPadding(0, dp(16), 0, 0)
+        })
+
+        setContentView(ScrollView(this).apply {
+            setBackgroundColor(palette.background)
+            addView(content)
+        })
+    }
+
+    override fun onOptionsItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == android.R.id.home) {
+            finish()
+            return true
+        }
+        return super.onOptionsItemSelected(item)
+    }
+
+    private fun sampleValue(sample: BatterySample, metric: String): Float = when (metric) {
+        METRIC_LEVEL -> sample.level.toFloat()
+        METRIC_TEMPERATURE -> sample.temperature
+        METRIC_VOLTAGE -> sample.voltage.toFloat()
+        else -> 0f
+    }
+
+    private fun unitFor(metric: String): String = when (metric) {
+        METRIC_LEVEL -> "%"
+        METRIC_TEMPERATURE -> "°C"
+        METRIC_VOLTAGE -> "мВ"
+        else -> ""
+    }
+
+    private fun descriptionFor(metric: String): String = when (metric) {
+        METRIC_LEVEL ->
+            "Уровень заряда аккумулятора в процентах. График показывает историю за последние 24 часа."
+        METRIC_TEMPERATURE ->
+            "Температура аккумулятора. Нормальный диапазон — от 0 до 45 °C."
+        METRIC_VOLTAGE ->
+            "Напряжение на аккумуляторе в милливольтах."
+        METRIC_HEALTH ->
+            "Состояние (здоровье) аккумулятора по данным системы."
+        METRIC_SOURCE ->
+            "Источник питания: зарядное устройство, USB, беспроводная зарядка или аккумулятор."
+        else -> ""
+    }
+
+    private fun dp(value: Int): Int = TypedValue.applyDimension(
+        TypedValue.COMPLEX_UNIT_DIP,
+        value.toFloat(),
+        resources.displayMetrics
+    ).toInt()
+
+    companion object {
+        const val EXTRA_METRIC = "metric"
+        const val EXTRA_TITLE = "title"
+        const val EXTRA_VALUE = "value"
+
+        const val METRIC_LEVEL = "level"
+        const val METRIC_TEMPERATURE = "temperature"
+        const val METRIC_VOLTAGE = "voltage"
+        const val METRIC_HEALTH = "health"
+        const val METRIC_SOURCE = "source"
+    }
+}

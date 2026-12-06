@@ -1,14 +1,18 @@
 package com.example.batteryinfo
 
 import android.app.Activity
+import android.content.Intent
 import android.os.Bundle
 import android.view.Menu
 import android.view.MenuItem
+import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.data.BatteryStateMonitor
+import com.example.batteryinfo.ui.screen.BatteryDetailActivity
 import com.example.batteryinfo.ui.screen.BatteryScreen
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.ThemePrefs
+import com.example.batteryinfo.update.UpdateChecker
 
 class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
 
@@ -16,13 +20,34 @@ class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
     private lateinit var batteryMonitor: BatteryStateMonitor
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        ThemeHelper.applyTheme(this)
+        val isDark = ThemeHelper.applyTheme(this)
         super.onCreate(savedInstanceState)
 
-        batteryScreen = BatteryScreen(this)
+        batteryScreen = BatteryScreen(
+            context = this,
+            isDark = isDark,
+            onMetricClick = { metric, title, value ->
+                openDetail(metric, title, value)
+            },
+            onCheckUpdates = {
+                UpdateChecker.check(this, silentIfUpToDate = false, force = true)
+            }
+        )
         setContentView(batteryScreen.rootView)
 
         batteryMonitor = BatteryStateMonitor(this)
+
+        UpdateChecker.check(this, silentIfUpToDate = true)
+    }
+
+    private fun openDetail(metric: String, title: String, value: String) {
+        startActivity(
+            Intent(this, BatteryDetailActivity::class.java).apply {
+                putExtra(BatteryDetailActivity.EXTRA_METRIC, metric)
+                putExtra(BatteryDetailActivity.EXTRA_TITLE, title)
+                putExtra(BatteryDetailActivity.EXTRA_VALUE, value)
+            }
+        )
     }
 
     override fun onCreateOptionsMenu(menu: Menu): Boolean {
@@ -66,6 +91,7 @@ class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
 
     override fun onBatteryInfoChanged(info: BatteryInfo) {
         batteryScreen.updateBatteryInfo(info)
+        BatteryHistory.addSample(this, info)
     }
 
     companion object {
