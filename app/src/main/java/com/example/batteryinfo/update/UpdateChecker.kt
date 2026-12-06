@@ -9,7 +9,9 @@ import android.util.Log
 import android.widget.Toast
 import com.example.batteryinfo.BuildConfig
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.data.Changelog
 import com.example.batteryinfo.data.GitHubApi
+import com.example.batteryinfo.ui.WhatsNew
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -60,7 +62,8 @@ object UpdateChecker {
     private data class Release(
         val version: String,
         val apkUrl: String,
-        val assetApiUrl: String
+        val assetApiUrl: String,
+        val notes: String
     )
 
     private fun handleResult(
@@ -102,14 +105,28 @@ object UpdateChecker {
     }
 
     private fun showUpdateDialog(activity: Activity, release: Release) {
+        val notes = release.notes.take(1000).ifBlank {
+            Changelog.forVersion(release.version)
+                ?.let { Changelog.format(listOf(it)) }
+                ?: ""
+        }
+        val message = buildString {
+            append("Установлена версия ${BuildConfig.VERSION_NAME}. ")
+            append("Скачать и установить ${release.version}?")
+            if (notes.isNotBlank()) {
+                append("\n\nЧто нового:\n").append(notes)
+            }
+            append("\n\nPlay Защита может предупредить об установке APK не из Play Маркета — это нормально.")
+        }
+
         AlertDialog.Builder(activity)
             .setTitle("Доступно обновление ${release.version}")
-            .setMessage(
-                "Установлена версия ${BuildConfig.VERSION_NAME}. " +
-                        "Скачать и установить новую?"
-            )
+            .setMessage(message)
             .setPositiveButton("Обновить") { _, _ ->
                 downloadAndInstall(activity, release)
+            }
+            .setNeutralButton("Все обновления") { _, _ ->
+                WhatsNew.show(activity)
             }
             .setNegativeButton("Позже", null)
             .show()
@@ -139,6 +156,7 @@ object UpdateChecker {
         return try {
             val json = JSONObject(body)
             val version = json.optString("tag_name").removePrefix("v").trim()
+            val notes = json.optString("body").trim()
             if (version.isBlank()) {
                 return CheckResult.Failure(
                     "Некорректный релиз",
@@ -166,7 +184,7 @@ object UpdateChecker {
                     "В последнем релизе ($version) нет APK. Добавьте APK к релизу и попробуйте снова."
                 )
             } else {
-                CheckResult.Available(Release(version, apkUrl, assetApiUrl))
+                CheckResult.Available(Release(version, apkUrl, assetApiUrl, notes))
             }
         } catch (e: Exception) {
             Log.w(TAG, "Не удалось разобрать ответ GitHub", e)
@@ -278,6 +296,16 @@ object UpdateChecker {
         val intent = Intent(Intent.ACTION_VIEW)
             .setDataAndType(uri, "application/vnd.android.package-archive")
             .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        activity.startActivity(intent)
+        try {
+            activity.startActivity(intent)
+        } catch (e: Exception) {
+            Log.w(TAG, "Не удалось открыть установщик APK", e)
+            showMessage(
+                activity,
+                "Обновления",
+                "Не удалось открыть установщик. Разрешите установку из неизвестных " +
+                        "источников для BatteryInfo в настройках Android."
+            )
+        }
     }
 }

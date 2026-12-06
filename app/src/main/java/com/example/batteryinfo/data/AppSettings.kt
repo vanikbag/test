@@ -18,6 +18,7 @@ object AppSettings {
     private const val KEY_CONTACT_DISCORD = "contact_discord"
     private const val KEY_GITHUB_REPO = "github_repo"
     private const val KEY_GITHUB_TOKEN = "github_token"
+    private const val KEY_LAST_SEEN_VERSION = "last_seen_version"
 
     private fun read(context: Context, key: String, defaultValue: String = ""): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -68,4 +69,8 @@ object AppSettings {
 
     fun githubToken(context: Context): String = read(context, KEY_GITHUB_TOKEN)
     fun setGithubToken(context: Context, value: String) = write(context, KEY_GITHUB_TOKEN, value)
+
+    fun lastSeenVersion(context: Context): String = read(context, KEY_LAST_SEEN_VERSION)
+    fun setLastSeenVersion(context: Context, value: String) =
+        write(context, KEY_LAST_SEEN_VERSION, value)
 }

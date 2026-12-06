@@ -16,6 +16,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.Button
 import android.widget.EditText
+import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -32,6 +33,7 @@ class ChatActivity : Activity() {
 
     private lateinit var palette: AppPalette
     private lateinit var messagesLayout: LinearLayout
+    private lateinit var suggestionsRow: LinearLayout
     private lateinit var scrollView: ScrollView
     private lateinit var inputField: EditText
     private val executor: ExecutorService = Executors.newSingleThreadExecutor()
@@ -103,6 +105,16 @@ class ChatActivity : Activity() {
             0,
             1f
         ))
+
+        suggestionsRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+        }
+        root.addView(HorizontalScrollView(this).apply {
+            isHorizontalScrollBarEnabled = false
+            setPadding(dp(12), dp(4), dp(12), dp(4))
+            addView(suggestionsRow)
+        })
+
         root.addView(inputRow)
 
         setContentView(root)
@@ -111,6 +123,7 @@ class ChatActivity : Activity() {
             "Привет! Я мини-помощник BatteryInfo. Могу рассказать о планах, последних изменениях и контактах разработчика.",
             false
         )
+        showStartSuggestions()
     }
 
     override fun onDestroy() {
@@ -155,8 +168,98 @@ class ChatActivity : Activity() {
             runOnUiThread {
                 messagesLayout.removeView(typingRow)
                 addMessage(reply, false)
+                showSuggestionsFor(text, reply)
             }
         }
+    }
+
+    private fun sendText(text: String) {
+        inputField.setText(text)
+        sendMessage()
+    }
+
+    private fun showStartSuggestions() {
+        showSuggestions(
+            listOf(
+                "Что нового?" to { sendText("что нового?") },
+                "Что планируется?" to { sendText("что планируется?") },
+                "Связаться с разработчиком" to { showContacts() },
+                "API-ключи" to {
+                    startActivity(Intent(this, ApiKeysHelpActivity::class.java))
+                }
+            )
+        )
+    }
+
+    private fun showSuggestionsFor(question: String, reply: String) {
+        val q = question.lowercase()
+        val r = reply.lowercase()
+        val chips = when {
+            q.contains("ключ") || r.contains("api") || r.contains("ключ") -> listOf(
+                "Как получить ключ?" to {
+                    startActivity(Intent(this, ApiKeysHelpActivity::class.java))
+                },
+                "Настройки AI" to {
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                },
+                "Что нового?" to { sendText("что нового?") }
+            )
+            q.contains("план") || r.contains("планируется") -> listOf(
+                "Что нового?" to { sendText("что нового?") },
+                "Связаться" to { showContacts() },
+                "Настройки" to {
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                }
+            )
+            q.contains("нов") || r.contains("обновлен") || r.contains("изменен") -> listOf(
+                "Что планируется?" to { sendText("что планируется?") },
+                "Связаться" to { showContacts() },
+                "Настройки" to {
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                }
+            )
+            r.contains("связаться") || r.contains("контакт") -> listOf(
+                "Что нового?" to { sendText("что нового?") },
+                "Что планируется?" to { sendText("что планируется?") },
+                "Настройки" to {
+                    startActivity(Intent(this, SettingsActivity::class.java))
+                }
+            )
+            else -> listOf(
+                "Что нового?" to { sendText("что нового?") },
+                "Что планируется?" to { sendText("что планируется?") },
+                "Связаться с разработчиком" to { showContacts() }
+            )
+        }
+        showSuggestions(chips)
+    }
+
+    private fun showSuggestions(chips: List<Pair<String, () -> Unit>>) {
+        suggestionsRow.removeAllViews()
+        chips.forEach { (label, action) ->
+            val chip = TextView(this).apply {
+                text = label
+                textSize = 13f
+                setTextColor(palette.textPrimary)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(18).toFloat()
+                    setColor(palette.surface)
+                    setStroke(dp(1), palette.divider)
+                }
+                setPadding(dp(12), dp(8), dp(12), dp(8))
+                isClickable = true
+                setOnClickListener { action() }
+            }
+            suggestionsRow.addView(
+                chip,
+                LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                ).apply { marginEnd = dp(8) }
+            )
+        }
+        scrollToBottom()
     }
 
     private fun addMessage(message: String, isUser: Boolean): LinearLayout {

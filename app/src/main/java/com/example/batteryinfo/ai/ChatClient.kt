@@ -2,6 +2,7 @@ package com.example.batteryinfo.ai
 
 import android.content.Context
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.data.Changelog
 import com.example.batteryinfo.data.GitHubReleases
 import org.json.JSONArray
 import org.json.JSONObject
@@ -96,6 +97,11 @@ object ChatClient {
     }
 
     private fun changesAnswer(context: Context): String {
+        val local = Changelog.latest(3)
+        if (local.isNotEmpty()) {
+            return "Последние обновления:\n\n" + Changelog.format(local)
+        }
+
         return when (val result = GitHubReleases.fetchRecent(context)) {
             is GitHubReleases.Result.Error ->
                 "Не удалось получить список изменений.\n${result.message}"

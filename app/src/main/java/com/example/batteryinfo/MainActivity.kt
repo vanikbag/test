@@ -8,6 +8,8 @@ import android.view.MenuItem
 import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.data.BatteryStateMonitor
+import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.ui.WhatsNew
 import com.example.batteryinfo.ui.screen.BatteryDetailActivity
 import com.example.batteryinfo.ui.screen.BatteryScreen
 import com.example.batteryinfo.ui.screen.ChatActivity
@@ -38,7 +40,18 @@ class MainActivity : Activity(), BatteryStateMonitor.BatteryStateListener {
 
         batteryMonitor = BatteryStateMonitor(this)
 
+        showWhatsNewIfNeeded()
         UpdateChecker.checkOnStartup(this)
+    }
+
+    private fun showWhatsNewIfNeeded() {
+        val lastSeen = AppSettings.lastSeenVersion(this)
+        val current = BuildConfig.VERSION_NAME
+        if (lastSeen == current) return
+        AppSettings.setLastSeenVersion(this, current)
+        // При первой установке не показываем окно, только после обновления.
+        if (lastSeen.isBlank()) return
+        WhatsNew.show(this)
     }
 
     private fun openDetail(metric: String, title: String, value: String) {

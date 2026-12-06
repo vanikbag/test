@@ -23,6 +23,7 @@ import com.example.batteryinfo.BuildConfig
 import com.example.batteryinfo.ai.AiProviders
 import com.example.batteryinfo.ai.ApiKeyGuides
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.ui.WhatsNew
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.ThemePrefs
@@ -81,6 +82,10 @@ class SettingsActivity : Activity() {
         val updateCard = createCard()
         addRow(updateCard, "Проверить обновления", "Версия ${BuildConfig.VERSION_NAME}") {
             UpdateChecker.check(this, silentIfUpToDate = false, force = true)
+        }
+        addDivider(updateCard)
+        addRow(updateCard, "Что нового", "Последние обновления") {
+            WhatsNew.show(this)
         }
         content.addView(updateCard, matchWrap(bottom = 8))
 
