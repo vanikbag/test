@@ -223,6 +223,11 @@
     <string name="whats_new_title">Ինչ նոր է</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_7">
+        <item>Եղանակ՝ Հայաստանի բնակավայրերի ներկառուցված ցանկ (Միխայելովկա, Տաշիր, Վանաձոր և այլն) իրական կոորդինատներով։</item>
+        <item>Եթե վայրը չի գտնվել, ցուցադրվում են վերջին վայրի (կամ Երևանի) մոտավոր տվյալները՝ նշումով։</item>
+        <item>Գտնվելու վայրի սխալները այլևս չեն կոտրում եղանակի էկրանը։</item>
+    </string-array>
     <string-array name="changelog_1_8_6">
         <item>Ուղղվել է հաշվիչի կառուցման սխալը։</item>
     </string-array>
@@ -475,6 +480,7 @@
     <string name="weather_my_location">Իմ գտնվելու վայրը</string>
     <string name="weather_location_unavailable">Գտնվելու վայրը հասանելի չէ։ Մուտքագրե՛ք քաղաքը ձեռքով։</string>
     <string name="weather_details">Խոնավություն՝ %1$d %% · Քամի՝ %2$.1f կմ/ժ</string>
+    <string name="weather_default_city">Երևան</string>
     <string name="weather_clear">Պարզ</string>
     <string name="weather_clouds">Ամպամած</string>
     <string name="weather_fog">Մառախուղ</string>

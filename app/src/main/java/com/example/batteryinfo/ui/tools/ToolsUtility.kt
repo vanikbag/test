@@ -22,7 +22,9 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import com.example.batteryinfo.R
+import com.example.batteryinfo.data.ArmeniaPlaces
 import com.example.batteryinfo.data.SecureStore
+import com.example.batteryinfo.ui.theme.LanguagePrefs
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection
@@ -571,6 +573,19 @@ fun ToolsActivity.showWeather() {
         setTextColor(palette.textSecondary)
         setPadding(0, dp(10), 0, 0)
     }
+    val noteView = TextView(this).apply {
+        textSize = 12f
+        setTextColor(palette.textSecondary)
+        setPadding(0, dp(8), 0, 0)
+    }
+    val views = WeatherViews(
+        cityView,
+        temperatureView,
+        emojiView,
+        descriptionView,
+        detailsView,
+        noteView
+    )
 
     val card = card()
     card.setPadding(dp(20), dp(20), dp(20), dp(20))
@@ -586,6 +601,7 @@ fun ToolsActivity.showWeather() {
     })
     card.addView(descriptionView)
     card.addView(detailsView)
+    card.addView(noteView)
     root.addView(card, matchWrap(bottom = 8))
 
     val city = EditText(this).apply {
@@ -596,73 +612,69 @@ fun ToolsActivity.showWeather() {
     }
     root.addView(city)
     root.addView(actionButton(getString(R.string.weather_check)) {
-        loadWeatherByCity(
-            city.text.toString().trim(),
-            cityView,
-            temperatureView,
-            emojiView,
-            descriptionView,
-            detailsView
-        )
+        searchWeather(city.text.toString().trim(), views)
     })
     root.addView(actionButton(getString(R.string.weather_my_location)) {
-        loadWeatherByLocation(
-            cityView,
-            temperatureView,
-            emojiView,
-            descriptionView,
-            detailsView
-        )
+        weatherByLocation(views)
     })
 
     open(getString(R.string.tool_weather), root)
+
+    // Сразу показываем последнее место или определяем геопозицию.
+    if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) ==
+        PackageManager.PERMISSION_GRANTED
+    ) {
+        weatherByLocation(views)
+    } else {
+        lastPlace(this)?.let { (lat, lon, name) ->
+            Thread { fetchWeather(lat, lon, name, views) }.start()
+        }
+    }
 }
 
-private fun ToolsActivity.loadWeatherByCity(
-    cityName: String,
-    cityView: TextView,
-    temperatureView: TextView,
-    emojiView: TextView,
-    descriptionView: TextView,
-    detailsView: TextView
-) {
-    if (cityName.isBlank()) return
-    cityView.text = "…"
-    descriptionView.text = ""
-    detailsView.text = ""
+private class WeatherViews(
+    val city: TextView,
+    val temperature: TextView,
+    val emoji: TextView,
+    val description: TextView,
+    val details: TextView,
+    val note: TextView
+)
+
+private fun ToolsActivity.searchWeather(query: String, views: WeatherViews) {
+    if (query.isBlank()) return
+    views.city.text = "…"
+    views.note.text = ""
+
+    val known = ArmeniaPlaces.find(query)
+    if (known != null) {
+        val name = ArmeniaPlaces.displayName(known, LanguagePrefs.get(this))
+        Thread { fetchWeather(known.latitude, known.longitude, name, views) }.start()
+        return
+    }
 
     Thread {
         try {
-            val encoded = URLEncoder.encode(cityName, "UTF-8")
+            val encoded = URLEncoder.encode(query, "UTF-8")
             val geo = readJson("https://geocoding-api.open-meteo.com/v1/search?name=$encoded&count=1")
             val place = geo.optJSONArray("results")?.optJSONObject(0)
             if (place == null) {
-                runOnUiThread { descriptionView.text = getString(R.string.weather_not_found) }
-                return@Thread
+                fallbackWeather(views, getString(R.string.weather_not_found))
+            } else {
+                fetchWeather(
+                    place.optDouble("latitude"),
+                    place.optDouble("longitude"),
+                    place.optString("name"),
+                    views
+                )
             }
-            fetchWeatherFor(
-                place.optDouble("latitude"),
-                place.optDouble("longitude"),
-                place.optString("name"),
-                cityView,
-                temperatureView,
-                emojiView,
-                descriptionView,
-                detailsView
-            )
         } catch (_: Exception) {
-            runOnUiThread { descriptionView.text = getString(R.string.weather_error) }
+            fallbackWeather(views, getString(R.string.weather_error))
         }
     }.start()
 }
 
-private fun ToolsActivity.loadWeatherByLocation(
-    cityView: TextView,
-    temperatureView: TextView,
-    emojiView: TextView,
-    descriptionView: TextView,
-    detailsView: TextView
-) {
+private fun ToolsActivity.weatherByLocation(views: WeatherViews) {
     if (checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) !=
         PackageManager.PERMISSION_GRANTED
     ) {
@@ -673,88 +685,121 @@ private fun ToolsActivity.loadWeatherByLocation(
         return
     }
 
-    val locationManager = getSystemService(Context.LOCATION_SERVICE) as? LocationManager ?: return
-    cityView.text = "…"
-    descriptionView.text = ""
-    detailsView.text = ""
+    val locationManager = getSystemService(Context.LOCATION_SERVICE) as? LocationManager
+    if (locationManager == null) {
+        fallbackWeather(views, getString(R.string.weather_location_unavailable))
+        return
+    }
+    views.city.text = "…"
+    views.note.text = ""
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        locationManager.getCurrentLocation(
-            LocationManager.NETWORK_PROVIDER,
-            null,
-            mainExecutor
-        ) { location ->
-            if (location == null) {
-                descriptionView.text = getString(R.string.weather_location_unavailable)
+    try {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            locationManager.getCurrentLocation(
+                LocationManager.NETWORK_PROVIDER,
+                null,
+                mainExecutor
+            ) { location ->
+                if (location == null) {
+                    fallbackWeather(views, getString(R.string.weather_location_unavailable))
+                } else {
+                    Thread {
+                        fetchWeather(
+                            location.latitude,
+                            location.longitude,
+                            getString(R.string.weather_my_location),
+                            views
+                        )
+                    }.start()
+                }
+            }
+        } else {
+            val last = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
+                ?: locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
+            if (last == null) {
+                fallbackWeather(views, getString(R.string.weather_location_unavailable))
             } else {
                 Thread {
-                    fetchWeatherFor(
-                        location.latitude,
-                        location.longitude,
+                    fetchWeather(
+                        last.latitude,
+                        last.longitude,
                         getString(R.string.weather_my_location),
-                        cityView,
-                        temperatureView,
-                        emojiView,
-                        descriptionView,
-                        detailsView
+                        views
                     )
                 }.start()
             }
         }
-    } else {
-        val last = locationManager.getLastKnownLocation(LocationManager.NETWORK_PROVIDER)
-            ?: locationManager.getLastKnownLocation(LocationManager.GPS_PROVIDER)
-        if (last == null) {
-            descriptionView.text = getString(R.string.weather_location_unavailable)
-        } else {
-            Thread {
-                fetchWeatherFor(
-                    last.latitude,
-                    last.longitude,
-                    getString(R.string.weather_my_location),
-                    cityView,
-                    temperatureView,
-                    emojiView,
-                    descriptionView,
-                    detailsView
-                )
-            }.start()
+    } catch (_: Exception) {
+        fallbackWeather(views, getString(R.string.weather_location_unavailable))
+    }
+}
+
+private fun ToolsActivity.fetchWeather(
+    lat: Double,
+    lon: Double,
+    name: String,
+    views: WeatherViews,
+    note: String? = null
+) {
+    try {
+        val weather = readJson(
+            "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
+                    "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
+        )
+        val current = weather.optJSONObject("current")
+        runOnUiThread {
+            if (current == null) {
+                views.description.text = getString(R.string.weather_error)
+                views.note.text = note.orEmpty()
+                return@runOnUiThread
+            }
+            val code = current.optInt("weather_code")
+            views.city.text = name
+            views.temperature.text =
+                String.format(Locale.US, "%.0f°", current.optDouble("temperature_2m"))
+            views.emoji.text = weatherEmoji(code)
+            views.description.text = weatherDescription(code)
+            views.details.text = getString(
+                R.string.weather_details,
+                current.optInt("relative_humidity_2m"),
+                current.optDouble("wind_speed_10m")
+            )
+            views.note.text = note.orEmpty()
+        }
+        if (note == null) saveLastPlace(this, lat, lon, name)
+    } catch (_: Exception) {
+        runOnUiThread {
+            views.description.text = getString(R.string.weather_error)
+            views.note.text = note.orEmpty()
         }
     }
 }
 
-private fun ToolsActivity.fetchWeatherFor(
-    lat: Double,
-    lon: Double,
-    name: String,
-    cityView: TextView,
-    temperatureView: TextView,
-    emojiView: TextView,
-    descriptionView: TextView,
-    detailsView: TextView
-) {
-    val weather = readJson(
-        "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
-                "&current=temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code"
-    )
-    val current = weather.optJSONObject("current")
-    runOnUiThread {
-        if (current == null) {
-            descriptionView.text = getString(R.string.weather_error)
-            return@runOnUiThread
-        }
-        val code = current.optInt("weather_code")
-        cityView.text = name
-        temperatureView.text =
-            String.format(Locale.US, "%.0f°", current.optDouble("temperature_2m"))
-        emojiView.text = weatherEmoji(code)
-        descriptionView.text = weatherDescription(code)
-        detailsView.text = getString(
-            R.string.weather_details,
-            current.optInt("relative_humidity_2m"),
-            current.optDouble("wind_speed_10m")
-        )
-    }
+private fun ToolsActivity.fallbackWeather(views: WeatherViews, note: String) {
+    val saved = lastPlace(this)
+    val lat = saved?.first ?: 40.1772
+    val lon = saved?.second ?: 44.5035
+    val name = saved?.third ?: getString(R.string.weather_default_city)
+    Thread {
+        fetchWeather(lat, lon, name, views, note)
+    }.start()
+}
+
+private fun lastPlace(activity: ToolsActivity): Triple<Double, Double, String>? {
+    val prefs = activity.getSharedPreferences("weather_prefs", Context.MODE_PRIVATE)
+    val lat = prefs.getString("lat", null)?.toDoubleOrNull() ?: return null
+    val lon = prefs.getString("lon", null)?.toDoubleOrNull() ?: return null
+    val name = prefs.getString("name", null) ?: return null
+    return Triple(lat, lon, name)
+}
+
+private fun saveLastPlace(activity: ToolsActivity, lat: Double, lon: Double, name: String) {
+    activity.getSharedPreferences("weather_prefs", Context.MODE_PRIVATE)
+        .edit()
+        .putString("lat", lat.toString())
+        .putString("lon", lon.toString())
+        .putString("name", name)
+        .apply()
 }
 
 private fun readJson(url: String): JSONObject {

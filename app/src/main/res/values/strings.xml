@@ -223,6 +223,11 @@
     <string name="whats_new_title">Что нового</string>
 
     <!-- Списки изменений -->
+    <string-array name="changelog_1_8_7">
+        <item>Погода: встроенный список городов Армении (Михайловка, Ташир, Ванадзор и др.) с реальными координатами.</item>
+        <item>Если место не найдено, показываются примерные данные последнего места (или Еревана) с пометкой.</item>
+        <item>Ошибки геолокации больше не ломают экран погоды.</item>
+    </string-array>
     <string-array name="changelog_1_8_6">
         <item>Исправлена ошибка сборки калькулятора.</item>
     </string-array>
@@ -475,6 +480,7 @@
     <string name="weather_my_location">Моё местоположение</string>
     <string name="weather_location_unavailable">Местоположение недоступно. Введите город вручную.</string>
     <string name="weather_details">Влажность: %1$d %% · Ветер: %2$.1f км/ч</string>
+    <string name="weather_default_city">Ереван</string>
     <string name="weather_clear">Ясно</string>
     <string name="weather_clouds">Облачно</string>
     <string name="weather_fog">Туман</string>

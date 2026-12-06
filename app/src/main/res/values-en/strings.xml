@@ -223,6 +223,11 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_1_8_7">
+        <item>Weather: a built-in list of Armenian places (Mikhayelovka, Tashir, Vanadzor and others) with real coordinates.</item>
+        <item>If a place is not found, approximate data for the last place (or Yerevan) is shown with a note.</item>
+        <item>Location errors no longer break the weather screen.</item>
+    </string-array>
     <string-array name="changelog_1_8_6">
         <item>Fixed a calculator build error.</item>
     </string-array>
@@ -475,6 +480,7 @@
     <string name="weather_my_location">My location</string>
     <string name="weather_location_unavailable">Location is unavailable. Enter the city manually.</string>
     <string name="weather_details">Humidity: %1$d%% · Wind: %2$.1f km/h</string>
+    <string name="weather_default_city">Yerevan</string>
     <string name="weather_clear">Clear</string>
     <string name="weather_clouds">Cloudy</string>
     <string name="weather_fog">Fog</string>
