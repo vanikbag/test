@@ -49,3 +49,6 @@ jobs:
         with:
           files: BatteryInfo-*.apk
           generate_release_notes: true
+          # Тег с дефисом (v0.0.1-beta.1) — pre-release, чтобы стабильный
+          # канал обновлений (/releases/latest) не предлагал бету.
+          prerelease: ${{ contains(github.ref_name, '-') }}

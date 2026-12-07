@@ -181,6 +181,11 @@
     <string name="update_play_protect_note">Play Защита может предупредить об установке APK не из Play Маркета — это нормально.</string>
     <string name="update_button">Обновить</string>
     <string name="update_all_button">Все обновления</string>
+    <string name="beta_updates_title">Бета-обновления</string>
+    <string name="beta_updates_message">Получавать ли новые бета-версии? Они выходят раньше обычных обновлений, но могут содержать ошибки. Выбор можно изменить в настройках.</string>
+    <string name="beta_updates_yes">Включить</string>
+    <string name="beta_updates_no">Не сейчас</string>
+    <string name="settings_beta_updates">Бета-обновления</string>
     <string name="update_downloading">Скачиваю обновление…</string>
     <string name="update_no_connection">Нет связи</string>
     <string name="update_github_error">Ошибка GitHub</string>

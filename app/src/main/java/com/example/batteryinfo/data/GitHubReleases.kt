@@ -31,8 +31,11 @@ object GitHubReleases {
         return try {
             val array = JSONArray(body)
             val result = mutableListOf<ReleaseNote>()
+            val betaAllowed = AppSettings.betaUpdatesEnabled(context)
             for (i in 0 until array.length()) {
                 val item = array.getJSONObject(i)
+                // Pre-release показываем только при согласии на бета-обновления.
+                if (item.optBoolean("prerelease") && !betaAllowed) continue
                 result.add(
                     ReleaseNote(
                         tag = item.optString("tag_name"),

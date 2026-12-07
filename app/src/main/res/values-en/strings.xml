@@ -181,6 +181,11 @@
     <string name="update_play_protect_note">Play Protect may warn about installing an APK outside Play Store — this is normal.</string>
     <string name="update_button">Update</string>
     <string name="update_all_button">All updates</string>
+    <string name="beta_updates_title">Beta updates</string>
+    <string name="beta_updates_message">Get new beta versions? They arrive before regular updates but may contain bugs. You can change this later in settings.</string>
+    <string name="beta_updates_yes">Enable</string>
+    <string name="beta_updates_no">Not now</string>
+    <string name="settings_beta_updates">Beta updates</string>
     <string name="update_downloading">Downloading the update…</string>
     <string name="update_no_connection">No connection</string>
     <string name="update_github_error">GitHub error</string>

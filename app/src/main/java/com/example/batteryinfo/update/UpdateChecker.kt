@@ -23,6 +23,7 @@ import java.util.concurrent.Executors
 object UpdateChecker {
     private const val TAG = "UpdateChecker"
     private const val API_PATH = "/releases/latest"
+    private const val API_BETA_PATH = "/releases?per_page=30"
     private const val PREFS_NAME = "update_prefs"
     private const val KEY_LAST_CHECK = "last_check"
     private const val APK_FILE_NAME = "update.apk"
@@ -153,8 +154,10 @@ object UpdateChecker {
             .show()
     }
 
-    private fun fetchLatestRelease(context: Context): CheckResult =
-        when (val response = GitHubApi.get(context, API_PATH)) {
+    private fun fetchLatestRelease(context: Context): CheckResult {
+        // Бета-канал включается только с явного согласия пользователя в настройках.
+        val path = if (AppSettings.betaUpdatesEnabled(context)) API_BETA_PATH else API_PATH
+        return when (val response = GitHubApi.get(context, path)) {
             is GitHubApi.Result.NetworkError ->
                 CheckResult.Failure(
                     context.getString(R.string.update_no_connection),
@@ -165,43 +168,52 @@ object UpdateChecker {
                     context.getString(R.string.update_github_error),
                     GitHubApi.httpErrorMessage(context, response.code, response.rateLimited)
                 )
-            is GitHubApi.Result.Ok -> parseRelease(context, response.body)
+            is GitHubApi.Result.Ok ->
+                if (path == API_BETA_PATH) parseReleaseList(context, response.body)
+                else parseRelease(context, response.body)
         }
+    }
 
-    private fun parseRelease(context: Context, body: String): CheckResult {
+    /**
+     * Бета-канал: список релизов (включая prerelease).
+     * Берём самый новый по версии релиз, у которого есть APK.
+     */
+    private fun parseReleaseList(context: Context, body: String): CheckResult {
         return try {
-            val json = JSONObject(body)
-            val version = json.optString("tag_name").removePrefix("v").trim()
-            val notes = json.optString("body").trim()
-            if (version.isBlank()) {
-                return CheckResult.Failure(
+            val array = org.json.JSONArray(body)
+            var best: Release? = null
+            var lastError: CheckResult? = null
+            for (i in 0 until array.length()) {
+                val item = array.getJSONObject(i)
+                if (item.optBoolean("draft")) continue
+                when (val parsed = parseReleaseObject(context, item)) {
+                    is CheckResult.Available -> {
+                        val release = parsed.release
+                        if (best == null || isNewerVersion(release.version, best.version)) {
+                            best = release
+                        }
+                    }
+                    is CheckResult.Failure -> lastError = parsed
+                }
+            }
+            best?.let { CheckResult.Available(it) }
+                ?: lastError
+                ?: CheckResult.Failure(
                     context.getString(R.string.update_bad_release),
                     context.getString(R.string.update_no_tag)
                 )
-            }
+        } catch (e: Exception) {
+            Log.w(TAG, "Не удалось разобрать список релизов", e)
+            CheckResult.Failure(
+                context.getString(R.string.update_bad_response),
+                context.getString(R.string.github_bad_response)
+            )
+        }
+    }
 
-            var apkUrl = ""
-            var assetApiUrl = ""
-            val assets = json.optJSONArray("assets")
-            if (assets != null) {
-                for (i in 0 until assets.length()) {
-                    val asset = assets.getJSONObject(i)
-                    if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
-                        apkUrl = asset.optString("browser_download_url")
-                        assetApiUrl = asset.optString("url")
-                        break
-                    }
-                }
-            }
-
-            if (apkUrl.isBlank()) {
-                CheckResult.Failure(
-                    context.getString(R.string.update_no_apk),
-                    context.getString(R.string.update_no_apk_message, version)
-                )
-            } else {
-                CheckResult.Available(Release(version, apkUrl, assetApiUrl, notes))
-            }
+    private fun parseRelease(context: Context, body: String): CheckResult {
+        return try {
+            parseReleaseObject(context, JSONObject(body))
         } catch (e: Exception) {
             Log.w(TAG, "Не удалось разобрать ответ GitHub", e)
             CheckResult.Failure(
@@ -211,16 +223,90 @@ object UpdateChecker {
         }
     }
 
+    private fun parseReleaseObject(context: Context, json: JSONObject): CheckResult {
+        val version = json.optString("tag_name").removePrefix("v").trim()
+        val notes = json.optString("body").trim()
+        if (version.isBlank()) {
+            return CheckResult.Failure(
+                context.getString(R.string.update_bad_release),
+                context.getString(R.string.update_no_tag)
+            )
+        }
+
+        var apkUrl = ""
+        var assetApiUrl = ""
+        val assets = json.optJSONArray("assets")
+        if (assets != null) {
+            for (i in 0 until assets.length()) {
+                val asset = assets.getJSONObject(i)
+                if (asset.optString("name").endsWith(".apk", ignoreCase = true)) {
+                    apkUrl = asset.optString("browser_download_url")
+                    assetApiUrl = asset.optString("url")
+                    break
+                }
+            }
+        }
+
+        return if (apkUrl.isBlank()) {
+            CheckResult.Failure(
+                context.getString(R.string.update_no_apk),
+                context.getString(R.string.update_no_apk_message, version)
+            )
+        } else {
+            CheckResult.Available(Release(version, apkUrl, assetApiUrl, notes))
+        }
+    }
+
+    /**
+     * Сравнение версий вида 0.0.1 / 0.0.1-beta.2 / 1.10.0:
+     * числовые части по порядку, затем релиз новее беты с той же базой,
+     * затем суффиксы посимвольно (beta.2 > beta.1).
+     */
     private fun isNewerVersion(remote: String, current: String): Boolean {
-        val remoteParts = remote.split(".").map { it.toIntOrNull() ?: 0 }
-        val currentParts = current.split(".").map { it.toIntOrNull() ?: 0 }
-        val size = maxOf(remoteParts.size, currentParts.size)
+        val remoteParts = splitVersion(remote)
+        val currentParts = splitVersion(current)
+        // Сброс схемы версий (1.x → 0.0.x): новая линейка 0.x всегда новее
+        // старой 1.x, иначе установки 1.10.0 никогда не получат 0.0.x.
+        val remoteMajor = remoteParts.first.getOrElse(0) { 0 }
+        val currentMajor = currentParts.first.getOrElse(0) { 0 }
+        if (remoteMajor == 0 && currentMajor > 0) return true
+        if (currentMajor == 0 && remoteMajor > 0) return false
+        val size = maxOf(remoteParts.first.size, currentParts.first.size)
         for (i in 0 until size) {
-            val remotePart = remoteParts.getOrElse(i) { 0 }
-            val currentPart = currentParts.getOrElse(i) { 0 }
+            val remotePart = remoteParts.first.getOrElse(i) { 0 }
+            val currentPart = currentParts.first.getOrElse(i) { 0 }
             if (remotePart != currentPart) return remotePart > currentPart
         }
+        // Базовые версии равны: релиз (без суффикса) новее беты.
+        val remoteSuffix = remoteParts.second
+        val currentSuffix = currentParts.second
+        if (remoteSuffix == currentSuffix) return false
+        if (remoteSuffix.isEmpty()) return true
+        if (currentSuffix.isEmpty()) return false
+        // Суффиксы сравниваем посегментно: beta.10 > beta.2 (не строкой).
+        val remoteSeg = remoteSuffix.split(".")
+        val currentSeg = currentSuffix.split(".")
+        val segSize = maxOf(remoteSeg.size, currentSeg.size)
+        for (i in 0 until segSize) {
+            val r = remoteSeg.getOrNull(i) ?: return false
+            val c = currentSeg.getOrNull(i) ?: return true
+            val rn = r.toIntOrNull()
+            val cn = c.toIntOrNull()
+            val cmp = if (rn != null && cn != null) rn.compareTo(cn) else r.compareTo(c)
+            if (cmp != 0) return cmp > 0
+        }
         return false
+    }
+
+    private fun splitVersion(version: String): Pair<List<Int>, String> {
+        val cleaned = version.trim().removePrefix("v")
+        val suffixIndex = cleaned.indexOf('-')
+        val (numbers, suffix) = if (suffixIndex >= 0) {
+            cleaned.substring(0, suffixIndex) to cleaned.substring(suffixIndex + 1)
+        } else {
+            cleaned to ""
+        }
+        return numbers.split(".").map { it.toIntOrNull() ?: 0 } to suffix
     }
 
     private sealed class DownloadResult {

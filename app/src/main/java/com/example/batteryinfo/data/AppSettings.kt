@@ -22,6 +22,7 @@ object AppSettings {
     private const val KEY_SYSTEM_PROMPT = "ai_system_prompt"
     private const val KEY_ADMIN_PASSWORD = "admin_password"
     private const val KEY_CHAT_GREETING = "chat_greeting"
+    private const val KEY_BETA_UPDATES = "beta_updates"
 
     private fun read(context: Context, key: String, defaultValue: String = ""): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -124,6 +125,17 @@ object AppSettings {
     fun chatGreeting(context: Context): String = read(context, KEY_CHAT_GREETING)
     fun setChatGreeting(context: Context, value: String) =
         write(context, KEY_CHAT_GREETING, value)
+
+    /**
+     * Выбор по бета-обновлениям: "" — ещё не спрашивали,
+     * "on" — пользователь согласен, "off" — отказался.
+     * Бета-версии приходят только при явном согласии "on".
+     */
+    fun betaUpdatesChoice(context: Context): String = read(context, KEY_BETA_UPDATES)
+    fun setBetaUpdatesChoice(context: Context, value: String) =
+        write(context, KEY_BETA_UPDATES, value)
+    fun betaUpdatesEnabled(context: Context): Boolean =
+        read(context, KEY_BETA_UPDATES) == "on"
 
     fun batterySectionVisible(context: Context): Boolean =
         readBool(context, "show_battery_section", true)

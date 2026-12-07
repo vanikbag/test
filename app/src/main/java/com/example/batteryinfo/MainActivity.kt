@@ -1,6 +1,7 @@
 package com.example.batteryinfo
 
 import android.Manifest
+import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.drawable.GradientDrawable
@@ -80,8 +81,11 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
         NotificationHelper.scheduleChecks(this)
         requestNotificationPermission()
 
-        showWhatsNewIfNeeded()
-        UpdateChecker.checkOnStartup(this)
+        showWhatsNewIfNeeded {
+            showBetaConsentIfNeeded {
+                UpdateChecker.checkOnStartup(this)
+            }
+        }
     }
 
     private fun requestNotificationPermission() {
@@ -93,14 +97,44 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
         }
     }
 
-    private fun showWhatsNewIfNeeded() {
+    private fun showWhatsNewIfNeeded(onDone: () -> Unit) {
         val lastSeen = AppSettings.lastSeenVersion(this)
         val current = BuildConfig.VERSION_NAME
-        if (lastSeen == current) return
+        if (lastSeen == current) {
+            onDone()
+            return
+        }
         AppSettings.setLastSeenVersion(this, current)
         // При первой установке не показываем окно, только после обновления.
-        if (lastSeen.isBlank()) return
-        WhatsNew.show(this)
+        if (lastSeen.isBlank()) {
+            onDone()
+            return
+        }
+        WhatsNew.show(this, onDismiss = onDone)
+    }
+
+    /**
+     * Первый запуск: спрашиваем согласие на бета-обновления.
+     * Без выбора "on" бета-версии не приходят; выбор можно поменять в настройках.
+     */
+    private fun showBetaConsentIfNeeded(onDone: () -> Unit) {
+        if (AppSettings.betaUpdatesChoice(this).isNotBlank()) {
+            onDone()
+            return
+        }
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.beta_updates_title))
+            .setMessage(getString(R.string.beta_updates_message))
+            .setPositiveButton(getString(R.string.beta_updates_yes)) { _, _ ->
+                AppSettings.setBetaUpdatesChoice(this, "on")
+                onDone()
+            }
+            .setNegativeButton(getString(R.string.beta_updates_no)) { _, _ ->
+                AppSettings.setBetaUpdatesChoice(this, "off")
+                onDone()
+            }
+            .setOnCancelListener { onDone() }
+            .show()
     }
 
     private fun createChatFab(): TextView = TextView(this).apply {

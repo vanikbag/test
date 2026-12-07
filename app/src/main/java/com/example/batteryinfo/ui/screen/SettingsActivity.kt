@@ -117,6 +117,18 @@ class SettingsActivity : BaseActivity() {
         addDivider(updateCard)
         addRow(
             updateCard,
+            getString(R.string.settings_beta_updates),
+            onOff(AppSettings.betaUpdatesEnabled(this))
+        ) {
+            AppSettings.setBetaUpdatesChoice(
+                this,
+                if (AppSettings.betaUpdatesEnabled(this)) "off" else "on"
+            )
+            recreate()
+        }
+        addDivider(updateCard)
+        addRow(
+            updateCard,
             getString(R.string.settings_whats_new),
             getString(R.string.settings_latest_updates)
         ) {

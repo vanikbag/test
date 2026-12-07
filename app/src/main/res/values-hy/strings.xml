@@ -181,6 +181,11 @@
     <string name="update_play_protect_note">Play Protect-ը կարող է զգուշացնել Play Market-ից դուրս APK տեղադրելու մասին՝ դա նորմալ է։</string>
     <string name="update_button">Թարմացնել</string>
     <string name="update_all_button">Բոլոր թարմացումները</string>
+    <string name="beta_updates_title">Բետա թարմացումներ</string>
+    <string name="beta_updates_message">Ստանալ նոր բետա տարբերակներ: Դրանք հասանելի են սովորական թարմացումներից առաջ, բայց կարող են պարունակել սխալներ: Ընտրությունը կարելի է փոխել կարգավորումներում:</string>
+    <string name="beta_updates_yes">Միացնել</string>
+    <string name="beta_updates_no">Հետո</string>
+    <string name="settings_beta_updates">Բետա թարմացումներ</string>
     <string name="update_downloading">Ներբեռնում եմ թարմացումը…</string>
     <string name="update_no_connection">Կապ չկա</string>
     <string name="update_github_error">GitHub սխալ</string>
