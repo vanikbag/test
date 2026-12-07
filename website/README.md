@@ -36,7 +36,7 @@ python3 -m http.server 8080     # или любой статический се�
 
 - Workflow: `.github/workflows/pages.yml`
 - Деплой при пуше в `main`, если меняется `website/**`
-- Однократно включить: **Settings → Pages → Source: GitHub Actions**
+- Pages включены: **Settings → Pages → Source: GitHub Actions** (выполнено 08.12.2026)
 - Адрес: `https://vanikbag.github.io/test/`
 
 ## Языки и тема
