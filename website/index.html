@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BatteryInfo — состояние аккумулятора в реальном времени</title>
+<meta name="description" content="BatteryInfo — Android-приложение: батарея в реальном времени, история и отчёты, уведомления, виджет, AI-помощник и 18 инструментов.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='4' y='9' width='22' height='14' rx='4' fill='%2334D399'/%3E%3Crect x='27' y='13' width='3' height='6' rx='1.5' fill='%2334D399'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="aurora" aria-hidden="true">
+  <span class="blob blob-1"></span>
+  <span class="blob blob-2"></span>
+  <span class="blob blob-3"></span>
+  <span class="cursor-glow"></span>
+</div>
+
+<div class="progress" aria-hidden="true"><span id="progressBar"></span></div>
+
+<header class="header glass">
+  <a class="brand" href="#top">
+    <span class="brand-logo" aria-hidden="true"><i></i></span>
+    <span class="brand-name">BatteryInfo</span>
+    <span class="brand-ver" data-i18n="badge_version">v1.10.0</span>
+  </a>
+
+  <nav class="nav" aria-label="Навигация">
+    <a href="#features" data-i18n="nav_features">Возможности</a>
+    <a href="#screens" data-i18n="nav_screens">Экраны</a>
+    <a href="#tools" data-i18n="nav_tools">Инструменты</a>
+    <a href="#dev" data-i18n="nav_dev">Разработка</a>
+    <a href="#changelog" data-i18n="nav_changelog">История</a>
+  </nav>
+
+  <div class="header-actions">
+    <div class="lang-switch glass-mini" role="group" aria-label="Язык">
+      <button type="button" data-lang="ru" class="active">RU</button>
+      <button type="button" data-lang="en">EN</button>
+      <button type="button" data-lang="hy">HY</button>
+    </div>
+    <button type="button" class="theme-btn glass-mini" id="themeBtn" aria-label="Сменить тему">
+      <span class="ico-sun" aria-hidden="true">☀</span>
+      <span class="ico-moon" aria-hidden="true">☾</span>
+    </button>
+    <a class="btn btn-accent btn-sm" href="https://github.com/vanikbag/test/releases" target="_blank" rel="noopener" data-i18n="nav_download">Скачать</a>
+    <button type="button" class="burger glass-mini" id="burger" aria-label="Меню">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<section class="hero">
+  <div class="hero-copy reveal">
+    <div class="hero-badges">
+      <span class="pill pill-accent">v1.10.0 · 06.12.2026</span>
+      <span class="pill" data-i18n="badge_android">Android 7.0+</span>
+      <span class="pill" data-i18n="badge_langs">RU / EN / HY</span>
+      <span class="pill" data-i18n="badge_loc">≈7 600 строк Kotlin</span>
+    </div>
+    <h1 data-i18n="hero_title">Состояние аккумулятора в реальном времени</h1>
+    <p class="lead" data-i18n="hero_sub">BatteryInfo следит за батареей, предупреждает о перегреве и низком заряде, ведёт историю и отчёты, а ещё внутри — AI-помощник и 18 инструментов: от компаса и погоды до диктофона и генератора паролей.</p>
+    <div class="hero-cta">
+      <a class="btn btn-accent" href="https://github.com/vanikbag/test/releases" target="_blank" rel="noopener">
+        <span data-i18n="cta_download">Скачать APK</span>
+      </a>
+      <a class="btn btn-ghost" href="https://github.com/vanikbag/test" target="_blank" rel="noopener">
+        <span data-i18n="cta_github">Открыть GitHub</span>
+      </a>
+    </div>
+    <ul class="hero-stats">
+      <li><strong>22</strong><span data-i18n="stat_versions">версии</span></li>
+      <li><strong>18</strong><span data-i18n="stat_tools">инструментов</span></li>
+      <li><strong>6</strong><span data-i18n="stat_providers">AI-провайдеров</span></li>
+      <li><strong>3</strong><span data-i18n="stat_languages">языка</span></li>
+    </ul>
+  </div>
+
+  <!-- Phone mockup: main screen -->
+  <div class="hero-phone reveal delay-1">
+    <div class="phone" data-tilt>
+      <div class="phone-frame">
+        <div class="screen">
+          <div class="scr-status"><span>9:41</span><span class="scr-icons">●●● ▮▮▮</span></div>
+          <div class="scr-head">
+            <span class="scr-title">BatteryInfo</span>
+            <span class="scr-icon-btn">⚙</span>
+          </div>
+
+          <div class="scr-section-label" data-i18n="m_main_categories">Категории</div>
+          <div class="scr-tiles">
+            <div class="scr-tile"><span class="t-ico t-bat">🔋</span><span data-i18n="m_cat_battery">Батарея</span></div>
+            <div class="scr-tile"><span class="t-ico t-tools">🛠</span><span data-i18n="m_cat_tools">Инструменты</span></div>
+            <div class="scr-tile"><span class="t-ico t-net">📶</span><span data-i18n="m_cat_network">Сеть</span></div>
+            <div class="scr-tile"><span class="t-ico t-media">🎧</span><span data-i18n="m_cat_media">Звук</span></div>
+          </div>
+
+          <div class="scr-card">
+            <div class="gauge-wrap">
+              <div class="gauge"><div class="gauge-inner"><strong>72%</strong></div></div>
+              <div class="gauge-meta">
+                <span class="status-dot"></span>
+                <span data-i18n="k_status_charging">Заряжается</span>
+                <small data-i18n="m_eta">До полного заряда: ≈ 48 мин</small>
+              </div>
+            </div>
+            <div class="scr-metrics">
+              <div><span data-i18n="k_metric_temperature">Температура</span><b>31.4 °C</b></div>
+              <div><span data-i18n="k_metric_voltage">Напряжение</span><b>4 118 мВ</b></div>
+              <div><span data-i18n="k_metric_health">Состояние</span><b class="ok" data-i18n="k_health_good">Хорошее</b></div>
+              <div><span data-i18n="k_metric_current">Ток</span><b>+842 мА</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="phone-glow" aria-hidden="true"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SCREENS ================= -->
+<section class="section" id="screens">
+  <div class="section-head reveal">
+    <h2 data-i18n="screens_title">Как это выглядит</h2>
+    <p data-i18n="screens_sub">Шесть ключевых экранов приложения — от главного с батареей до AI-помощника.</p>
+  </div>
+
+  <div class="gallery reveal">
+
+    <!-- 1. Details -->
+    <figure class="shot">
+      <div class="phone phone-sm">
+        <div class="phone-frame">
+          <div class="screen">
+            <div class="scr-status"><span>9:41</span><span class="scr-icons">●●● ▮▮▮</span></div>
+            <div class="scr-head"><span class="scr-back">‹</span><span class="scr-title" data-i18n="k_details_title">Подробности</span></div>
+            <div class="scr-card">
+              <div class="chart-top">
+                <span class="chart-name" data-i18n="k_metric_level">Заряд</span>
+                <b>72%</b>
+              </div>
+              <svg class="chart" viewBox="0 0 240 90" preserveAspectRatio="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#34D399" stop-opacity=".55"/>
+                    <stop offset="100%" stop-color="#34D399" stop-opacity="0"/>
+                  </linearGradient>
+                </defs>
+                <path d="M0,60 L20,58 L40,62 L60,50 L80,54 L100,38 L120,44 L140,30 L160,36 L180,24 L200,30 L220,20 L240,26 L240,90 L0,90 Z" fill="url(#areaGrad)"/>
+                <polyline points="0,60 20,58 40,62 60,50 80,54 100,38 120,44 140,30 160,36 180,24 200,30 220,20 240,26" fill="none" stroke="#34D399" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+              <div class="chart-sum" data-i18n="m_chart_sum">Мин 41% · Макс 96% · Среднее 68% · 24 ч</div>
+            </div>
+            <div class="scr-card scr-list">
+              <div><span data-i18n="k_metric_temperature">Температура</span><b>31.4 °C</b></div>
+              <div><span data-i18n="k_metric_voltage">Напряжение</span><b>4 118 мВ</b></div>
+              <div><span data-i18n="k_metric_cycles">Циклы зарядки</span><b>184</b></div>
+              <div><span data-i18n="k_metric_health">Состояние</span><b class="ok" data-i18n="k_health_good">Хорошее</b></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption data-i18n="cap_details">Подробности: график за 24 часа и метрики</figcaption>
+    </figure>
+
+    <!-- 2. Chat -->
+    <figure class="shot">
+      <div class="phone phone-sm">
+        <div class="phone-frame">
+          <div class="screen screen-chat">
+            <div class="scr-status"><span>9:41</span><span class="scr-icons">●●● ▮▮▮</span></div>
+            <div class="scr-head"><span class="scr-back">‹</span><span class="scr-title" data-i18n="k_chat_title">Помощник</span></div>
+            <div class="chat-body">
+              <div class="msg msg-bot" data-i18n="k_chat_greeting">Привет! Я мини-помощник BatteryInfo. Могу рассказать о планах, последних изменениях и контактах разработчика.</div>
+              <div class="msg msg-user" data-i18n="m_chat_q">Что нового в последней версии?</div>
+              <div class="msg msg-bot" data-i18n="m_chat_a">В 1.10.0: умный голосовой ввод, кнопка 🔊 для озвучки ответа и смена языка прямо в чате.</div>
+              <div class="msg msg-typing"><i></i><i></i><i></i></div>
+            </div>
+            <div class="chat-chips">
+              <span data-i18n="k_chip_whats_new">Что нового?</span>
+              <span data-i18n="k_chip_show_battery">Показать заряд</span>
+              <span data-i18n="k_chip_check_updates">Проверить обновления</span>
+            </div>
+            <div class="chat-input"><span data-i18n="k_chat_input_hint">Спросите про планы или изменения…</span><b>➤</b></div>
+          </div>
+        </div>
+      </div>
+      <figcaption data-i18n="cap_chat">AI-помощник: быстрые команды, голос, озвучка</figcaption>
+    </figure>
+
+    <!-- 3. Tools -->
+    <figure class="shot">
+      <div class="phone phone-sm">
+        <div class="phone-frame">
+          <div class="screen">
+            <div class="scr-status"><span>9:41</span><span class="scr-icons">●●● ▮▮▮</span></div>
+            <div class="scr-head"><span class="scr-back">‹</span><span class="scr-title" data-i18n="k_tools_title">Инструменты</span></div>
+            <div class="scr-section-label" data-i18n="k_tools_group_device">Устройство и датчики</div>
+            <div class="scr-tools">
+              <div><span>📱</span><span data-i18n="k_tool_device_info">Об устройстве</span></div>
+              <div><span>📡</span><span data-i18n="k_tool_sensors">Датчики</span></div>
+              <div><span>🧭</span><span data-i18n="k_tool_compass">Компас</span></div>
+              <div><span>📐</span><span data-i18n="k_tool_level">Уровень</span></div>
+            </div>
+            <div class="scr-section-label" data-i18n="k_tools_group_utility">Полезное</div>
+            <div class="scr-tools">
+              <div><span>🔑</span><span data-i18n="k_tool_password">Генератор паролей</span></div>
+              <div><span>📝</span><span data-i18n="k_tool_notes">Заметки</span></div>
+              <div><span>🧮</span><span data-i18n="k_tool_calculator">Калькулятор</span></div>
+              <div><span>🛒</span><span data-i18n="k_tool_shopping">Список покупок</span></div>
+            </div>
+            <div class="scr-section-label" data-i18n="k_tools_group_network">Сеть</div>
+            <div class="scr-tools">
+              <div><span>🌐</span><span data-i18n="k_tool_network">Сеть</span></div>
+              <div><span>⛅</span><span data-i18n="k_tool_weather">Погода</span></div>
+              <div><span>🎙</span><span data-i18n="k_tool_recorder">Диктофон</span></div>
+              <div><span>⏱</span><span data-i18n="k_tool_stopwatch">Секундомер</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption data-i18n="cap_tools">18 инструментов в пяти категориях</figcaption>
+    </figure>
+
+    <!-- 4. Weather -->
+    <figure class="shot">
+      <div class="phone phone-sm">
+        <div class="phone-frame">
+          <div class="screen screen-weather">
+            <div class="scr-status"><span>9:41</span><span class="scr-icons">●●● ▮▮▮</span></div>
+            <div class="scr-head"><span class="scr-back">‹</span><span class="scr-title" data-i18n="k_tool_weather">Погода</span></div>
+            <div class="weather-hero">
+              <div class="weather-ico">⛅</div>
+              <div class="weather-temp">+14°</div>
+              <div class="weather-city" data-i18n="k_weather_default_city">Ереван</div>
+              <div class="weather-state" data-i18n="k_weather_clouds">Облачно</div>
+            </div>
+            <div class="scr-card scr-list">
+              <div><span data-i18n="m_humidity">Влажность</span><b>64%</b></div>
+              <div><span data-i18n="m_wind">Ветер</span><b>3.2 км/ч</b></div>
+              <div><span data-i18n="m_pressure">Ощущается</span><b>+12°</b></div>
+            </div>
+            <div class="weather-search">
+              <span data-i18n="k_weather_city_hint">Город</span>
+              <b data-i18n="k_weather_check">Узнать погоду</b>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption data-i18n="cap_weather">Погода без API-ключа и со списком мест Армении</figcaption>
+    </figure>
+
+    <!-- 5. Settings -->
+    <figure class="shot">
+      <div class="phone phone-sm">
+        <div class="phone-frame">
+          <div class="screen">
+            <div class="scr-status"><span>9:41</span><span class="scr-icons">●●● ▮▮▮</span></div>
+            <div class="scr-head"><span class="scr-back">‹</span><span class="scr-title" data-i18n="k_settings_title">Настройки</span></div>
+            <div class="scr-section-label" data-i18n="k_section_appearance">Оформление</div>
+            <div class="scr-card scr-list">
+              <div><span data-i18n="k_settings_theme">Тема</span><b data-i18n="theme_dark">Тёмная</b></div>
+              <div><span data-i18n="k_settings_schedule">Расписание</span><b>21:00–07:00</b></div>
+            </div>
+            <div class="scr-section-label" data-i18n="k_section_language">Язык</div>
+            <div class="scr-card scr-list">
+              <div><span data-i18n="k_settings_language">Язык</span><b>Русский</b></div>
+            </div>
+            <div class="scr-section-label" data-i18n="k_section_ai">AI-помощник</div>
+            <div class="scr-card scr-list">
+              <div><span data-i18n="k_settings_provider">Провайдер</span><b>Groq</b></div>
+              <div><span data-i18n="k_settings_model">Модель</span><b>gpt-oss-20b</b></div>
+              <div><span data-i18n="k_settings_api_key_hint">API ключ</span><b>••••••••</b></div>
+            </div>
+            <div class="scr-note" data-i18n="k_settings_key_note">Ключ хранится только на этом устройстве.</div>
+          </div>
+        </div>
+      </div>
+      <figcaption data-i18n="cap_settings">Настройки: оформление, язык, AI, уведомления</figcaption>
+    </figure>
+
+    <!-- 6. Notification -->
+    <figure class="shot">
+      <div class="phone phone-sm">
+        <div class="phone-frame">
+          <div class="screen screen-notif">
+            <div class="scr-status"><span>9:41</span><span class="scr-icons">●●● ▮▮▮</span></div>
+            <div class="notif-list">
+              <div class="notif glass-mini">
+                <span class="n-ico n-warn">🌡</span>
+                <div>
+                  <b data-i18n="k_notif_hot_title">Батарея перегревается</b>
+                  <p data-i18n="m_notif_hot">Температура 43.2 °C. Отключите зарядку.</p>
+                </div>
+                <small>9:38</small>
+              </div>
+              <div class="notif glass-mini">
+                <span class="n-ico n-low">🔋</span>
+                <div>
+                  <b data-i18n="k_notif_low_title">Низкий заряд</b>
+                  <p data-i18n="m_notif_low">Осталось 15%. Подключите зарядное устройство.</p>
+                </div>
+                <small>8:12</small>
+              </div>
+              <div class="notif glass-mini">
+                <span class="n-ico n-ok">✅</span>
+                <div>
+                  <b data-i18n="k_notif_80_title">Пора снять с зарядки</b>
+                  <p data-i18n="m_notif_80">Заряд 80%. Для долговечности батареи лучше отключить зарядку.</p>
+                </div>
+                <small>7:55</small>
+              </div>
+            </div>
+            <div class="widget-preview glass-mini">
+              <div class="w-bat"><span style="width:72%"></span></div>
+              <div><b>72%</b><small data-i18n="m_widget_eta">До 100%: 48 мин</small></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <figcaption data-i18n="cap_notif">Уведомления, напоминания и виджет</figcaption>
+    </figure>
+
+  </div>
+</section>
+
+<!-- ================= FEATURES ================= -->
+<section class="section" id="features">
+  <div class="section-head reveal">
+    <h2 data-i18n="feat_title">Возможности</h2>
+    <p data-i18n="feat_sub">Всё, что умеет BatteryInfo — от живых метрик батареи до AI-анализа и быстрых обновлений.</p>
+  </div>
+
+  <div class="cards">
+    <article class="card glass reveal">
+      <div class="card-ico">🔋</div>
+      <h3 data-i18n="f1_t">Батарея в реальном времени</h3>
+      <p data-i18n="f1_d">Заряд, температура, напряжение, ток и циклы зарядки — живьём. Оценка времени до полного заряда прямо на главном экране.</p>
+    </article>
+
+    <article class="card glass reveal delay-1">
+      <div class="card-ico">📈</div>
+      <h3 data-i18n="f2_t">История и отчёты</h3>
+      <p data-i18n="f2_d">Графики за 24 часа, сводка мин/макс/среднее, экспорт истории в CSV и отчёт о батарее с анализом через AI.</p>
+    </article>
+
+    <article class="card glass reveal delay-2">
+      <div class="card-ico">🔔</div>
+      <h3 data-i18n="f3_t">Уведомления и напоминания</h3>
+      <p data-i18n="f3_d">Предупреждения о низком заряде и перегреве, напоминания снять с зарядки на 80% и 100%, настраиваемые пороги.</p>
+    </article>
+
+    <article class="card glass reveal">
+      <div class="card-ico">🏠</div>
+      <h3 data-i18n="f4_t">Виджет и плитка</h3>
+      <p data-i18n="f4_d">Виджет батареи на рабочий стол и плитка в шторке быстрых настроек — заряд и оставшееся время всегда под рукой.</p>
+    </article>
+
+    <article class="card glass reveal delay-1">
+      <div class="card-ico">🤖</div>
+      <h3 data-i18n="f5_t">AI-помощник</h3>
+      <p data-i18n="f5_d">6 провайдеров (OpenAI, Gemini, Groq, OpenRouter, DeepSeek, Mistral), локальная база знаний, память диалога, голосовой ввод и озвучка ответов.</p>
+    </article>
+
+    <article class="card glass reveal delay-2">
+      <div class="card-ico">⬇️</div>
+      <h3 data-i18n="f6_t">Быстрые обновления</h3>
+      <p data-i18n="f6_d">Автопроверка релизов на GitHub, понятные сообщения об ошибках, скачивание и установка APK из приложения, окно «Что нового».</p>
+    </article>
+
+    <article class="card glass reveal">
+      <div class="card-ico">🩺</div>
+      <h3 data-i18n="f7_t">Диагностика и советы</h3>
+      <p data-i18n="f7_d">Карточка диагностики при перегреве или аномальном состоянии, локальные советы по уходу и «Спросить AI» на любом параметре.</p>
+    </article>
+
+    <article class="card glass reveal delay-1">
+      <div class="card-ico">🔐</div>
+      <h3 data-i18n="f8_t">Приватность и локализация</h3>
+      <p data-i18n="f8_d">API-ключ хранится только на устройстве в Android Keystore. Интерфейс полностью на русском, английском и армянском, тема по расписанию.</p>
+    </article>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section class="section" id="tools">
+  <div class="section-head reveal">
+    <h2 data-i18n="tools_title">Инструменты</h2>
+    <p data-i18n="tools_sub">Пять категорий, 18 инструментов — без лишних разрешений и сторонних сервисов.</p>
+  </div>
+
+  <div class="tool-grid">
+    <div class="tool-card glass reveal">
+      <div class="tool-head"><span>📱</span><h3 data-i18n="k_tools_group_device">Устройство и датчики</h3></div>
+      <div class="chips">
+        <span data-i18n="k_tool_device_info">Об устройстве</span>
+        <span data-i18n="k_tool_sensors">Датчики</span>
+        <span data-i18n="k_tool_hardware">Тест железа</span>
+        <span data-i18n="k_tool_compass">Компас</span>
+        <span data-i18n="k_tool_level">Уровень</span>
+        <span data-i18n="k_tool_steps">Шагомер</span>
+      </div>
+    </div>
+
+    <div class="tool-card glass reveal delay-1">
+      <div class="tool-head"><span>🧰</span><h3 data-i18n="k_tools_group_utility">Полезное</h3></div>
+      <div class="chips">
+        <span data-i18n="k_tool_password">Генератор паролей</span>
+        <span data-i18n="k_tool_notes">Заметки</span>
+        <span data-i18n="k_tool_calculator">Калькулятор</span>
+        <span data-i18n="k_tool_shopping">Список покупок</span>
+      </div>
+    </div>
+
+    <div class="tool-card glass reveal delay-2">
+      <div class="tool-head"><span>🌐</span><h3 data-i18n="k_tools_group_network">Сеть</h3></div>
+      <div class="chips">
+        <span data-i18n="k_tool_network">Сеть</span>
+        <span data-i18n="m_ping">Пинг</span>
+        <span data-i18n="m_speed">Скорость</span>
+        <span data-i18n="m_ip">IP и Wi-Fi</span>
+        <span data-i18n="k_tool_weather">Погода</span>
+      </div>
+    </div>
+
+    <div class="tool-card glass reveal">
+      <div class="tool-head"><span>🎧</span><h3 data-i18n="k_tools_group_media">Звук и время</h3></div>
+      <div class="chips">
+        <span data-i18n="k_tool_recorder">Диктофон</span>
+        <span data-i18n="k_tool_stopwatch">Секундомер и таймер</span>
+        <span data-i18n="k_tool_breathing">Дыхание</span>
+      </div>
+    </div>
+
+    <div class="tool-card glass reveal delay-1">
+      <div class="tool-head"><span>💾</span><h3 data-i18n="k_tools_group_data">Данные</h3></div>
+      <div class="chips">
+        <span data-i18n="k_tool_export_csv">Экспорт истории в CSV</span>
+        <span data-i18n="k_tool_backup">Резервная копия</span>
+        <span data-i18n="k_tool_restore">Восстановить из копии</span>
+      </div>
+    </div>
+
+    <div class="tool-card glass tool-ai reveal delay-2">
+      <div class="tool-head"><span>✨</span><h3 data-i18n="ai_title">AI-провайдеры</h3></div>
+      <div class="chips chips-ai">
+        <span>OpenAI</span><span>Google Gemini</span><span>Groq</span>
+        <span>OpenRouter</span><span>DeepSeek</span><span>Mistral</span>
+      </div>
+      <p class="tool-note" data-i18n="ai_note">Свой ключ для каждого провайдера: проверка ключа, загрузка списка моделей, инструкции по получению ключа внутри приложения.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= DEV ================= -->
+<section class="section" id="dev">
+  <div class="section-head reveal">
+    <h2 data-i18n="dev_title">Разработка</h2>
+    <p data-i18n="dev_sub">Чистый Android на Kotlin, без единой сторонней библиотеки — весь интерфейс и графика написаны вручную.</p>
+  </div>
+
+  <div class="dev-grid">
+    <div class="dev-card glass reveal">
+      <h3 data-i18n="dev_stack">Стек и требования</h3>
+      <ul class="spec-list">
+        <li><span data-i18n="dev_lang">Язык</span><b>Kotlin 1.9.23</b></li>
+        <li><span data-i18n="dev_sdk">SDK</span><b>minSdk 24 · target/compile 34</b></li>
+        <li><span data-i18n="dev_jdk">JDK</span><b>17</b></li>
+        <li><span data-i18n="dev_gradle">Gradle / AGP</span><b>8.5 / 8.3.2</b></li>
+        <li><span data-i18n="dev_deps">Зависимости</span><b data-i18n="dev_none">Нет — только Android SDK</b></li>
+        <li><span data-i18n="dev_ui">Интерфейс</span><b data-i18n="dev_ui_v">Activity + View на Canvas</b></li>
+      </ul>
+    </div>
+
+    <div class="dev-card glass reveal delay-1">
+      <h3 data-i18n="dev_stats">Статистика</h3>
+      <div class="stat-grid">
+        <div><strong>7 651</strong><span data-i18n="dev_s_lines">строк Kotlin</span></div>
+        <div><strong>40</strong><span data-i18n="dev_s_files">файлов .kt</span></div>
+        <div><strong>18</strong><span data-i18n="dev_s_tools">инструментов</span></div>
+        <div><strong>22</strong><span data-i18n="dev_s_releases">версии</span></div>
+      </div>
+    </div>
+
+    <div class="dev-card glass reveal delay-2">
+      <h3 data-i18n="dev_arch">Архитектура</h3>
+      <ul class="arch-list">
+        <li><code>data/</code><span data-i18n="arch_data">модели батареи, история, GitHub API, настройки, Keystore, общий конфиг</span></li>
+        <li><code>ai/</code><span data-i18n="arch_ai">ChatClient и провайдеры: OpenAI, Gemini, Groq, OpenRouter, DeepSeek, Mistral</span></li>
+        <li><code>ui/</code><span data-i18n="arch_ui">экраны, темы и языки, инструменты, виджет-графика</span></li>
+        <li><code>update/</code><span data-i18n="arch_update">проверка релизов и установка APK</span></li>
+        <li><code>alerts/ · widget/</code><span data-i18n="arch_alerts">уведомления, плитка и виджет батареи</span></li>
+      </ul>
+    </div>
+
+    <div class="dev-card glass dev-wide reveal">
+      <h3 data-i18n="dev_struct">Структура проекта</h3>
+      <pre class="tree">BatteryInfo/
+├── app/
+│   ├── build.gradle.kts          <span class="c"># namespace, version 1.10.0 (code 25)</span>
+│   └── src/main/
+│       ├── java/com/example/batteryinfo/
+│       │   ├── MainActivity.kt
+│       │   ├── data/       <span class="c"># BatteryState, BatteryHistory, GitHubApi…</span>
+│       │   ├── ai/         <span class="c"># ChatClient, AiProviders</span>
+│       │   ├── ui/         <span class="c"># экраны, темы, инструменты</span>
+│       │   ├── update/     <span class="c"># UpdateChecker, ApkFileProvider</span>
+│       │   ├── alerts/     <span class="c"># NotificationHelper, TileService</span>
+│       │   └── widget/     <span class="c"># BatteryWidgetProvider</span>
+│       ├── res/values{,-en,-hy}/  <span class="c"># RU / EN / HY</span>
+│       └── AndroidManifest.xml
+├── .github/workflows/
+│   ├── android-debug.yml    <span class="c"># сборка APK на каждый push</span>
+│   └── release.yml          <span class="c"># тег v* → GitHub Release с APK</span>
+├── app-config.json          <span class="c"># общий конфиг (объявление, планы, AI)</span>
+└── build.gradle.kts</pre>
+    </div>
+
+    <div class="dev-card glass dev-wide reveal">
+      <h3 data-i18n="dev_build">Сборка и релизы</h3>
+      <div class="build-cols">
+        <div>
+          <h4 data-i18n="dev_build_local">Локально</h4>
+          <pre class="code"><span class="c"># JDK 17 + Gradle 8.5</span>
+gradle assembleRelease
+
+<span class="c"># подпись берётся из переменных окружения:</span>
+<span class="c"># KEYSTORE_PATH, KEYSTORE_PASSWORD,</span>
+<span class="c"># KEY_ALIAS, KEY_PASSWORD</span></pre>
+        </div>
+        <div>
+          <h4 data-i18n="dev_build_ci">Автоматически (GitHub Actions)</h4>
+          <ol class="steps">
+            <li data-i18n="ci_1">Пушите тег <code>v1.11.0</code> в репозиторий.</li>
+            <li data-i18n="ci_2">Workflow собирает release APK и подписывает его.</li>
+            <li data-i18n="ci_3">Создаётся GitHub Release с файлом <code>BatteryInfo-&lt;версия&gt;.apk</code>.</li>
+            <li data-i18n="ci_4">Приложение само находит релиз и предлагает обновление.</li>
+          </ol>
+        </div>
+      </div>
+      <div class="privacy glass-mini">
+        <span>🔐</span>
+        <p data-i18n="dev_privacy">Приватность: API-ключ хранится только на устройстве (Android Keystore) и уходит только выбранному AI-провайдеру. Аналитики и трекеров нет. Общие настройки синхронизируются через <code>app-config.json</code> в репозитории.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CHANGELOG ================= -->
+<section class="section" id="changelog">
+  <div class="section-head reveal">
+    <h2 data-i18n="cl_title">История версий</h2>
+    <p data-i18n="cl_sub">Каждая версия — с заметными изменениями. Полный список доступен в приложении: Настройки → Что нового.</p>
+  </div>
+
+  <div class="timeline reveal" id="timeline"><!-- JS --></div>
+</section>
+
+<!-- ================= DOWNLOAD ================= -->
+<section class="section" id="download">
+  <div class="download glass reveal">
+    <div class="dl-copy">
+      <h2 data-i18n="dl_title">Установка</h2>
+      <p data-i18n="dl_sub">BatteryInfo распространяется как APK через GitHub Releases. Приложение само проверяет обновления и устанавливает их.</p>
+      <div class="dl-reqs">
+        <span class="pill" data-i18n="badge_android">Android 7.0+</span>
+        <span class="pill" data-i18n="dl_arch">ARM64 / armv7</span>
+        <span class="pill" data-i18n="dl_size">≈ 5 МБ</span>
+        <span class="pill" data-i18n="dl_free">Бесплатно</span>
+      </div>
+      <a class="btn btn-accent" href="https://github.com/vanikbag/test/releases" target="_blank" rel="noopener">
+        <span data-i18n="cta_download">Скачать APK</span>
+      </a>
+    </div>
+    <ol class="dl-steps">
+      <li data-i18n="dl_s1">Откройте страницу релизов на GitHub и скачайте последний <code>BatteryInfo-&lt;версия&gt;.apk</code>.</li>
+      <li data-i18n="dl_s2">Разрешите установку из неизвестных источников для BatteryInfo в настройках Android.</li>
+      <li data-i18n="dl_s3">Установите APK и откройте приложение — данные батареи появятся сразу.</li>
+      <li class="warn" data-i18n="dl_s4">Play Защита может предупредить об установке APK не из Play Маркета — это нормально.</li>
+    </ol>
+  </div>
+</section>
+
+<!-- ================= PLANS & CONTACTS ================= -->
+<section class="section" id="plans">
+  <div class="plans-grid">
+    <div class="plan-card glass reveal">
+      <span class="plan-ico">📣</span>
+      <h3 data-i18n="plans_ann_title">Объявление</h3>
+      <p data-i18n="plans_ann">Спасибо всем, кто пользуется нашими приложениями.</p>
+    </div>
+    <div class="plan-card glass reveal delay-1">
+      <span class="plan-ico">🗺</span>
+      <h3 data-i18n="plans_road_title">Планы</h3>
+      <p data-i18n="plans_road">Пока альфа-версия. Идут разработки, в планах объединить всё в одно приложение.</p>
+    </div>
+    <div class="plan-card glass reveal delay-2">
+      <span class="plan-ico">✉️</span>
+      <h3 data-i18n="plans_contact_title">Связаться</h3>
+      <p><a href="mailto:vanikerik123@gmail.com">vanikerik123@gmail.com</a></p>
+      <p><a href="https://github.com/vanikbag/test" target="_blank" rel="noopener">github.com/vanikbag/test</a></p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer glass">
+  <div class="footer-brand">
+    <span class="brand-logo" aria-hidden="true"><i></i></span>
+    <b>BatteryInfo</b>
+    <span class="brand-ver">v1.10.0</span>
+  </div>
+  <p data-i18n="footer_note">Сделано на Kotlin без зависимостей · Android 7.0+ · RU / EN / HY</p>
+  <div class="footer-links">
+    <a href="https://github.com/vanikbag/test/releases" target="_blank" rel="noopener" data-i18n="nav_download">Скачать</a>
+    <a href="https://github.com/vanikbag/test" target="_blank" rel="noopener">GitHub</a>
+    <a href="mailto:vanikerik123@gmail.com" data-i18n="plans_contact_title">Связаться</a>
+    <a href="#top" data-i18n="footer_top">Наверх ↑</a>
+  </div>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
