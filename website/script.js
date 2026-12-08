@@ -13,7 +13,7 @@
       /* header */
       nav_features: "Возможности", nav_screens: "Экраны", nav_tools: "Инструменты",
       nav_dev: "Разработка", nav_changelog: "История", nav_download: "Скачать",
-      badge_version: "v1.10.0", badge_android: "Android 7.0+",
+      badge_version: "v0.0.1", badge_android: "Android 7.0+",
       badge_langs: "RU / EN / HY", badge_loc: "≈7 800 строк Kotlin",
       /* hero */
       hero_title: "Состояние аккумулятора в реальном времени",
@@ -149,7 +149,7 @@
     en: {
       nav_features: "Features", nav_screens: "Screens", nav_tools: "Tools",
       nav_dev: "Development", nav_changelog: "Changelog", nav_download: "Download",
-      badge_version: "v1.10.0", badge_android: "Android 7.0+",
+      badge_version: "v0.0.1", badge_android: "Android 7.0+",
       badge_langs: "RU / EN / HY", badge_loc: "≈7,800 lines of Kotlin",
       hero_title: "Battery status in real time",
       hero_sub: "BatteryInfo watches your battery, warns about overheating and low charge, keeps history and reports — and inside there is an AI assistant and 18 tools: from compass and weather to a voice recorder and password generator.",
@@ -274,7 +274,7 @@
     hy: {
       nav_features: "Հնարավորություններ", nav_screens: "Էկրաններ", nav_tools: "Գործիքներ",
       nav_dev: "Մշակում", nav_changelog: "Փոփոխություններ", nav_download: "Ներբեռնել",
-      badge_version: "v1.10.0", badge_android: "Android 7.0+",
+      badge_version: "v0.0.1", badge_android: "Android 7.0+",
       badge_langs: "RU / EN / HY", badge_loc: "≈7 800 տող Kotlin",
       hero_title: "Մարտկոցի վիճակը իրական ժամանակում",
       hero_sub: "BatteryInfo-ն հետևում է մարտկոցին, զգուշացնում գերտաքացման և ցածր լիցքի մասին, պահում պատմություն և հաշվետվություններ, իսկ ներսում կա AI օգնական և 18 գործիք՝ կողմնացույցից և եղանակից մինչև ձայնագրիչ և գաղտնաբառերի գեներատոր։",
@@ -401,6 +401,20 @@
      CHANGELOG DATA (from app/src Changelog.kt + strings.xml)
   ------------------------------------------------------- */
   const CHANGELOG = [
+    { v: "0.0.1", date: "08.12.2026", tag: "major", ru: [
+        "Бета-обновления с вашего согласия: диалог при первом запуске, переключатель в настройках.",
+        "Новая схема версий: стабильные 0.0.1, 0.0.2, 0.0.3…, бета-сборки 0.0.1-beta.N.",
+        "Бета-версии больше не попадают в стабильный канал обновлений."
+      ], en: [
+        "Beta updates with your consent: a dialog on first launch, toggle in settings.",
+        "New version scheme: stable 0.0.1, 0.0.2, 0.0.3…, beta builds 0.0.1-beta.N.",
+        "Beta versions no longer appear in the stable update channel."
+      ], hy: [
+        "Բետա թարմացումներ ձեր համաձայնությամբ․ պատուհան առաջին գործարկման ժամանակ, փոխանակիչ կարգավորումներում։",
+        "Նոր տարբերակների սխեմա․ կայուն 0.0.1, 0.0.2, 0.0.3…, բետա հավաքումներ 0.0.1-beta.N։",
+        "Բետա տարբերակները այլևս չեն հայտնվում կայուն թարմացումների ալիքում։"
+      ]
+    },
     { v: "1.10.0", date: "06.12.2026", tag: "major", ru: [
         "Голосовой ввод стал умнее: при нечётком распознавании текст попадает в поле для проверки.",
         "Кнопка 🔊 в чате озвучивает последний ответ, повторное нажатие останавливает.",

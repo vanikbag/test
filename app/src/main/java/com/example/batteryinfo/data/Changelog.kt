@@ -15,6 +15,7 @@ object Changelog {
     )
 
     val entries: List<Entry> = listOf(
+        Entry("0.0.1", "08.12.2026", R.array.changelog_0_0_1),
         Entry("1.10.0", "06.12.2026", R.array.changelog_1_10_0),
         Entry("1.9.2", "06.12.2026", R.array.changelog_1_9_2),
         Entry("1.9.1", "06.12.2026", R.array.changelog_1_9_1),

@@ -228,6 +228,11 @@
     <string name="whats_new_title">What\'s new</string>
 
     <!-- Changelog -->
+    <string-array name="changelog_0_0_1">
+        <item>Beta updates with your consent: a dialog on first launch, toggle in settings.</item>
+        <item>New version scheme: stable 0.0.1, 0.0.2, 0.0.3…, beta builds 0.0.1-beta.N.</item>
+        <item>Beta versions no longer appear in the stable update channel.</item>
+    </string-array>
     <string-array name="changelog_1_10_0">
         <item>Smarter voice input: uncertain recognition puts the text into the field for review.</item>
         <item>A 🔊 button in chat reads the last reply aloud; tap again to stop.</item>
