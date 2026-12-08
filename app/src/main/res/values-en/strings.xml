@@ -297,6 +297,9 @@
     <string name="ai_explain_question">Explain: «%1$s»</string>
     <string name="chip_tips">Tips</string>
     <string name="chip_analyze_battery">Analyze battery</string>
+    <string name="chip_data_spent">How much spent</string>
+    <string name="chip_data_anomalies">Show anomalies</string>
+    <string name="chip_data_temp">Temperature for today</string>
     <string name="tips_prefix">Battery care tips:\n%1$s</string>
     <string-array name="battery_tips">
         <item>Keep the charge between 20–80% to reduce wear.</item>
@@ -450,6 +453,12 @@
     <string name="forecast_full">Full by %1$s</string>
     <string name="thermal_forecast">Overheat in ~%1$d minutes</string>
     <string name="night_charge_notif">Charge reached %1$d%% - can disable</string>
+
+    <!-- Phase 3: AI diagnostics -->
+    <string name="ai_diag_enabled">AI diagnostics enabled</string>
+    <string name="ai_diag_days">Days of history for diagnostics</string>
+    <string name="ai_context_samples">Number of samples in prompt</string>
+    <string name="ai_data_commands_enabled">AI data commands enabled</string>
 
     <!-- 1.9.0: new interface and admin panel -->
     <string name="main_categories">Categories</string>

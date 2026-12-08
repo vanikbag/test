@@ -235,6 +235,10 @@ object RemoteConfig {
         put("night_start", AppSettings.nightStart(context))
         put("night_end", AppSettings.nightEnd(context))
         put("soh_enabled", AppSettings.sohEnabled(context))
+        put("ai_diag_enabled", AppSettings.aiDiagEnabled(context))
+        put("ai_diag_days", AppSettings.aiDiagDays(context))
+        put("ai_data_commands_enabled", AppSettings.aiDataCommandsEnabled(context))
+        put("ai_context_samples", AppSettings.aiContextSamples(context))
         put("updated_at", System.currentTimeMillis())
     }
 
@@ -360,6 +364,18 @@ object RemoteConfig {
         }
         if (config.has("soh_enabled")) {
             AppSettings.setSohEnabled(context, config.boolValue("soh_enabled", true))
+        }
+        if (config.has("ai_diag_enabled")) {
+            AppSettings.setAiDiagEnabled(context, config.boolValue("ai_diag_enabled", true))
+        }
+        if (config.has("ai_diag_days")) {
+            AppSettings.setAiDiagDays(context, config.intValue("ai_diag_days", 7))
+        }
+        if (config.has("ai_data_commands_enabled")) {
+            AppSettings.setAiDataCommandsEnabled(context, config.boolValue("ai_data_commands_enabled", true))
+        }
+        if (config.has("ai_context_samples")) {
+            AppSettings.setAiContextSamples(context, config.intValue("ai_context_samples", 40))
         }
     }
 

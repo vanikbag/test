@@ -27,7 +27,10 @@ import android.widget.Toast
 import com.example.batteryinfo.R
 import com.example.batteryinfo.ai.ChatClient
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryReport
+import com.example.batteryinfo.data.BatterySample
+import com.example.batteryinfo.data.BatteryStats
 import com.example.batteryinfo.data.ChatMemory
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
@@ -314,8 +317,11 @@ class ChatActivity : BaseActivity() {
         suggestionGeneration += 1
         val generation = suggestionGeneration
 
+        // Collect and prepend data for data commands
+        val processedCommand = processDataCommand(command)
+
         executor.execute {
-            val reply = ChatClient.reply(this, command, history)
+            val reply = ChatClient.reply(this, processedCommand, history)
             // AI может попросить сменить язык маркером вида «LANGUAGE: en».
             val languageCode = if (reply.fromAi) matchLanguageReply(reply.text) else null
 
@@ -469,6 +475,15 @@ class ChatActivity : BaseActivity() {
                 },
                 getString(R.string.chip_analyze_battery) to {
                     sendCommand(BatteryReport.build(this), getString(R.string.chip_analyze_battery))
+                },
+                getString(R.string.chip_data_spent) to {
+                    sendCommand("сколько потратил", getString(R.string.chip_data_spent))
+                },
+                getString(R.string.chip_data_anomalies) to {
+                    sendCommand("покажи аномалии", getString(R.string.chip_data_anomalies))
+                },
+                getString(R.string.chip_data_temp) to {
+                    sendCommand("температура за сутки", getString(R.string.chip_data_temp))
                 },
                 getString(R.string.chip_check_updates) to {
                     UpdateChecker.check(this, silentIfUpToDate = false, force = true)
@@ -722,6 +737,88 @@ class ChatActivity : BaseActivity() {
         value.toFloat(),
         resources.displayMetrics
     ).toInt()
+
+    /** Process data commands by collecting local battery data and prepending it. */
+    private fun processDataCommand(command: String): String {
+        val lower = command.lowercase()
+        val weeks = 1 // default 1 week
+        return when (lower) {
+            "сколько потратил", "потратил батарею", "spent battery" -> {
+                val stats = BatteryHistory.getStats(this, weeks)
+                buildDataSpentPrompt(stats, lower)
+            }
+            "покажи аномалии", "anomalies" -> {
+                val anomaliesText = collectAnomaliesText(this, weeks)
+                buildAnomaliesPrompt(anomaliesText, lower)
+            }
+            "температура за сутки", "temperature day" -> {
+                val lastDays = BatteryHistory.getLastDays(this, 1)
+                buildTempPrompt(lastDays, lower)
+            }
+            else -> command
+        }
+    }
+
+    /** Collect anomalies text: fastest discharge day and max temperature */
+    private fun collectAnomaliesText(context: Context, days: Int): String {
+        val samples = BatteryHistory.getLastDays(context, days)
+        if (samples.isEmpty()) return ""
+
+        // Find day with fastest discharge
+        var fastestDischarge = 0f
+        for (i in 1 until samples.size) {
+            val previous = samples[i - 1]
+            val current = samples[i]
+            val hours = (current.time - previous.time).toDouble() / 3_600_000.0
+            if (hours <= 0) continue
+            val discharge = previous.level - current.level
+            if (discharge > fastestDischarge) {
+                fastestDischarge = discharge.toFloat()
+            }
+        }
+
+        // Find max temperature
+        val maxTemp = samples.maxOfOrNull { it.temperature }
+        val tempPart = if (maxTemp != null && maxTemp > 0f) {
+            "максимальная температура ${maxTemp.toInt()}°C"
+        } else {
+            ""
+        }
+
+        val dischargePart = if (fastestDischarge > 0) {
+            "быстрый разряд: ${fastestDischarge}%"
+        } else {
+            ""
+        }
+
+        return listOf(dischargePart, tempPart).filter { it.isNotEmpty() }.joinToString(" | ")
+    }
+
+    /** Prompt for data spent: format is "time level% temp°C status" */
+    private fun buildDataSpentPrompt(stats: BatteryStats?, original: String): String {
+        val question = if (original.contains("week")) "за последнюю неделю" else "за сегодня"
+        val prefix = if (stats != null) {
+            "Данные за $question: мин ${stats.minLevel}%, макс ${stats.maxLevel}%, средний расход ${stats.avgPercentPerHour}%/ч. "
+        } else {
+            "Данные недоступны. "
+        }
+        return prefix
+    }
+
+    /** Prompt for anomalies */
+    private fun buildAnomaliesPrompt(anomalies: String, original: String): String {
+        val question = if (original.contains("week")) "за неделю" else "за день"
+        return "Аномалии за $question: $anomalies. "
+    }
+
+    /** Prompt for temperature */
+    private fun buildTempPrompt(lastDays: List<BatterySample>, original: String): String {
+        val question = if (original.contains("day")) "за день" else "за неделю"
+        if (lastDays.isEmpty()) return "Данные температуры недоступны. "
+        val maxTemp = lastDays.maxOfOrNull { it.temperature }?.takeIf { it > 0f }
+        val tempStr = if (maxTemp != null) "${maxTemp.toInt()}°C" else "нет данных"
+        return "Температура за $question: $tempStr. "
+    }
 
     companion object {
         const val EXTRA_AUTO_QUESTION = "auto_question"

@@ -297,6 +297,9 @@
     <string name="ai_explain_question">Բացատրի՛ր՝ «%1$s»</string>
     <string name="chip_tips">Խորհուրդներ</string>
     <string name="chip_analyze_battery">Վերլուծել մարտկոցը</string>
+    <string name="chip_data_spent">Ինչքան է ծախսվել</string>
+    <string name="chip_data_anomalies">Ցույց տալ անոմալիաները</string>
+    <string name="chip_data_temp">Ջերմաստիճանը մեկ օրում</string>
     <string name="tips_prefix">Մարտկոցի խնամքի խորհուրդներ՝\n%1$s</string>
     <string-array name="battery_tips">
         <item>Պահե՛ք լիցքը 20–80 % միջակայքում՝ դա նվազեցնում է մաշվածությունը։</item>
@@ -513,3 +516,8 @@
     <string name="notif_wifi_channel_name">Ցանցի մոնիտորինգ</string>
     <string name="notif_wifi_channel_description">Ծանուցումներ ինտերնետի կորստի և վերականգնման մասին։</string>
 </resources>
+    <!-- Phase 3: AI diagnostics -->
+    <string name="ai_diag_enabled">ԱԻ ախտորոշումը միացված է</string>
+    <string name="ai_diag_days">Օրեր ախտորոշման համար</string>
+    <string name="ai_context_samples">Նմուշների քանակը հուշման մեջ</string>
+    <string name="ai_data_commands_enabled">ԱԻ հրամաններ սարքի տվյալներով</string>

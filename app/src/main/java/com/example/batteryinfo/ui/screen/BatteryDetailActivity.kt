@@ -11,9 +11,14 @@ import android.widget.ScrollView
 import android.widget.TextView
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.data.BatteryForecast
 import com.example.batteryinfo.data.BatteryHealth
+import com.example.batteryinfo.data.BatteryHealthReport
 import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatterySample
+import com.example.batteryinfo.data.BatteryStats
+import com.example.batteryinfo.data.BatteryStatus
+import com.example.batteryinfo.data.ForecastResult
 import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.ThemeHelper
@@ -133,7 +138,28 @@ class BatteryDetailActivity : BaseActivity() {
         }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(16) })
+        ).apply { topMargin = dp(8) })
+
+        if (AppSettings.aiDiagEnabled(this)) {
+            val diagDays = AppSettings.aiDiagDays(this)
+            content.addView(Button(this).apply {
+                text = getString(R.string.chip_analyze_battery)
+                textSize = 14f
+                setTextColor(0xFFFFFFFF.toInt())
+                backgroundTintList = ColorStateList.valueOf(palette.accent)
+                setOnClickListener {
+                    val stats = BatteryHistory.getStats(this, diagDays)
+                    val health = BatteryHealth.evaluate(this)
+                    val forecast = BatteryForecast.get(this, BatteryStatus.read(this))
+                    val anomalies = computeAnomalies(this, diagDays)
+                    val prompt = buildDiagnosticPrompt(stats, health, forecast, anomalies)
+                    AskAi.openChat(this@BatteryDetailActivity, prompt)
+                }
+            }, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(8) })
+        }
 
         setContentView(ScrollView(this).apply {
             setBackgroundColor(palette.background)
@@ -180,6 +206,86 @@ class BatteryDetailActivity : BaseActivity() {
         value.toFloat(),
         resources.displayMetrics
     ).toInt()
+
+    private fun computeAnomalies(context: Context, days: Int): String {
+        val samples = BatteryHistory.getLastDays(context, days)
+        if (samples.isEmpty()) return ""
+
+        // Find day with fastest discharge
+        var fastestDischarge = 0f
+        var fastestDayText = ""
+        for (i in 1 until samples.size) {
+            val previous = samples[i - 1]
+            val current = samples[i]
+            val hours = (current.time - previous.time).toDouble() / 3_600_000.0
+            if (hours <= 0) continue
+            val discharge = previous.level - current.level
+            if (discharge > fastestDischarge) {
+                fastestDischarge = discharge.toFloat()
+                val dayName = formatDayName(context, current.time)
+                fastestDayText = "$dayName: ${discharge}%"
+            }
+        }
+
+        // Find max temperature
+        val maxTemp = samples.maxOf { it.temperature }
+        val maxTempStr = String.format(Locale.getDefault(), "%.1f°C", maxTemp)
+
+        return buildString {
+            append("Fastest discharge: $fastestDayText\n")
+            append("Max temperature: $maxTempStr\n")
+        }
+    }
+
+    private fun buildDiagnosticPrompt(
+        stats: BatteryStats?,
+        health: BatteryHealthReport?,
+        forecast: ForecastResult?,
+        anomalies: String
+    ): String {
+        val diagDays = AppSettings.aiDiagDays(this)
+        val prompt = buildString {
+            append("Battery diagnostics summary:\n")
+            if (stats != null) {
+                append("  • Period: last $diagDays days\n")
+                append("  • Min temp: ${stats.minTemperature}°C\n")
+                append("  • Max temp: ${stats.maxTemperature}°C\n")
+                append("  • Min level: ${stats.minLevel}%\n")
+                append("  • Max level: ${stats.maxLevel}%\n")
+                append("  • Avg drain: ${stats.avgPercentPerHour}%/hour\n")
+                append("  • Samples: ${stats.samples}\n")
+            }
+            if (health != null) {
+                append("  • SOH: ${health.sohPercent}%\n")
+                append("  • Cycles: ${health.cycles}\n")
+                append("  • Drain/hour: ${health.drainPerHour}%\n")
+            }
+            if (forecast != null) {
+                append("  • Forecast: ${if (forecast.approximate) "approx" else "estimated"} time to full drain\n")
+            }
+            if (anomalies.isNotEmpty()) {
+                append("  • Anomalies: $anomalies\n")
+            }
+            append("\nUser question: Proanalyzi state my battery and give recommendations")
+        }
+        return prompt.toString()
+    }
+
+    private fun formatDayName(context: Context, time: Long): String {
+        val calendar = java.util.Calendar.getInstance()
+        calendar.timeInMillis = time
+        val dayIndex = calendar.get(java.util.Calendar.DAY_OF_WEEK)
+        return when (dayIndex) {
+            1 -> "Sunday"
+            2 -> "Monday"
+            3 -> "Tuesday"
+            4 -> "Wednesday"
+            5 -> "Thursday"
+            6 -> "Friday"
+            7 -> "Saturday"
+            else -> "Unknown"
+        }
+    }
 
     companion object {
         const val EXTRA_METRIC = "metric"

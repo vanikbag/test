@@ -297,6 +297,9 @@
     <string name="ai_explain_question">Объясни: «%1$s»</string>
     <string name="chip_tips">Советы</string>
     <string name="chip_analyze_battery">Проанализировать батарею</string>
+    <string name="chip_data_spent">Сколько потрачено</string>
+    <string name="chip_data_anomalies">Показать аномалии</string>
+    <string name="chip_data_temp">Температура за сутки</string>
     <string name="tips_prefix">Советы по уходу за батареей:\n%1$s</string>
     <string-array name="battery_tips">
         <item>Держите заряд в диапазоне 20–80 % — это снижает износ.</item>
@@ -450,6 +453,12 @@
     <string name="forecast_full">Полон %1$s</string>
     <string name="thermal_forecast">Через ~%1$d минут возможен перегрев</string>
     <string name="night_charge_notif">Заряд достиг %1$d%% — можно отключить</string>
+
+    <!-- Phase 3: AI diagnostics -->
+    <string name="ai_diag_enabled">AI-диагностика включена</string>
+    <string name="ai_diag_days">Дней истории для диагностики</string>
+    <string name="ai_context_samples">Количество сэмплов в промпте</string>
+    <string name="ai_data_commands_enabled">AI команды по данным устройства</string>
 
     <!-- 1.9.0: новый интерфейс и админка -->
     <string name="main_categories">Категории</string>

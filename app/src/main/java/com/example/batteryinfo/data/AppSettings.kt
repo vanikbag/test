@@ -46,6 +46,10 @@ object AppSettings {
     private const val KEY_NIGHT_START = "night_start"
     private const val KEY_NIGHT_END = "night_end"
     private const val KEY_SOH_ENABLED = "soh_enabled"
+    private const val KEY_AI_DIAG_ENABLED = "ai_diag_enabled"
+    private const val KEY_AI_DIAG_DAYS = "ai_diag_days"
+    private const val KEY_AI_DATA_COMMANDS_ENABLED = "ai_data_commands_enabled"
+    private const val KEY_AI_CONTEXT_SAMPLES = "ai_context_samples"
 
     private fun read(context: Context, key: String, defaultValue: String = ""): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -306,4 +310,28 @@ object AppSettings {
         readBool(context, KEY_SOH_ENABLED, true)
     fun setSohEnabled(context: Context, value: Boolean) =
         writeBool(context, KEY_SOH_ENABLED, value)
+
+    /* ---------- AI диагностика ---------- */
+
+    fun aiDiagEnabled(context: Context): Boolean =
+        readBool(context, KEY_AI_DIAG_ENABLED, true)
+    fun setAiDiagEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_AI_DIAG_ENABLED, value)
+
+    fun aiDiagDays(context: Context): Int =
+        readInt(context, KEY_AI_DIAG_DAYS, 7)
+    fun setAiDiagDays(context: Context, value: Int) =
+        writeInt(context, KEY_AI_DIAG_DAYS, value)
+
+    /* ---------- AI команды по данным устройства ---------- */
+
+    fun aiDataCommandsEnabled(context: Context): Boolean =
+        readBool(context, KEY_AI_DATA_COMMANDS_ENABLED, true)
+    fun setAiDataCommandsEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_AI_DATA_COMMANDS_ENABLED, value)
+
+    fun aiContextSamples(context: Context): Int =
+        readInt(context, KEY_AI_CONTEXT_SAMPLES, 40)
+    fun setAiContextSamples(context: Context, value: Int) =
+        writeInt(context, KEY_AI_CONTEXT_SAMPLES, value)
 }
