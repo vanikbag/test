@@ -436,22 +436,18 @@
     <string name="schedule_invalid">Մուտքագրե՛ք ժամը 0-ից 23</string>
 
     <!-- Phase 2: forecast, thermal, night charge, SOH -->
-    <string name="soh_health">Health: %1$d%% (%2$s)</string>
-    <string name="soh_good">Good condition</string>
-    <string name="soh_replace">Replacement recommended</string>
-    <string name="soh_tips">Tips: keep charge between 20-80%, avoid heat</string>
-    <string name="night_charge_enabled">Լիցքoverncontrol</string>
-    <string name="night_charge_limit">Ռestruct charge, %</string>
-    <string name="night_start">Night start hour</string>
-    <string name="night_end">Night end hour</string>
-    <string name="forecast_time_remaining">До %1$s</string>
-    <string name="forecast_full">Լք(%1$s)</string>
-    <string name="thermal_forecast">Ծովտեստ ~%1$d վ器եկ què overlapping 45°C</string>
-    <string name="night_charge_notif">Charge reached %1$d%% - can disable</string>
-    <string name="soh_health">Health: %1$d%%</string>
-    <string name="soh_good">Good condition</string>
-    <string name="soh_replace">Replacement recommended</string>
-    <string name="soh_tips">Tips: keep charge between 20-80%, avoid heat</string>
+    <string name="soh_health">Մարտկոցի վիճակը՝ %1$d%% (%2$s)</string>
+    <string name="soh_good">Մարտկոցը լավ վիճակում է</string>
+    <string name="soh_replace">Խորհուրդ է տրվում փոխել մարտկոցը</string>
+    <string name="soh_tips">Խորհուրդներ՝ պահեք լիցքը 20–80%-ի սահմաններում, խուսափեք գերտաքացումից</string>
+    <string name="night_charge_enabled">Գիշերային լիցքի հսկողություն</string>
+    <string name="night_charge_limit">Լիցքի սահմանաչափ, %</string>
+    <string name="night_start">Գիշերվա սկիզբ, ժամ</string>
+    <string name="night_end">Գիշերվա վերջ, ժամ</string>
+    <string name="forecast_time_remaining">Մինչև %1$s</string>
+    <string name="forecast_full">Լրիվ լիցք՝ %1$s</string>
+    <string name="thermal_forecast">~%1$d րոպեից հնարավոր է գերտաքացում</string>
+    <string name="night_charge_notif">Լիցքը հասավ %1$d%%-ի՝ կարելի է անջատել</string>
     <!-- 1.9.0: նոր ինտերֆեյս և ադմին վահանակ -->
     <string name="main_categories">Կատեգորիաներ</string>
     <string name="section_battery">Մարտկոց</string>

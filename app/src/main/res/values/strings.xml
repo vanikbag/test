@@ -450,10 +450,6 @@
     <string name="forecast_full">Полон %1$s</string>
     <string name="thermal_forecast">Через ~%1$d минут возможен перегрев</string>
     <string name="night_charge_notif">Заряд достиг %1$d%% — можно отключить</string>
-    <string name="soh_health">Состояние здоровья: %1$d%%</string>
-    <string name="soh_good">Батарея в хорошем состоянии</string>
-    <string name="soh_replace">Рекомендуется замена батареи</string>
-    <string name="soh_tips">Советы: держите заряд между 20–80 %, избегайте сильного перегрева</string>
 
     <!-- 1.9.0: новый интерфейс и админка -->
     <string name="main_categories">Категории</string>

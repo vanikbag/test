@@ -450,10 +450,6 @@
     <string name="forecast_full">Full by %1$s</string>
     <string name="thermal_forecast">Overheat in ~%1$d minutes</string>
     <string name="night_charge_notif">Charge reached %1$d%% - can disable</string>
-    <string name="soh_health">Battery health: %1$d%%</string>
-    <string name="soh_good">Battery in good condition</string>
-    <string name="soh_replace">Battery replacement recommended</string>
-    <string name="soh_tips">Tips: keep charge between 20-80%, avoid excessive heat</string>
 
     <!-- 1.9.0: new interface and admin panel -->
     <string name="main_categories">Categories</string>
