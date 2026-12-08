@@ -19,7 +19,7 @@
       hero_title: "Состояние аккумулятора в реальном времени",
       hero_sub: "BatteryInfo следит за батареей, предупреждает о перегреве и низком заряде, ведёт историю и отчёты, а ещё внутри — AI-помощник и 18 инструментов: от компаса и погоды до диктофона и генератора паролей.",
       cta_download: "Скачать APK", cta_github: "Открыть GitHub",
-      stat_versions: "версии", stat_tools: "инструментов",
+      stat_versions: "версия", stat_tools: "инструментов",
       stat_providers: "AI-провайдеров", stat_languages: "языка",
       /* mockup: main */
       m_main_categories: "Категории", m_cat_battery: "Батарея", m_cat_tools: "Инструменты",
@@ -107,7 +107,7 @@
       dev_none: "Нет — только Android SDK", dev_ui: "Интерфейс",
       dev_ui_v: "Activity + View на Canvas",
       dev_stats: "Статистика", dev_s_lines: "строк Kotlin", dev_s_files: "файлов .kt",
-      dev_s_tools: "инструментов", dev_s_releases: "версии",
+      dev_s_tools: "инструментов", dev_s_releases: "версия",
       dev_arch: "Архитектура",
       arch_data: "модели батареи, история, GitHub API, настройки, Keystore, общий конфиг",
       arch_ai: "ChatClient и провайдеры: OpenAI, Gemini, Groq, OpenRouter, DeepSeek, Mistral",
@@ -154,7 +154,7 @@
       hero_title: "Battery status in real time",
       hero_sub: "BatteryInfo watches your battery, warns about overheating and low charge, keeps history and reports — and inside there is an AI assistant and 18 tools: from compass and weather to a voice recorder and password generator.",
       cta_download: "Download APK", cta_github: "Open GitHub",
-      stat_versions: "versions", stat_tools: "tools",
+      stat_versions: "version", stat_tools: "tools",
       stat_providers: "AI providers", stat_languages: "languages",
       m_main_categories: "Categories", m_cat_battery: "Battery", m_cat_tools: "Tools",
       m_cat_network: "Network", m_cat_media: "Sound",
@@ -237,7 +237,7 @@
       dev_none: "None — Android SDK only", dev_ui: "UI",
       dev_ui_v: "Activity + custom Views on Canvas",
       dev_stats: "Statistics", dev_s_lines: "lines of Kotlin", dev_s_files: ".kt files",
-      dev_s_tools: "tools", dev_s_releases: "versions",
+      dev_s_tools: "tools", dev_s_releases: "version",
       dev_arch: "Architecture",
       arch_data: "battery models, history, GitHub API, settings, Keystore, shared config",
       arch_ai: "ChatClient and providers: OpenAI, Gemini, Groq, OpenRouter, DeepSeek, Mistral",
@@ -415,205 +415,6 @@
         "Բետա տարբերակները այլևս չեն հայտնվում կայուն թարմացումների ալիքում։"
       ]
     },
-    { v: "1.10.0", date: "06.12.2026", tag: "major", ru: [
-        "Голосовой ввод стал умнее: при нечётком распознавании текст попадает в поле для проверки.",
-        "Кнопка 🔊 в чате озвучивает последний ответ, повторное нажатие останавливает.",
-        "Смена языка прямо в чате: напишите «смени язык на английский» или выберите из списка."
-      ], en: [
-        "Smarter voice input: uncertain recognition puts the text into the field for review.",
-        "A 🔊 button in chat reads the last reply aloud; tap again to stop.",
-        "Change the language right in the chat: type \"switch language to English\" or pick from the list."
-      ], hy: [
-        "Ավելի խելացի ձայնային մուտք․ ոչ ճշգրիտ ճանաչման դեպքում տեքստը դրվում է դաշտ՝ ստուգելու համար։",
-        "Զրույցում 🔊 կոճակը բարձրաձայն կարդում է վերջին պատասխանը, կրկնակի սեղմումը կանգնեցնում է։",
-        "Լեզուի փոփոխում ուղղակի զրույցում․ գրե՛ք «փոխիր լեզուն անգլերեն» կամ ընտրե՛ք ցանկից։"
-      ] },
-    { v: "1.9.2", date: "06.12.2026", tag: "major", ru: [
-        "Главный экран переделан: плитки категорий сверху, блок батареи — отдельной секцией ниже.",
-        "Каждая плитка открывает свою категорию со списком инструментов."
-      ], en: [
-        "Redesigned main screen: category tiles on top, battery block as a separate section below.",
-        "Each tile opens its own category with the list of tools."
-      ], hy: [
-        "Գլխավոր էկրանը վերափոխվել՝ կատեգորիաների սալիկները վերևում, մարտկոցի բլոկը՝ առանձին բաժին՝ ներքևում։",
-        "Յուրաքանչյուր սալիկ բացում է իր կատեգորիան՝ գործիքների ցանկով։"
-      ] },
-    { v: "1.9.1", date: "06.12.2026", tag: "minor", ru: ["Исправлена ошибка сборки."],
-      en: ["Fixed a build error."], hy: ["Շինարարության սխալը ուղղվել է։"] },
-    { v: "1.9.0", date: "06.12.2026", tag: "major", ru: [
-        "Новый главный экран: карточки-категории (батарея, инструменты, сеть, звук, данные).",
-        "Чат открывается круглой кнопкой снизу справа, настройки — шестерёнкой сверху справа.",
-        "Админка стала настраиваемой: видимость блоков, пароль, приветствие, системный промпт.",
-        "Общий конфиг через GitHub: настройки админа применяются у всех пользователей.",
-        "Память инструментов: погода, калькулятор, пароли, сеть.",
-        "Пользовательские настройки уведомлений: пороги заряда и температуры."
-      ], en: [
-        "New main screen: category cards (battery, tools, network, sound, data).",
-        "Chat opens from a round button at the bottom right, settings from a gear at the top right.",
-        "The admin panel is customizable: block visibility, password, greeting, system prompt.",
-        "Shared config via GitHub: admin settings apply to all users.",
-        "Tool memory: weather, calculator, passwords, network.",
-        "User notification settings: charge and temperature thresholds."
-      ], hy: [
-        "Նոր գլխավոր էկրան՝ կատեգորիաների քարտեր (մարտկոց, գործիքներ, ցանց, ձայն, տվյալներ)։",
-        "Զրույցը բացվում է ներքևի աջ կլոր կոճակով, կարգավորումները՝ վերևի աջ փոխանցիկով։",
-        "Ադմին վահանակը դարձել է կարգավորվող՝ բլոկների տեսանելիություն, գաղտնաբառ, ողջույն, համակարգի հրահանգ։",
-        "Ընդհանուր կոնֆիգ GitHub-ով՝ ադմինի կարգավորումները կիրառվում են բոլոր օգտվողների մոտ։",
-        "Գործիքների հիշողություն՝ եղանակ, հաշվիչ, գաղտնաբառեր, ցանց։",
-        "Ծանուցումների օգտվողական կարգավորումներ՝ լիցքի և ջերմաստիճանի շեմեր։"
-      ] },
-    { v: "1.8.7", date: "06.12.2026", tag: "major", ru: [
-        "Погода: встроенный список городов Армении (Михайловка, Ташир, Ванадзор и др.) с реальными координатами.",
-        "Если место не найдено, показываются примерные данные последнего места (или Еревана) с пометкой.",
-        "Ошибки геолокации больше не ломают экран погоды."
-      ], en: [
-        "Weather: a built-in list of Armenian places (Mikhayelovka, Tashir, Vanadzor and others) with real coordinates.",
-        "If a place is not found, approximate data for the last place (or Yerevan) is shown with a note.",
-        "Location errors no longer break the weather screen."
-      ], hy: [
-        "Եղանակ՝ Հայաստանի բնակավայրերի ներկառուցված ցանկ (Միխայելովկա, Տաշիր, Վանաձոր և այլն) իրական կոորդինատներով։",
-        "Եթե վայրը չի գտնվել, ցուցադրվում են վերջին վայրի (կամ Երևանի) մոտավոր տվյալները՝ նշումով։",
-        "Գտնվելու վայրի սխալները այլևս չեն կոտրում եղանակի էկրանը։"
-      ] },
-    { v: "1.8.5", date: "06.12.2026", tag: "major", ru: [
-        "Погода: новый экран с крупной температурой, иконкой и деталями; местоположение можно определить автоматически.",
-        "Калькулятор: кнопочная клавиатура и предпросмотр результата."
-      ], en: [
-        "Weather: a new screen with a large temperature, icon and details; location can be detected automatically.",
-        "Calculator: a button keypad with a result preview."
-      ], hy: [
-        "Եղանակ՝ նոր էկրան մեծ ջերմաստիճանով, պատկերակով և մանրամասներով; գտնվելու վայրը կարելի է որոշել ինքնաշխատ։",
-        "Հաշվիչ՝ կոճակներով ստեղնաշար և արդյունքի նախադիտում։"
-      ] },
-    { v: "1.8.3", date: "06.12.2026", tag: "major", ru: [
-        "Центр инструментов: датчики, компас, уровень, тест железа, шагомер.",
-        "Генератор паролей, зашифрованные заметки, калькулятор, список покупок.",
-        "Сеть: пинг, Wi-Fi, IP и проверка скорости; погода без API-ключа.",
-        "Диктофон, секундомер, таймер и дыхательные упражнения.",
-        "Экспорт истории батареи в CSV, резервная копия и восстановление.",
-        "Плитка батареи в шторке, напоминание снять с зарядки на 80 % и 100 %.",
-        "Озвучивание текста и голосовой ввод в чате. Тёмная тема по расписанию."
-      ], en: [
-        "Tools hub: sensors, compass, level, hardware test, step counter.",
-        "Password generator, encrypted notes, calculator, shopping list.",
-        "Network: ping, Wi-Fi, IP and speed test; weather without an API key.",
-        "Voice recorder, stopwatch, timer and breathing exercises.",
-        "Battery history CSV export, backup and restore.",
-        "Battery quick settings tile, unplug reminder at 80% and 100%.",
-        "Text-to-speech and voice input in chat. Scheduled dark theme."
-      ], hy: [
-        "Գործիքների կենտրոն՝ սենսորներ, կողմնացույց, մակարդակ, սարքավորումների թեստ, քայլաչափ։",
-        "Գաղտնաբառերի գեներատոր, գաղտնագրված գրառումներ, հաշվիչ, գնումների ցանկ։",
-        "Ցանց՝ ping, Wi-Fi, IP և արագության ստուգում; եղանակ առանց API բանալու։",
-        "Ձայնագրիչ, վայրկյանաչափ, ժամաչափ և շնչառական վարժություններ։",
-        "Մարտկոցի պատմության արտահանում CSV, պահուստային պատճեն և վերականգնում։",
-        "Մարտկոցի սալիկը արագ կարգավորումներում, լիցքավորիչն անջատելու հիշեցում 80 % և 100 %։",
-        "Տեքստի հնչեցում և ձայնային մուտք զրույցում։ Մուգ թեմա ըստ ժամանակացույցի։"
-      ] },
-    { v: "1.8.2", date: "06.12.2026", tag: "major", ru: [
-        "«Спросить AI» при выделении текста на экранах приложения: ответ приходит сразу в чате.",
-        "Метрики тока (мА) и циклов зарядки.",
-        "Карточка диагностики при перегреве, низком заряде или аномальном состоянии батареи.",
-        "Локальные советы по уходу за батареей. Отчёт о батарее с анализом через AI."
-      ], en: [
-        "Ask AI when selecting text on app screens: the answer arrives in chat right away.",
-        "Current (mA) and charge cycle metrics.",
-        "Diagnostics card on overheating, low battery or abnormal battery health.",
-        "Local battery care tips. Battery report with AI analysis."
-      ], hy: [
-        "«Հարցնել AI-ին» հավելվածի էկրաններում տեքստ ընտրելիս՝ պատասխանը գալիս է զրույցում անմիջապես։",
-        "Հոսանքի (մԱ) և լիցքավորման ցիկլերի ցուցանիշներ։",
-        "Ախտորոշման քարտ գերտաքացման, ցածր լիցքի կամ մարտկոցի անոմալ վիճակի դեպքում։",
-        "Մարտկոցի խնամքի տեղական խորհուրդներ։ Մարտկոցի հաշվետվություն AI վերլուծությամբ։"
-      ] },
-    { v: "1.8.0", date: "06.12.2026", tag: "major", ru: [
-        "Системный промпт AI можно изменить в админ-панели.",
-        "Чат помнит переписку 30 минут после выхода, AI получает контекст последних сообщений.",
-        "Текст в чате можно выделять, копировать и задавать вопрос по фрагменту."
-      ], en: [
-        "The AI system prompt can be changed in the admin panel.",
-        "Chat keeps the conversation for 30 minutes after you leave; AI receives the context of recent messages.",
-        "Chat text can be selected, copied and questioned by fragment."
-      ], hy: [
-        "AI համակարգի հրահանգը կարելի է փոխել ադմին վահանակում։",
-        "Զրույցը հիշվում է դուրս գալուց հետո 30 րոպե, AI-ն ստանում է վերջին հաղորդագրությունների համատեքստը։",
-        "Զրույցի տեքստը կարելի է ընտրել, պատճենել և հարց տալ հատվածի մասին։"
-      ] },
-    { v: "1.7.0", date: "06.12.2026", tag: "major", ru: [
-        "Выбор языка интерфейса: русский, английский, армянский.",
-        "Полная локализация экранов, диалогов, уведомлений, виджета и справки.",
-        "Настройки разделены на «Оформление», «Язык», «Обновления» и «AI-помощник»."
-      ], en: [
-        "Interface language selection: Russian, English, Armenian.",
-        "Full localization of screens, dialogs, notifications, widget and help.",
-        "Settings are split into «Appearance», «Language», «Updates» and «AI assistant»."
-      ], hy: [
-        "Ինտերֆեյսի լեզվի ընտրություն՝ ռուսերեն, անգլերեն, հայերեն։",
-        "Էկրանների, երկխոսությունների, ծանուցումների, վիջետի և օգնության ամբողջական թարգմանություն։",
-        "Կարգավորումները բաժանված են՝ «Ձևավորում», «Լեզու», «Թարմացումներ» և «AI օգնական»։"
-      ] },
-    { v: "1.6.0", date: "06.12.2026", tag: "major", ru: [
-        "Уведомления о низком заряде и перегреве батареи.",
-        "Оценка времени до полного заряда на главном экране.",
-        "API-ключ хранится в зашифрованном виде (Android Keystore).",
-        "Виджет батареи на рабочий стол. Кнопка проверки ключа и загрузка списка моделей."
-      ], en: [
-        "Notifications about low battery and overheating.",
-        "Estimated time to full charge on the main screen.",
-        "The API key is stored encrypted (Android Keystore).",
-        "Battery widget for the home screen. Key check button and model list loading."
-      ], hy: [
-        "Ծանուցումներ մարտկոցի ցածր լիցքի և գերտաքացման մասին։",
-        "Մինչև լրիվ լիցք մնացած ժամանակի գնահատում գլխավոր էկրանին։",
-        "API բանալին պահվում է գաղտնագրված (Android Keystore)։",
-        "Մարտկոցի վիջետը գլխավոր էկրանի համար։ Բանալու ստուգման կոճակ և մոդելների ցանկի բեռնում։"
-      ] },
-    { v: "1.5.0", date: "06.12.2026", tag: "major", ru: [
-        "Кнопки быстрых действий в чате: «Что нового?», «Что планируется?», «Связаться с разработчиком», «API-ключи».",
-        "После каждого ответа помощник предлагает три вероятных следующих вопроса.",
-        "Окно «Что нового» после обновления и список последних 3 релизов."
-      ], en: [
-        "Quick action buttons in chat: «What's new?», «What is planned?», «Contact developer», «API keys».",
-        "After each answer the assistant suggests three likely follow-up questions.",
-        "«What's new» dialog after an update and a list of the last 3 releases."
-      ], hy: [
-        "Արագ գործողությունների կոճակներ զրույցում՝ «Ինչ նոր է?», «Ինչ է պլանավորվում?», «Կապվել մշակողի հետ», «API բանալիներ»։",
-        "Յուրաքանչյուր պատասխանից հետո օգնականը առաջարկում է երեք հավանական հաջորդ հարց։",
-        "«Ինչ նոր է» պատուհանը թարմացումից հետո և վերջին 3 թողարկումների ցանկը։"
-      ] },
-    { v: "1.4.0", date: "06.12.2026", tag: "major", ru: [
-        "Точные сообщения об ошибках обновлений вместо «проверьте интернет».",
-        "Настройка GitHub-репозитория и токена в админ-панели.",
-        "Инструкции по получению API-ключей для 6 AI-провайдеров."
-      ], en: [
-        "Accurate update error messages instead of «check your internet».",
-        "GitHub repository and token settings in the admin panel.",
-        "API key instructions for 6 AI providers."
-      ], hy: [
-        "Թարմացումների սխալների ճշգրիտ հաղորդագրություններ «ստուգեք ինտերնետը»-ի փոխարեն։",
-        "GitHub պահոցի և թոքենի կարգավորում ադմին վահանակում։",
-        "API բանալիներ ստանալու հրահանգներ 6 AI մատակարարների համար։"
-      ] },
-    { v: "1.3.0", date: "05.12.2026", tag: "major", ru: [
-        "Настройки: тема, обновления и AI-помощник в одном месте.",
-        "Админ-панель скрыта за секретным словом в чате."
-      ], en: [
-        "Settings: theme, updates and AI assistant in one place.",
-        "The admin panel is hidden behind a secret word in chat."
-      ], hy: [
-        "Կարգավորումներ՝ թեմա, թարմացումներ և AI օգնական մեկ տեղում։",
-        "Ադմին վահանակը թաքնված է զրույցի գաղտնի բառի հետևում։"
-      ] },
-    { v: "1.2.0", date: "04.12.2026", tag: "major", ru: [
-        "AI-помощник в чате.",
-        "Контакты разработчика и админ-панель с PIN."
-      ], en: [
-        "AI assistant in chat.",
-        "Developer contacts and a PIN-protected admin panel."
-      ], hy: [
-        "AI օգնական զրույցում։",
-        "Մշակողի կապը և PIN-ով պաշտպանված ադմին վահանակը।"
-      ] }
   ];
 
   /* -------------------------------------------------------
