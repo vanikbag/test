@@ -456,6 +456,7 @@
     <string name="admin_config_note">Կարգավորումները կիրառվում են բոլոր օգտվողների մոտ համաժամացումից հետո։ API բանալին մնում է անձնական։</string>
     <string name="admin_publish_config">Հրապարակել ընդհանուր կոնֆիգը</string>
     <string name="admin_sync_config">Ներբեռնել ընդհանուր կոնֆիգը</string>
+    <string name="admin_more_settings">Ավելի շատ կարգավորումներ</string>
     <string name="admin_publishing">Հրապարակում եմ…</string>
     <string name="admin_config_published">Ընդհանուր կոնֆիգը հրապարակված է</string>
     <string name="admin_config_publish_failed">Չհաջողվեց հրապարակել՝ ստուգե՛ք թոքենը և գրելու իրավունքները</string>

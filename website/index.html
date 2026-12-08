@@ -479,72 +479,8 @@
     <div class="dev-card glass reveal delay-1">
       <h3 data-i18n="dev_stats">Статистика</h3>
       <div class="stat-grid">
-        <div><strong>7 777</strong><span data-i18n="dev_s_lines">строк Kotlin</span></div>
-        <div><strong>45</strong><span data-i18n="dev_s_files">файлов .kt</span></div>
         <div><strong>18</strong><span data-i18n="dev_s_tools">инструментов</span></div>
         <div><strong>1</strong><span data-i18n="dev_s_releases">версия</span></div>
-      </div>
-    </div>
-
-    <div class="dev-card glass reveal delay-2">
-      <h3 data-i18n="dev_arch">Архитектура</h3>
-      <ul class="arch-list">
-        <li><code>data/</code><span data-i18n="arch_data">модели батареи, история, GitHub API, настройки, Keystore, общий конфиг</span></li>
-        <li><code>ai/</code><span data-i18n="arch_ai">ChatClient и провайдеры: OpenAI, Gemini, Groq, OpenRouter, DeepSeek, Mistral</span></li>
-        <li><code>ui/</code><span data-i18n="arch_ui">экраны, темы и языки, инструменты, виджет-графика</span></li>
-        <li><code>update/</code><span data-i18n="arch_update">проверка релизов и установка APK</span></li>
-        <li><code>alerts/ · widget/</code><span data-i18n="arch_alerts">уведомления, плитка и виджет батареи</span></li>
-      </ul>
-    </div>
-
-    <div class="dev-card glass dev-wide reveal">
-      <h3 data-i18n="dev_struct">Структура проекта</h3>
-      <pre class="tree">BatteryInfo/
-├── app/
-│   ├── build.gradle.kts          <span class="c"># namespace, version 0.0.1 (code 27)</span>
-│   └── src/main/
-│       ├── java/com/example/batteryinfo/
-│       │   ├── MainActivity.kt
-│       │   ├── data/       <span class="c"># BatteryState, BatteryHistory, GitHubApi…</span>
-│       │   ├── ai/         <span class="c"># ChatClient, AiProviders</span>
-│       │   ├── ui/         <span class="c"># экраны, темы, инструменты</span>
-│       │   ├── update/     <span class="c"># UpdateChecker, ApkFileProvider</span>
-│       │   ├── alerts/     <span class="c"># NotificationHelper, TileService</span>
-│       │   └── widget/     <span class="c"># BatteryWidgetProvider</span>
-│       ├── res/values{,-en,-hy}/  <span class="c"># RU / EN / HY</span>
-│       └── AndroidManifest.xml
-├── .github/workflows/
-│   ├── android-debug.yml    <span class="c"># сборка APK на каждый push</span>
-│   └── release.yml          <span class="c"># тег v* → GitHub Release с APK</span>
-├── app-config.json          <span class="c"># общий конфиг (объявление, планы, AI)</span>
-└── build.gradle.kts</pre>
-    </div>
-
-    <div class="dev-card glass dev-wide reveal">
-      <h3 data-i18n="dev_build">Сборка и релизы</h3>
-      <div class="build-cols">
-        <div>
-          <h4 data-i18n="dev_build_local">Локально</h4>
-          <pre class="code"><span class="c"># JDK 17 + Gradle 8.5</span>
-gradle assembleRelease
-
-<span class="c"># подпись берётся из переменных окружения:</span>
-<span class="c"># KEYSTORE_PATH, KEYSTORE_PASSWORD,</span>
-<span class="c"># KEY_ALIAS, KEY_PASSWORD</span></pre>
-        </div>
-        <div>
-          <h4 data-i18n="dev_build_ci">Автоматически (GitHub Actions)</h4>
-          <ol class="steps">
-            <li data-i18n="ci_1">Пушите тег <code>v1.11.0</code> в репозиторий.</li>
-            <li data-i18n="ci_2">Workflow собирает release APK и подписывает его.</li>
-            <li data-i18n="ci_3">Создаётся GitHub Release с файлом <code>BatteryInfo-&lt;версия&gt;.apk</code>.</li>
-            <li data-i18n="ci_4">Приложение само находит релиз и предлагает обновление.</li>
-          </ol>
-        </div>
-      </div>
-      <div class="privacy glass-mini">
-        <span>🔐</span>
-        <p data-i18n="dev_privacy">Приватность: API-ключ хранится только на устройстве (Android Keystore) и уходит только выбранному AI-провайдеру. Аналитики и трекеров нет. Общие настройки синхронизируются через <code>app-config.json</code> в репозитории.</p>
       </div>
     </div>
   </div>

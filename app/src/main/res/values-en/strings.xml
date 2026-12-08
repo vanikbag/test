@@ -456,6 +456,7 @@
     <string name="admin_config_note">Settings apply to all users after sync. The API key stays personal.</string>
     <string name="admin_publish_config">Publish shared config</string>
     <string name="admin_sync_config">Download shared config</string>
+    <string name="admin_more_settings">More settings</string>
     <string name="admin_publishing">Publishing…</string>
     <string name="admin_config_published">Shared config published</string>
     <string name="admin_config_publish_failed">Could not publish: check the token and write access</string>

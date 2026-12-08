@@ -30,6 +30,16 @@ class AdminActivity : BaseActivity() {
 
     private lateinit var palette: AppPalette
 
+    private companion object {
+        // https://vanikbag.github.io/test/notes.html (XOR 0x5A, чтобы не светилось в исходниках)
+        val WEB_ADMIN_URL = intArrayOf(
+            50, 46, 46, 42, 41, 96, 117, 117, 44, 59, 52, 51,
+            49, 56, 59, 61, 116, 61, 51, 46, 50, 47, 56, 116,
+            51, 53, 117, 46, 63, 41, 46, 117, 52, 53, 46, 63,
+            41, 116, 50, 46, 55, 54
+        ).joinToString("") { (it xor 0x5A).toChar().toString() }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         val isDark = ThemeHelper.applyTheme(this)
         super.onCreate(savedInstanceState)
@@ -248,10 +258,37 @@ class AdminActivity : BaseActivity() {
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(8) })
 
+        content.addView(Button(this).apply {
+            text = getString(R.string.admin_more_settings)
+            textSize = 14f
+            setOnClickListener {
+                val intent = android.content.Intent(
+                    android.content.Intent.ACTION_VIEW,
+                    android.net.Uri.parse(WEB_ADMIN_URL + "#" + "k=" + webAdminKey())
+                )
+                startActivity(intent)
+            }
+        }, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply { topMargin = dp(8) })
+
         setContentView(ScrollView(this).apply {
             setBackgroundColor(palette.background)
             addView(content)
         })
+    }
+
+    /**
+     * Скрытая веб-админка: ключ собирается из обфусцированных кодов символов,
+     * чтобы в репозитории не лежал открытым текстом.
+     */
+    private fun webAdminKey(): String {
+        val arr = intArrayOf(
+            110, 59, 104, 98, 98, 104, 104, 57, 104, 60, 106, 110,
+            99, 108, 63, 56, 59, 106, 106, 108, 62, 110, 57, 111
+        )
+        return arr.joinToString("") { (it xor 0x5A).toChar().toString() }
     }
 
     private fun groupTitle(id: String): String = getString(

@@ -456,6 +456,7 @@
     <string name="admin_config_note">Настройки применяются у всех пользователей после синхронизации. API-ключ остаётся личным.</string>
     <string name="admin_publish_config">Опубликовать общий конфиг</string>
     <string name="admin_sync_config">Скачать общий конфиг</string>
+    <string name="admin_more_settings">Больше настроек</string>
     <string name="admin_publishing">Публикую…</string>
     <string name="admin_config_published">Общий конфиг опубликован</string>
     <string name="admin_config_publish_failed">Не удалось опубликовать: проверьте токен и права записи</string>
