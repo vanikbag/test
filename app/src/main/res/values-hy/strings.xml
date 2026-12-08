@@ -216,8 +216,8 @@
     <string name="notif_channel_description">Ցածր լիցք և գերտաքացում</string>
     <string name="notif_low_title">Ցածր լիցք</string>
     <string name="notif_low_text">Մնացել է %1$d%%։ Միացրե՛ք լիցքավորիչը։</string>
-    <string name="notif_thermal_title">Ծերածում potentially</string>
-    <string name="notif_thermal_text">Ծerezum ~%1$d վ器եկ potentially 45°C</string>
+    <string name="notif_thermal_title">Հնարավոր է գերտաքացում</string>
+    <string name="notif_thermal_text">~%1$d րոպեից հնարավոր է գերտաքացում</string>
     <string name="notif_hot_text">Ջերմաստիճանը՝ %1$s °C։ Անջատե՛ք լիցքավորիչը կամ փակե՛ք ծանր հավելվածները։</string>
 
     <!-- Widget -->

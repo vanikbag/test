@@ -237,7 +237,10 @@ class SettingsActivity : BaseActivity() {
                 getString(R.string.night_start),
                 AppSettings.nightStart(this).replace(":", ""),
             ) { value ->
-                AppSettings.setNightStart(this, value.padStart(5, "0").substring(0, 5))
+                val digits = value.filter { it.isDigit() }
+                val normalized = digits.take(2).padStart(2, '0') + ":" +
+                    digits.drop(2).take(2).padEnd(2, '0')
+                AppSettings.setNightStart(this, normalized)
                 recreate()
             }
         }
@@ -250,7 +253,10 @@ class SettingsActivity : BaseActivity() {
                 getString(R.string.night_end),
                 AppSettings.nightEnd(this).replace(":", ""),
             ) { value ->
-                AppSettings.setNightEnd(this, value.padStart(5, "0").substring(0, 5))
+                val digits = value.filter { it.isDigit() }
+                val normalized = digits.take(2).padStart(2, '0') + ":" +
+                    digits.drop(2).take(2).padEnd(2, '0')
+                AppSettings.setNightEnd(this, normalized)
                 recreate()
             }
         }
