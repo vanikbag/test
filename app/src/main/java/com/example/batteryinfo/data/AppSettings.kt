@@ -49,7 +49,19 @@ object AppSettings {
     private const val KEY_AI_DIAG_ENABLED = "ai_diag_enabled"
     private const val KEY_AI_DIAG_DAYS = "ai_diag_days"
     private const val KEY_AI_DATA_COMMANDS_ENABLED = "ai_data_commands_enabled"
-    private const val KEY_AI_CONTEXT_SAMPLES = "ai_context_samples"
+    private const val KEY_WIDGET_ENABLED = "widget_enabled"
+    private const val KEY_WEEKLY_REPORT_ENABLED = "weekly_report_enabled"
+    private const val KEY_RULES_ENABLED = "rules_enabled"
+    private const val KEY_DASHBOARD_ENABLED = "dashboard_enabled"
+    private const val KEY_DASHBOARD_SHOW_WEATHER = "dashboard_show_weather"
+    private const val KEY_DASHBOARD_SHOW_STEPS = "dashboard_show_steps"
+    private const val KEY_DASHBOARD_SHOW_TOOLS = "dashboard_show_tools"
+    private const val KEY_RULE_TEMP_THRESHOLD = "rule_temp_threshold"
+    private const val KEY_RULE_LOW_THRESHOLD = "rule_low_threshold"
+    private const val KEY_RULE_CHARGE_THRESHOLD = "rule_charge_threshold"
+    private const val KEY_PROFILE_GAME_TEMP = "profile_game_temp"
+    private const val KEY_PROFILE_NIGHT_TEMP = "profile_night_temp"
+    private const val KEY_PROFILE_SCREEN_TEMP = "profile_screen_temp"
 
     private fun read(context: Context, key: String, defaultValue: String = ""): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -334,4 +346,86 @@ object AppSettings {
         readInt(context, KEY_AI_CONTEXT_SAMPLES, 40)
     fun setAiContextSamples(context: Context, value: Int) =
         writeInt(context, KEY_AI_CONTEXT_SAMPLES, value)
+
+    /** Админский флаг: виджет включен/выключен. */
+    fun widgetEnabled(context: Context): Boolean =
+        readBool(context, KEY_WIDGET_ENABLED, true)
+    fun setWidgetEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_WIDGET_ENABLED, value)
+
+    /** Админский флаг: недельный отчёт-инфографика для шеринга. */
+    fun weeklyReportEnabled(context: Context): Boolean =
+        readBool(context, KEY_WEEKLY_REPORT_ENABLED, true)
+    fun setWeeklyReportEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_WEEKLY_REPORT_ENABLED, value)
+
+    /* ---------- правила и профили ---------- */
+
+    /** Админский флаг: правила уведомлений включены. */
+    fun rulesEnabled(context: Context): Boolean =
+        readBool(context, KEY_RULES_ENABLED, true)
+    fun setRulesEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_RULES_ENABLED, value)
+
+    /** Порог температуры для уведомления, °C */
+    fun ruleTempThreshold(context: Context): Int =
+        readInt(context, KEY_RULE_TEMP_THRESHOLD, 40).coerceIn(0, 100)
+    fun setRuleTempThreshold(context: Context, value: Int) =
+        writeInt(context, KEY_RULE_TEMP_THRESHOLD, value.coerceIn(0, 100))
+
+    /** Порог низкого заряда для уведомления, % */
+    fun ruleLowThreshold(context: Context): Int =
+        readInt(context, KEY_RULE_LOW_THRESHOLD, 15).coerceIn(0, 100)
+    fun setRuleLowThreshold(context: Context, value: Int) =
+        writeInt(context, KEY_RULE_LOW_THRESHOLD, value.coerceIn(0, 100))
+
+    /** Порог зарядки для уведомления, % */
+    fun ruleChargeThreshold(context: Context): Int =
+        readInt(context, KEY_RULE_CHARGE_THRESHOLD, 90).coerceIn(0, 100)
+    fun setRuleChargeThreshold(context: Context, value: Int) =
+        writeInt(context, KEY_RULE_CHARGE_THRESHOLD, value.coerceIn(0, 100))
+
+    /** Температура профиля «Игры», °C */
+    fun profileGameTemp(context: Context): Int =
+        readInt(context, KEY_PROFILE_GAME_TEMP, 42).coerceIn(0, 100)
+    fun setProfileGameTemp(context: Context, value: Int) =
+        writeInt(context, KEY_PROFILE_GAME_TEMP, value.coerceIn(0, 100))
+
+    /** Температура профиля «Ночь», °C */
+    fun profileNightTemp(context: Context): Int =
+        readInt(context, KEY_PROFILE_NIGHT_TEMP, 38).coerceIn(0, 100)
+    fun setProfileNightTemp(context: Context, value: Int) =
+        writeInt(context, KEY_PROFILE_NIGHT_TEMP, value.coerceIn(0, 100))
+
+    /** Температура профиля «Экран», °C */
+    fun profileScreenTemp(context: Context): Int =
+        readInt(context, KEY_PROFILE_SCREEN_TEMP, 40).coerceIn(0, 100)
+    fun setProfileScreenTemp(context: Context, value: Int) =
+        writeInt(context, KEY_PROFILE_SCREEN_TEMP, value.coerceIn(0, 100))
+
+    /* ---------- дашборд ---------- */
+
+    /** Админский флаг: дашборд включен. */
+    fun dashboardEnabled(context: Context): Boolean =
+        readBool(context, KEY_DASHBOARD_ENABLED, true)
+    fun setDashboardEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_DASHBOARD_ENABLED, value)
+
+    /** Админский флаг: показывать погоду. */
+    fun dashboardShowWeather(context: Context): Boolean =
+        readBool(context, KEY_DASHBOARD_SHOW_WEATHER, true)
+    fun setDashboardShowWeather(context: Context, value: Boolean) =
+        writeBool(context, KEY_DASHBOARD_SHOW_WEATHER, value)
+
+    /** Админский флаг: показывать шаги. */
+    fun dashboardShowSteps(context: Context): Boolean =
+        readBool(context, KEY_DASHBOARD_SHOW_STEPS, true)
+    fun setDashboardShowSteps(context: Context, value: Boolean) =
+        writeBool(context, KEY_DASHBOARD_SHOW_STEPS, value)
+
+    /** Админский флаг: показывать инструменты. */
+    fun dashboardShowTools(context: Context): Boolean =
+        readBool(context, KEY_DASHBOARD_SHOW_TOOLS, true)
+    fun setDashboardShowTools(context: Context, value: Boolean) =
+        writeBool(context, KEY_DASHBOARD_SHOW_TOOLS, value)
 }

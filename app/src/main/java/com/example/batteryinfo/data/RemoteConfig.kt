@@ -239,6 +239,19 @@ object RemoteConfig {
         put("ai_diag_days", AppSettings.aiDiagDays(context))
         put("ai_data_commands_enabled", AppSettings.aiDataCommandsEnabled(context))
         put("ai_context_samples", AppSettings.aiContextSamples(context))
+        put("widget_enabled", AppSettings.widgetEnabled(context))
+        put("weekly_report_enabled", AppSettings.weeklyReportEnabled(context))
+        put("rules_enabled", AppSettings.rulesEnabled(context))
+        put("rule_temp_threshold", AppSettings.ruleTempThreshold(context))
+        put("rule_low_threshold", AppSettings.ruleLowThreshold(context))
+        put("rule_charge_threshold", AppSettings.ruleChargeThreshold(context))
+        put("profile_game_temp", AppSettings.profileGameTemp(context))
+        put("profile_night_temp", AppSettings.profileNightTemp(context))
+        put("profile_screen_temp", AppSettings.profileScreenTemp(context))
+        put("dashboard_enabled", AppSettings.dashboardEnabled(context))
+        put("dashboard_show_weather", AppSettings.dashboardShowWeather(context))
+        put("dashboard_show_steps", AppSettings.dashboardShowSteps(context))
+        put("dashboard_show_tools", AppSettings.dashboardShowTools(context))
         put("updated_at", System.currentTimeMillis())
     }
 
@@ -376,6 +389,45 @@ object RemoteConfig {
         }
         if (config.has("ai_context_samples")) {
             AppSettings.setAiContextSamples(context, config.intValue("ai_context_samples", 40))
+        }
+        if (config.has("widget_enabled")) {
+            AppSettings.setWidgetEnabled(context, config.boolValue("widget_enabled", true))
+        }
+        if (config.has("weekly_report_enabled")) {
+            AppSettings.setWeeklyReportEnabled(context, config.boolValue("weekly_report_enabled", true))
+        }
+        if (config.has("rules_enabled")) {
+            AppSettings.setRulesEnabled(context, config.boolValue("rules_enabled", true))
+        }
+        if (config.has("rule_temp_threshold")) {
+            AppSettings.setRuleTempThreshold(context, config.intValue("rule_temp_threshold", 40))
+        }
+        if (config.has("rule_low_threshold")) {
+            AppSettings.setRuleLowThreshold(context, config.intValue("rule_low_threshold", 15))
+        }
+        if (config.has("rule_charge_threshold")) {
+            AppSettings.setRuleChargeThreshold(context, config.intValue("rule_charge_threshold", 90))
+        }
+        if (config.has("profile_game_temp")) {
+            AppSettings.setProfileGameTemp(context, config.intValue("profile_game_temp", 42))
+        }
+        if (config.has("profile_night_temp")) {
+            AppSettings.setProfileNightTemp(context, config.intValue("profile_night_temp", 38))
+        }
+        if (config.has("profile_screen_temp")) {
+            AppSettings.setProfileScreenTemp(context, config.intValue("profile_screen_temp", 40))
+        }
+        if (config.has("dashboard_enabled")) {
+            AppSettings.setDashboardEnabled(context, config.boolValue("dashboard_enabled", true))
+        }
+        if (config.has("dashboard_show_weather")) {
+            AppSettings.setDashboardShowWeather(context, config.boolValue("dashboard_show_weather", true))
+        }
+        if (config.has("dashboard_show_steps")) {
+            AppSettings.setDashboardShowSteps(context, config.boolValue("dashboard_show_steps", true))
+        }
+        if (config.has("dashboard_show_tools")) {
+            AppSettings.setDashboardShowTools(context, config.boolValue("dashboard_show_tools", true))
         }
     }
 

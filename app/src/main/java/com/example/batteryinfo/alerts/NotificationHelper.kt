@@ -42,6 +42,12 @@ object NotificationHelper {
     private const val ID_WIFI_BACK = 1007
     private const val ID_THERMAL = 1008
     private const val ID_NIGHT = 1009
+    private const val ID_RULE_TEMP = 1010
+    private const val ID_RULE_LOW = 1011
+    private const val ID_RULE_CHARGE = 1012
+    private const val KEY_RULE_TEMP = "rule_temp"
+    private const val KEY_RULE_LOW = "rule_low"
+    private const val KEY_RULE_CHARGE = "rule_charge"
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -133,6 +139,41 @@ object NotificationHelper {
         }
         checkNightCharge(context, info)
         checkChargeAlarm(context, info)
+        if (AppSettings.rulesEnabled(context)) checkRules(context, info)
+    }
+
+    /** Пользовательские правила: пороги берутся из админского конфига. */
+    private fun checkRules(context: Context, info: BatteryInfo) {
+        val tempThreshold = AppSettings.ruleTempThreshold(context)
+        if (info.temperature > tempThreshold) {
+            notifyOnce(
+                context,
+                KEY_RULE_TEMP,
+                ID_RULE_TEMP,
+                context.getString(R.string.rule_temp_title),
+                context.getString(R.string.rule_temp_text, info.temperature.toInt(), tempThreshold)
+            )
+        }
+        val lowThreshold = AppSettings.ruleLowThreshold(context)
+        if (info.level < lowThreshold && !info.isCharging) {
+            notifyOnce(
+                context,
+                KEY_RULE_LOW,
+                ID_RULE_LOW,
+                context.getString(R.string.rule_low_title),
+                context.getString(R.string.rule_low_text, info.level, lowThreshold)
+            )
+        }
+        val chargeThreshold = AppSettings.ruleChargeThreshold(context)
+        if (info.isCharging && info.level >= chargeThreshold) {
+            notifyOnce(
+                context,
+                KEY_RULE_CHARGE,
+                ID_RULE_CHARGE,
+                context.getString(R.string.rule_charge_title),
+                context.getString(R.string.rule_charge_text, info.level)
+            )
+        }
     }
 
     /** «Разбуди, когда зарядится»: один раз за сессию зарядки. */

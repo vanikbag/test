@@ -515,9 +515,41 @@
     <string name="notif_wifi_back_text">Ինտերնետը կրկին հասանելի է։</string>
     <string name="notif_wifi_channel_name">Ցանցի մոնիտորինգ</string>
     <string name="notif_wifi_channel_description">Ծանուցումներ ինտերնետի կորստի և վերականգնման մասին։</string>
+
+    <!-- Կանոններ -->
+    <string name="rule_temp_title">Բարձր ջերմաստիճան</string>
+    <string name="rule_temp_text">%1$d °C — շեմից բարձր՝ %2$d °C</string>
+    <string name="rule_low_title">Ցածր լիցք</string>
+    <string name="rule_low_text">Մնացել է %1$d%% (շեմը՝ %2$d%%)</string>
+    <string name="rule_charge_title">Մարտկոցը լիցքավորված է</string>
+    <string name="rule_charge_text">Լիցքը՝ %1$d%% — կարելի է անջատել</string>
+    <string name="share_weekly_report">Կիսվել շաբաթվա հաշվետվությամբ</string>
+    <string name="share_weekly_failed">Չհաջողվեց կազմել հաշվետվությունը</string>
     <!-- Phase 3: AI diagnostics -->
+    <!-- Phase 4: widget, rules, dashboard -->
+    <string name="widget_enabled">Վիդջետը միացված է</string>
+    <string name="widget_disabled">Վիդջետն անջատված է</string>
+    <string name="widget_level">Մակարդակ</string>
+    <string name="widget_temperature">Ջերմաստիճան</string>
+    <string name="widget_forecast">Մինչև %1$s</string>
+    <string name="widget_forecast_one">%1$d րոպե</string>
+    <string name="widget_forecast_two">%1$d ժ %2$d րոպե</string>
+    <string name="widget_eta_full">Լրիվ</string>
+
+    <string name="rule_temp_threshold">Ջերմաստիճանի շեմ, °C</string>
+    <string name="rule_low_threshold">Ցածր լիցքի շեմ, %</string>
+    <string name="rule_charge_threshold">Լիցքավորման շեմ, %</string>
+    <string name="profile_game">Խաղեր</string>
+    <string name="profile_night">Գիշեր</string>
+    <string name="profile_screen">Էկրան</string>
+
+    <string name="dashboard_enabled">Դաշբորդի involuci</string>
+    <string name="dashboard_show_weather">Ցպտիւղու pogov?</string>
+    <string name="dashboard_show_steps">Ցպտիւղու steps</string>
+    <string name="dashboard_show_tools">Ցպտիւղու tools</string>
     <string name="ai_diag_enabled">ԱԻ ախտորոշումը միացված է</string>
     <string name="ai_diag_days">Օրեր ախտորոշման համար</string>
     <string name="ai_context_samples">Նմուշների քանակը հուշման մեջ</string>
     <string name="ai_data_commands_enabled">ԱԻ հրամաններ սարքի տվյալներով</string>
+    <string name="weather_sunny">Արևոտ</string>
 </resources>

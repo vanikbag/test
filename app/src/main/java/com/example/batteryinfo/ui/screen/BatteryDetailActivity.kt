@@ -121,6 +121,20 @@ class BatteryDetailActivity : BaseActivity() {
             }
         }
 
+        // Phase 4: недельный отчёт-инфографика
+        if (AppSettings.weeklyReportEnabled(this)) {
+            content.addView(Button(this).apply {
+                text = getString(R.string.share_weekly_report)
+                textSize = 14f
+                setTextColor(0xFFFFFFFF.toInt())
+                backgroundTintList = ColorStateList.valueOf(palette.accentAlt)
+                setOnClickListener { shareWeeklyReport() }
+            }, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply { topMargin = dp(8) })
+        }
+
         content.addView(TextView(this).apply {
             text = descriptionFor(metric)
             textSize = 14f
@@ -210,6 +224,121 @@ class BatteryDetailActivity : BaseActivity() {
         value.toFloat(),
         resources.displayMetrics
     ).toInt()
+
+    // ---------------------------------------------------------------- недельный отчёт
+
+    private fun shareWeeklyReport() {
+        try {
+            val bitmap = buildWeeklyBitmap()
+            val dir = java.io.File(cacheDir, "reports").apply { mkdirs() }
+            val file = java.io.File(dir, "battery_weekly.png")
+            java.io.FileOutputStream(file).use { out ->
+                bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
+            }
+            val uri = androidx.core.content.FileProvider.getUriForFile(
+                this, "$packageName.fileprovider", file
+            )
+            val share = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                type = "image/png"
+                putExtra(android.content.Intent.EXTRA_STREAM, uri)
+                addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
+            startActivity(
+                android.content.Intent.createChooser(share, getString(R.string.share_weekly_report))
+            )
+        } catch (_: Exception) {
+            android.widget.Toast.makeText(
+                this, getString(R.string.share_weekly_failed), android.widget.Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
+    /** Инфографика за неделю: рисуется вручную на Canvas, без внешних библиотек. */
+    private fun buildWeeklyBitmap(): android.graphics.Bitmap {
+        val width = 1080
+        val height = 1350
+        val bitmap = android.graphics.Bitmap.createBitmap(
+            width, height, android.graphics.Bitmap.Config.ARGB_8888
+        )
+        val canvas = android.graphics.Canvas(bitmap)
+        canvas.drawColor(android.graphics.Color.parseColor("#0F1115"))
+
+        val samples = BatteryHistory.getLastDays(this, 7)
+        val stats = BatteryHistory.getStats(this, 7)
+        val accent = android.graphics.Color.parseColor("#3FB950")
+        val text = android.graphics.Color.parseColor("#E6E9EF")
+        val dim = android.graphics.Color.parseColor("#98A2B3")
+
+        val title = android.graphics.Paint().apply {
+            color = text; textSize = 64f; isAntiAlias = true; isFakeBoldText = true
+        }
+        val label = android.graphics.Paint().apply {
+            color = dim; textSize = 36f; isAntiAlias = true
+        }
+        val big = android.graphics.Paint().apply {
+            color = accent; textSize = 160f; isAntiAlias = true; isFakeBoldText = true
+        }
+        val line = android.graphics.Paint().apply {
+            color = accent
+            strokeWidth = 8f
+            isAntiAlias = true
+            style = android.graphics.Paint.Style.STROKE
+        }
+        val grid = android.graphics.Paint().apply {
+            color = android.graphics.Color.parseColor("#262B36"); strokeWidth = 3f
+        }
+
+        canvas.drawText("BatteryInfo", 80f, 140f, title)
+        canvas.drawText(
+            java.text.SimpleDateFormat("dd.MM.yyyy", java.util.Locale.getDefault())
+                .format(java.util.Date()),
+            80f, 200f, label
+        )
+
+        val level = samples.lastOrNull()?.level ?: 0
+        canvas.drawText("$level%", 80f, 420f, big)
+        canvas.drawText(getString(R.string.widget_level), 80f, 480f, label)
+
+        val left = 80f
+        val top = 560f
+        val right = width - 80f
+        val bottom = 980f
+        for (i in 0..4) {
+            val y = top + (bottom - top) * i / 4f
+            canvas.drawLine(left, y, right, y, grid)
+        }
+        if (samples.size >= 2) {
+            val start = samples.first().time
+            val span = (samples.last().time - start).coerceAtLeast(1L)
+            val path = android.graphics.Path()
+            samples.forEachIndexed { index, sample ->
+                val x = left + (right - left) * ((sample.time - start).toFloat() / span)
+                val y = bottom - (bottom - top) * (sample.level / 100f)
+                if (index == 0) path.moveTo(x, y) else path.lineTo(x, y)
+            }
+            canvas.drawPath(path, line)
+        } else {
+            canvas.drawText(getString(R.string.chart_not_enough), left, (top + bottom) / 2, label)
+        }
+
+        var y = 1080f
+        if (stats != null) {
+            canvas.drawText(
+                "${getString(R.string.widget_temperature)}: " +
+                    "${stats.minTemperature.toInt()}–${stats.maxTemperature.toInt()} °C",
+                80f, y, label
+            )
+            y += 60f
+            canvas.drawText(
+                String.format(
+                    java.util.Locale.getDefault(), "%.1f%%/h", stats.avgPercentPerHour
+                ),
+                80f, y, label
+            )
+        }
+        canvas.drawText("vanikbag.github.io/test", 80f, 1290f, label)
+        return bitmap
+    }
 
     private fun computeAnomalies(context: Context, days: Int): String {
         val samples = BatteryHistory.getLastDays(context, days)

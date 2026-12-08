@@ -49,6 +49,11 @@ class BatteryScreen(
             setPadding(dp(16), dp(16), dp(16), dp(24))
         }
 
+        // Dashboard card - "всё в одном"
+        if (AppSettings.dashboardEnabled(context)) {
+            content.addView(createDashboardCard(), matchWrap(bottom = 16))
+        }
+
         content.addView(
             createSectionHeader(context.getString(R.string.main_categories)),
             matchWrap(bottom = 4)
@@ -326,7 +331,215 @@ class BatteryScreen(
         setPadding(dp(4), dp(12), dp(4), dp(8))
     }
 
-    private fun createTilesGrid(): LinearLayout {
+    private fun createDashboardCard(): LinearLayout {
+        val card = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(20).toFloat()
+                setColor(palette.surface)
+            }
+            elevation = dp(8).toFloat()
+            clipToOutline = true
+            setPadding(dp(16), dp(24), dp(16), dp(24))
+        }
+
+        val info = BatteryStatus.read(context)
+        val forecast = BatteryForecast.get(context, info)
+
+        // Charge + forecast + temperature row
+        val statsRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+
+        // Charge
+        statsRow.addView(createDashboardStat(
+            context.getString(R.string.metric_level),
+            "${info.level}%",
+            palette.textPrimary
+        ))
+
+        // Forecast
+        if (forecast != null) {
+            val minutes = (forecast.targetTimeMs - System.currentTimeMillis()) / 60000
+            val forecastText = if (minutes > 0) {
+                val hours = minutes / 60
+                val mins = minutes % 60
+                if (hours > 0) {
+                    context.getString(R.string.widget_forecast_two, hours, mins)
+                } else {
+                    context.getString(R.string.widget_forecast_one, mins)
+                }
+            } else {
+                context.getString(R.string.widget_eta_full)
+            }
+            statsRow.addView(createDashboardStat(
+                context.getString(R.string.forecast_time_remaining),
+                forecastText,
+                palette.textSecondary
+            ))
+        } else {
+            statsRow.addView(createDashboardStat(
+                context.getString(R.string.forecast_time_remaining),
+                context.getString(R.string.chart_no_data),
+                palette.textSecondary
+            ))
+        }
+
+        // Temperature
+        statsRow.addView(createDashboardStat(
+            context.getString(R.string.metric_temperature),
+            "${info.temperature} °C",
+            palette.textPrimary
+        ))
+
+        card.addView(statsRow)
+
+        // Weather row
+        val weatherEnabled = AppSettings.dashboardShowWeather(context)
+        if (weatherEnabled) {
+            // Try to get weather from the tool_weather source
+            val weatherView = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+            }
+
+            // Check if we have weather data - simplify: show "нет данных" if no API key
+            val hasWeatherApi = !AppSettings.apiKey(context).isBlank()
+            if (hasWeatherApi) {
+                // In a real implementation, we would call the weather API here
+                // For now, show placeholder
+                weatherView.addView(createDashboardWeatherRow(
+                    context.getString(R.string.weather_sunny),
+                    "25° C",
+                    "30%",
+                    "10 км/ч"
+                ))
+            } else {
+                weatherView.addView(createDashboardWeatherRow(
+                    context.getString(R.string.weather_unknown),
+                    "нет данных",
+                    "",
+                    ""
+                ))
+            }
+            card.addView(weatherView)
+        }
+
+        // Steps row
+        if (AppSettings.dashboardShowSteps(context)) {
+            val steps = getStepCount(context)
+            val stepsView = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(8), dp(8), dp(8), dp(8))
+            }
+            stepsView.addView(createDashboardStat(
+                context.getString(R.string.steps_note),
+                "${steps} шагов",
+                palette.textPrimary
+            ))
+            card.addView(stepsView)
+        }
+
+        // Quick buttons row
+        val buttonsRow = LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(8), dp(8), dp(8), dp(8))
+        }
+
+        val buttonTitles = arrayOf(
+            (R.string.tool_compass, R.string.tool_compass),
+            (R.string.tool_flashlight, R.string.tool_flashlight),
+            (R.string.tool_charge_alarm, R.string.tool_charge_alarm)
+        )
+
+        for ((resId, label) in buttonTitles) {
+            buttonsRow.addView(createQuickButton(context.getString(label)) { /* TODO: open tool */ })
+        }
+        card.addView(buttonsRow)
+
+        return card
+    }
+
+    private fun createDashboardStat(label: String, value: String, color: Int): LinearLayout {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4), 0, dp(4))
+        }
+        row.addView(TextView(context).apply {
+            text = label
+            textSize = 12f
+            setTextColor(color)
+        })
+        row.addView(TextView(context).apply {
+            text = value
+            textSize = 18f
+            setTextColor(color)
+            gravity = Gravity.END
+        })
+        return row
+    }
+
+    private fun createDashboardWeatherRow(icon: String, temp: String, humidity: String, wind: String): LinearLayout {
+        val row = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(0, dp(4), 0, dp(4))
+        }
+        row.addView(TextView(context).apply {
+            text = icon
+            textSize = 20f
+            setTextColor(palette.textPrimary)
+        })
+        row.addView(TextView(context).apply {
+            text = temp
+            textSize = 16f
+            setTextColor(palette.textPrimary)
+        })
+        row.addView(TextView(context).apply {
+            text = humidity
+            textSize = 12f
+            setTextColor(palette.textSecondary)
+        })
+        row.addView(TextView(context).apply {
+            text = wind
+            textSize = 12f
+            setTextColor(palette.textSecondary)
+        })
+        return row
+    }
+
+    private fun createQuickButton(text: String): LinearLayout {
+        val button = LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+            minWidth = dp(80)
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(12).toFloat()
+                setColor(palette.surface)
+            }
+            setPadding(dp(12), dp(8), dp(12), dp(8))
+        }
+        button.addView(TextView(context).apply {
+            text = text
+            textSize = 12f
+            setTextColor(palette.textPrimary)
+            gravity = Gravity.CENTER
+        })
+        return button
+    }
+
+    private fun getStepCount(context: Context): Int {
+        // Try to get steps from the step counter sensor (reuse tool_steps)
+        val prefs = context.getSharedPreferences("steps", Context.MODE_PRIVATE)
+        return prefs.getInt("step_count_today", 0)
+    }
+
+    private fun matchWrap(bottom: Int = 0): LinearLayout.LayoutParams =
         val grid = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
         }

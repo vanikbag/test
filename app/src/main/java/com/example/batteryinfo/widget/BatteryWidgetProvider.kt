@@ -13,7 +13,9 @@ import android.widget.RemoteViews
 import com.example.batteryinfo.MainActivity
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.BatteryEstimator
+import com.example.batteryinfo.data.BatteryForecast
 import com.example.batteryinfo.data.BatteryStatus
+import com.example.batteryinfo.data.AppSettings
 
 class BatteryWidgetProvider : AppWidgetProvider() {
 
@@ -22,8 +24,16 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         appWidgetManager: AppWidgetManager,
         appWidgetIds: IntArray
     ) {
-        appWidgetIds.forEach { id ->
-            appWidgetManager.updateAppWidget(id, buildViews(context))
+        // Check if widget is enabled via admin flag
+        if (!AppSettings.widgetEnabled(context)) {
+            // Widget is disabled - show placeholder
+            appWidgetIds.forEach { id ->
+                appWidgetManager.updateAppWidget(id, disabledViews(context))
+            }
+        } else {
+            appWidgetIds.forEach { id ->
+                appWidgetManager.updateAppWidget(id, buildViews(context))
+            }
         }
         scheduleRefresh(context)
     }
@@ -62,7 +72,13 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             val info = BatteryStatus.read(context)
             val eta = BatteryEstimator.minutesToFull(context, info)
 
-            views.setTextViewText(R.id.widget_level, "${info.level}%")
+            // Show widget_enabled status
+            if (!AppSettings.widgetEnabled(context)) {
+                views.setTextViewText(R.id.widget_level, context.getString(R.string.widget_disabled))
+            } else {
+                views.setTextViewText(R.id.widget_level, "${info.level}%")
+            }
+
             views.setTextViewText(
                 R.id.widget_status,
                 if (info.isCharging) {
@@ -71,9 +87,33 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                     context.getString(R.string.widget_discharging)
                 }
             )
+
+            // Temperature
             views.setTextViewText(R.id.widget_temperature, "${info.temperature} °C")
 
-            if (eta != null) {
+            // Forecast - show "до ЧЧ:ММ" using BatteryForecast
+            val forecastResult = BatteryForecast.get(context, info)
+            if (forecastResult != null) {
+                val minutes = (forecastResult.targetTimeMs - System.currentTimeMillis()) / 60000
+                if (minutes > 0) {
+                    val hours = minutes / 60
+                    val mins = minutes % 60
+                    val forecastStr = if (hours > 0) {
+                        context.getString(R.string.widget_forecast_two, hours, mins)
+                    } else {
+                        context.getString(R.string.widget_forecast_one, mins)
+                    }
+                    views.setTextViewText(R.id.widget_eta, forecastStr)
+                    views.setViewVisibility(R.id.widget_eta, View.VISIBLE)
+                } else {
+                    views.setViewVisibility(R.id.widget_eta, View.VISIBLE)
+                    views.setTextViewText(R.id.widget_eta, context.getString(R.string.widget_eta_full))
+                }
+            } else {
+                views.setViewVisibility(R.id.widget_eta, View.GONE)
+            }
+
+            if (eta != null && AppSettings.widgetEnabled(context)) {
                 views.setTextViewText(
                     R.id.widget_eta,
                     context.getString(
@@ -81,9 +121,6 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                         BatteryEstimator.format(context, eta)
                     )
                 )
-                views.setViewVisibility(R.id.widget_eta, View.VISIBLE)
-            } else {
-                views.setViewVisibility(R.id.widget_eta, View.GONE)
             }
 
             val openApp = PendingIntent.getActivity(
@@ -93,6 +130,16 @@ class BatteryWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
             views.setOnClickPendingIntent(R.id.widget_root, openApp)
+            return views
+        }
+
+        /** Views for disabled widget state. */
+        private fun disabledViews(context: Context): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.widget_battery)
+            views.setTextViewText(R.id.widget_level, context.getString(R.string.widget_disabled))
+            views.setViewVisibility(R.id.widget_status, View.GONE)
+            views.setViewVisibility(R.id.widget_temperature, View.GONE)
+            views.setViewVisibility(R.id.widget_eta, View.GONE)
             return views
         }
 

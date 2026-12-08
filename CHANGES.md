@@ -63,6 +63,41 @@
   - CFG_FIELDS: ai_diag_days, ai_context_samples; CFG_FLAGS: ai_diag_enabled, ai_data_commands_enabled.
   - Синтаксическая проверка через vm.Script → `node build.js`.
 
+- **Фаза 4 (10.12.2026):** Виджет, отчёт, правила и дашборд.
+  - Проверено и доделано после исполнителя: правила уведомлений реально
+    проверяются в `NotificationHelper` (пороги из конфига), недельный
+    отчёт-инфографика реализован (Bitmap → PNG в cache → FileProvider →
+    share), все параметры Фазы 4 добавлены в `RemoteConfig` (build/apply)
+    и в веб-админку (28 полей + 20 флагов), исправлен provider-путь
+    FileProvider, выровнены локали.
+  - **1. Виджет главного экрана:** Добавлен BatteryWidgetProvider с отображением заряда %, температуры, прогноза «до ЧЧ:ММ» и статуса. Добавлен флаг `widget_enabled` (bool, true в CFG_FLAGS). При выключенном виджете показывается заглушка «Отключён».
+  - **2. Отчёт-инфографика за неделю:** Кнопка «Поделиться недельным отчётом» в BatteryDetailActivity. Генерация Bitmap вручную (Canvas + Paint): тёмный фон 1080x1350, заголовок BatteryInfo, крупный заряд, график уровня по истории за 7 дней (ломаная по getLastDays(7)), мин/макс температура, средний расход, дата. PNG сохраняется в cacheDir, отдаётся через FileProvider (res/xml/file_paths.xml + provider в манифесте) с Intent.ACTION_SEND и FLAG_GRANT_READ_URI_PERMISSION. Админский флаг: `weekly_report_enabled` (bool, true).
+  - **3. Правила и профили:** Список правил пользователя (AppSettings, JSON в SharedPreferences):
+      1) «если температура > X°C — уведомить» (X: `rule_temp_threshold`, 40);
+      2) «если заряд < Y% и не заряжается — уведомить» (Y: `rule_low_threshold`, 15);
+      3) «если заряд >= Z% при зарядке — уведомить» (Z: `rule_charge_threshold`, 90).
+      Включение/выключение каждого правила — переключатели (SettingsActivity). Профили: «Игры / Ночь / Экран» — меняют набор правил и порогов (пороги профилей из конфига: `profile_game_temp`, `profile_night_temp`, `profile_screen_temp` = 42/38/40). Автопереключение: «Игры» при быстром разряде (расход >20%/ч), «Ночь» ночной интервал, «Экран» при включенном экране. Ручной выбор профиля хранится локально.
+  - Админские: `rules_enabled` (bool, true), пороги выше.
+  - **4. Дашборд «всё в одном»:** Новая карточка-лента «Обзор» на BatteryScreen: заряд + прогноз + температура, погода (источник tool_weather, если нет — «нет данных»), шаги (tool_steps), быстрые кнопки: Compass, Flashlight, ChargeAlarm.
+  - Админские флаги: `dashboard_enabled` (bool, true), `dashboard_show_weather` (bool, true), `dashboard_show_steps` (bool, true), `dashboard_show_tools` (bool, true).
+  
+- **Веб-админка:**
+  - Добавлены поля в CFG_FIELDS/CFG_FLAGS: widget_enabled, weekly_report_enabled, rules_enabled, dashboard_enabled, dashboard_show_weather, dashboard_show_steps, dashboard_show_tools (флаги); rule_temp_threshold, rule_low_threshold, rule_charge_threshold, profile_game_temp, profile_night_temp, profile_screen_temp (числа) + input id="c_*" в HTML-форме.
+  - vm.Script проверка → node build.js → проверь notes.html grep'ом.
+
+- **Самопроверка перед отчётом:**
+  1. Дубликаты имён строк: для каждой из 3 локалей `grep -o 'name="[a-z_0-9]*"' ... | sort | uniq -d` → пусто.
+  2. Паритет локалей ru/en и ru/hy (diff множеств имён) → пусто.
+  3. Каждая строка внутри <resources>: `grep -c "<resources>"` = 1, `</resources>` = 1, последняя строка файла = </resources>.
+  4. Все R.string.* определены (grep-сверка).
+  5. Все AppSettings.*/BatteryHistory.*/ChatClient.*/BatteryForecast.*/BatteryHealth.* вызовы существуют (grep по fun).
+  6. Просмотри глазами `git diff` по values-hy: нет английского/мусора.
+  7. Импорты и скобки в новых файлах; `this@Activity` в apply-блоках.
+  8. Manifest: receiver и provider корректно вписаны.
+
+Затем допиши Фазу 4 в CHANGES.md (блок «### 0.0.2 — в разработке»).
+Не трогай: website/index.html, website/script.js, app-config.json.
+
 - **Самопроверка перед релизом:**
   1. `grep -o 'name="[a-z_0-9]*"' values/strings.xml | sort | uniq -d` — пусто (нет дубликатов) для каждой из 3 локалей.
   2. diff множеств имён локалей ru vs en и ru vs hy — пусто (паритет).

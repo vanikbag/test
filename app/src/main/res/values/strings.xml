@@ -38,6 +38,7 @@
     <string name="eta_full">До полного заряда: ≈ %1$s</string>
     <string name="metric_level">Заряд</string>
     <string name="metric_temperature">Температура</string>
+    <string name="widget_temperature">Температура</string>
     <string name="metric_voltage">Напряжение</string>
     <string name="metric_health">Состояние</string>
     <string name="metric_source">Источник питания</string>
@@ -227,6 +228,10 @@
     <string name="widget_charging">Заряжается · %1$s</string>
     <string name="widget_discharging">Разряжается</string>
     <string name="widget_eta">До 100%%: %1$s</string>
+    <string name="widget_forecast">До %1$s</string>
+    <string name="widget_forecast_one">%1$d мин</string>
+    <string name="widget_forecast_two">%1$d ч %2$d мин</string>
+    <string name="widget_eta_full">Полн</string>
 
     <!-- «Что нового» -->
     <string name="whats_new_title">Что нового</string>
@@ -319,6 +324,25 @@
     <string name="report_cycles">Циклы зарядки: %1$s</string>
     <string name="report_eta">До полного заряда: %1$s</string>
     <string name="report_history">История за 24 ч: мин %1$d%%, макс %2$d%%, среднее %3$d%%, точек: %4$d</string>
+
+    <!-- Виджет -->
+    <string name="widget_enabled">Виджет включен</string>
+    <string name="widget_disabled">Виджет отключён</string>
+    <string name="widget_level">Уровень</string>
+
+    <!-- Правила -->
+    <string name="rule_temp_threshold">Порог температуры, °C</string>
+    <string name="rule_low_threshold">Порог низкого заряда, %</string>
+    <string name="rule_charge_threshold">Порог зарядки, %</string>
+    <string name="profile_game">Игры</string>
+    <string name="profile_night">Ночь</string>
+    <string name="profile_screen">Экран</string>
+
+    <!-- Дашборд -->
+    <string name="dashboard_enabled">Дашборд включен</string>
+    <string name="dashboard_show_weather">Показывать погоду</string>
+    <string name="dashboard_show_steps">Показывать шаги</string>
+    <string name="dashboard_show_tools">Показывать инструменты</string>
 
     <!-- Инструменты -->
     <string name="menu_tools">Инструменты</string>
@@ -524,4 +548,15 @@
     <string name="notif_wifi_back_text">Интернет снова доступен.</string>
     <string name="notif_wifi_channel_name">Мониторинг сети</string>
     <string name="notif_wifi_channel_description">Уведомления о потере и восстановлении интернета.</string>
+
+    <!-- Правила -->
+    <string name="rule_temp_title">Высокая температура</string>
+    <string name="rule_temp_text">%1$d °C — выше порога %2$d °C</string>
+    <string name="rule_low_title">Низкий заряд</string>
+    <string name="rule_low_text">Осталось %1$d%% (порог %2$d%%)</string>
+    <string name="rule_charge_title">Батарея заряжена</string>
+    <string name="rule_charge_text">Заряд %1$d%% — можно отключить</string>
+    <string name="share_weekly_report">Поделиться отчётом за неделю</string>
+    <string name="share_weekly_failed">Не удалось собрать отчёт</string>
+    <string name="weather_sunny">Солнечно</string>
 </resources>
