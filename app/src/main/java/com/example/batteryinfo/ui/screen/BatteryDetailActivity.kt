@@ -1,5 +1,6 @@
 package com.example.batteryinfo.ui.screen
 
+import android.content.Context
 import android.graphics.Typeface
 import android.content.res.ColorStateList
 import android.os.Bundle
@@ -148,10 +149,13 @@ class BatteryDetailActivity : BaseActivity() {
                 setTextColor(0xFFFFFFFF.toInt())
                 backgroundTintList = ColorStateList.valueOf(palette.accent)
                 setOnClickListener {
-                    val stats = BatteryHistory.getStats(this, diagDays)
-                    val health = BatteryHealth.evaluate(this)
-                    val forecast = BatteryForecast.get(this, BatteryStatus.read(this))
-                    val anomalies = computeAnomalies(this, diagDays)
+                    val stats = BatteryHistory.getStats(this@BatteryDetailActivity, diagDays)
+                    val health = BatteryHealth.evaluate(this@BatteryDetailActivity)
+                    val forecast = BatteryForecast.get(
+                        this@BatteryDetailActivity,
+                        BatteryStatus.read(this@BatteryDetailActivity)
+                    )
+                    val anomalies = computeAnomalies(this@BatteryDetailActivity, diagDays)
                     val prompt = buildDiagnosticPrompt(stats, health, forecast, anomalies)
                     AskAi.openChat(this@BatteryDetailActivity, prompt)
                 }
