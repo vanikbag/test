@@ -216,7 +216,8 @@
     <string name="notif_channel_description">Ցածր լիցք և գերտաքացում</string>
     <string name="notif_low_title">Ցածր լիցք</string>
     <string name="notif_low_text">Մնացել է %1$d%%։ Միացրե՛ք լիցքավորիչը։</string>
-    <string name="notif_hot_title">Մարտկոցը գերտաքանում է</string>
+    <string name="notif_thermal_title">Ծերածում potentially</string>
+    <string name="notif_thermal_text">Ծerezum ~%1$d վ器եկ potentially 45°C</string>
     <string name="notif_hot_text">Ջերմաստիճանը՝ %1$s °C։ Անջատե՛ք լիցքավորիչը կամ փակե՛ք ծանր հավելվածները։</string>
 
     <!-- Widget -->
@@ -287,6 +288,9 @@
     <string name="detail_desc_current">Հոսանքի ուժը միլիամպերով՝ դրական լիցքավորման ժամանակ, բացասական՝ լիցքաթափման։ Թռիչքները հնարավոր են ծանրաբեռնվածության դեպքում։</string>
     <string name="detail_desc_cycles">Լրիվ լիցքավորման-լիցքաթափման ցիկլերի քանակը, եթե սարքը հաղորդում է այն։ Շատ հեռախոսներում այս ցուցանիշը հասանելի չէ։</string>
     <string name="warn_overheat">Մարտկոցը գերտաքանում է՝ %1$s °C</string>
+    <string name="notif_hot_title">Մարտկոցը գերտաքանում է</string>
+    <string name="notif_night_title">Լիցքը՝ %1$d%% — կարելի է անջատել լիցքավորումից</string>
+    <string name="notif_night_text">Գիշերային լիցքի հսկողություն՝ սահմանված սահմանաչափը լրացել է։</string>
     <string name="warn_low_battery">Ցածր լիցք՝ %1$d%%</string>
     <string name="warn_health">Մարտկոցի վիճակը՝ %1$s</string>
     <string name="ask_ai">Հարցնել AI-ին</string>
@@ -431,6 +435,23 @@
     <string name="schedule_to">Մուգ թեմայի ավարտի ժամը (0–23)</string>
     <string name="schedule_invalid">Մուտքագրե՛ք ժամը 0-ից 23</string>
 
+    <!-- Phase 2: forecast, thermal, night charge, SOH -->
+    <string name="soh_health">Health: %1$d%% (%2$s)</string>
+    <string name="soh_good">Good condition</string>
+    <string name="soh_replace">Replacement recommended</string>
+    <string name="soh_tips">Tips: keep charge between 20-80%, avoid heat</string>
+    <string name="night_charge_enabled">Լիցքoverncontrol</string>
+    <string name="night_charge_limit">Ռestruct charge, %</string>
+    <string name="night_start">Night start hour</string>
+    <string name="night_end">Night end hour</string>
+    <string name="forecast_time_remaining">До %1$s</string>
+    <string name="forecast_full">Լք(%1$s)</string>
+    <string name="thermal_forecast">Ծովտեստ ~%1$d վ器եկ què overlapping 45°C</string>
+    <string name="night_charge_notif">Charge reached %1$d%% - can disable</string>
+    <string name="soh_health">Health: %1$d%%</string>
+    <string name="soh_good">Good condition</string>
+    <string name="soh_replace">Replacement recommended</string>
+    <string name="soh_tips">Tips: keep charge between 20-80%, avoid heat</string>
     <!-- 1.9.0: նոր ինտերֆեյս և ադմին վահանակ -->
     <string name="main_categories">Կատեգորիաներ</string>
     <string name="section_battery">Մարտկոց</string>

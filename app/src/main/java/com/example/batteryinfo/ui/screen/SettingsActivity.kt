@@ -207,6 +207,53 @@ class SettingsActivity : BaseActivity() {
             if (enabled) WifiMonitor.start(this) else WifiMonitor.stop()
             recreate()
         }
+        addRow(
+            notificationsCard,
+            getString(R.string.night_charge_enabled),
+            onOff(AppSettings.nightChargeEnabled(this))
+        ) {
+            AppSettings.setNightChargeUser(this, !AppSettings.nightChargeUser(this))
+            recreate()
+        }
+        addRow(
+            notificationsCard,
+            getString(R.string.night_charge_limit),
+            getString(R.string.value_percent, AppSettings.nightChargeLimit(this))
+        ) {
+            showNumberDialog(
+                getString(R.string.night_charge_limit),
+                AppSettings.nightChargeLimit(this).toString()
+            ) { value ->
+                AppSettings.setNightChargeLimit(this, value.toInt())
+                recreate()
+            }
+        }
+        addRow(
+            notificationsCard,
+            getString(R.string.night_start),
+            AppSettings.nightStart(this)
+        ) {
+            showNumberDialog(
+                getString(R.string.night_start),
+                AppSettings.nightStart(this).replace(":", ""),
+            ) { value ->
+                AppSettings.setNightStart(this, value.padStart(5, "0").substring(0, 5))
+                recreate()
+            }
+        }
+        addRow(
+            notificationsCard,
+            getString(R.string.night_end),
+            AppSettings.nightEnd(this)
+        ) {
+            showNumberDialog(
+                getString(R.string.night_end),
+                AppSettings.nightEnd(this).replace(":", ""),
+            ) { value ->
+                AppSettings.setNightEnd(this, value.padStart(5, "0").substring(0, 5))
+                recreate()
+            }
+        }
         content.addView(notificationsCard, matchWrap(bottom = 8))
 
         addSection(content, getString(R.string.section_ai))

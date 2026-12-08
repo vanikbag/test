@@ -30,6 +30,7 @@ object NotificationHelper {
     private const val KEY_NOTIFIED_80 = "notified_80"
     private const val KEY_NOTIFIED_100 = "notified_100"
     private const val KEY_ALARM_DONE = "charge_alarm_done"
+    private const val KEY_NIGHT_DONE = "night_charge_done"
     private const val COOLDOWN_MS = 30 * 60 * 1000L
     private const val INTERVAL_MS = 15 * 60 * 1000L
     private const val ID_LOW = 1001
@@ -39,6 +40,8 @@ object NotificationHelper {
     private const val ID_ALARM = 1005
     private const val ID_WIFI_LOST = 1006
     private const val ID_WIFI_BACK = 1007
+    private const val ID_THERMAL = 1008
+    private const val ID_NIGHT = 1009
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -114,9 +117,21 @@ object NotificationHelper {
                 context.getString(R.string.notif_hot_text, info.temperature)
             )
         }
+        if (AppSettings.thermalForecastEnabled(context)) {
+            val minutes = ThermalForecast.check(context, info)
+            if (minutes != null) {
+                post(
+                    context,
+                    ID_THERMAL,
+                    context.getString(R.string.notif_thermal_title),
+                    context.getString(R.string.notif_thermal_text, minutes)
+                )
+            }
+        }
         if (AppSettings.chargeRemindersEnabled(context)) {
             checkChargingReminder(context, info)
         }
+        checkNightCharge(context, info)
         checkChargeAlarm(context, info)
     }
 
@@ -180,6 +195,52 @@ object NotificationHelper {
             )
             if (posted) prefs.edit().putBoolean(KEY_NOTIFIED_100, true).apply()
         }
+    }
+
+    /** Ночной контроль: один раз за ночь при достижении лимита заряда. */
+    private fun checkNightCharge(context: Context, info: BatteryInfo) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!AppSettings.nightChargeEnabled(context) || !isNight(context)) {
+            // Ночь закончилась или функция выключена — сбрасываем состояние.
+            prefs.edit().remove(KEY_NIGHT_DONE).apply()
+            return
+        }
+        if (!info.isCharging) return
+
+        val limit = AppSettings.nightChargeLimit(context).coerceIn(1, 100)
+        if (info.level < limit) return
+        if (prefs.getBoolean(KEY_NIGHT_DONE, false)) return
+
+        val posted = post(
+            context,
+            ID_NIGHT,
+            context.getString(R.string.notif_night_title, info.level),
+            context.getString(R.string.notif_night_text)
+        )
+        if (posted) prefs.edit().putBoolean(KEY_NIGHT_DONE, true).apply()
+    }
+
+    /** Ночной интервал из конфига; корректно обрабатывает переход через полночь. */
+    private fun isNight(context: Context): Boolean {
+        val start = parseMinutes(AppSettings.nightStart(context), 22 * 60)
+        val end = parseMinutes(AppSettings.nightEnd(context), 7 * 60)
+        val calendar = java.util.Calendar.getInstance()
+        val nowMinutes = calendar.get(java.util.Calendar.HOUR_OF_DAY) * 60 +
+                calendar.get(java.util.Calendar.MINUTE)
+        return when {
+            start == end -> true
+            start < end -> nowMinutes in start until end
+            else -> nowMinutes >= start || nowMinutes < end
+        }
+    }
+
+    private fun parseMinutes(value: String, default: Int): Int {
+        val parts = value.trim().split(":")
+        if (parts.size != 2) return default
+        val hour = parts[0].toIntOrNull() ?: return default
+        val minute = parts[1].toIntOrNull() ?: return default
+        if (hour !in 0..23 || minute !in 0..59) return default
+        return hour * 60 + minute
     }
 
     private fun notifyOnce(

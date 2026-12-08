@@ -35,6 +35,18 @@ object AppSettings {
     private const val KEY_WIFI_MONITOR_USER = "wifi_monitor_user"
     private const val KEY_WIFI_PING_INTERVAL = "wifi_ping_interval_min"
 
+    private const val KEY_FORECAST_ENABLED = "forecast_enabled"
+    private const val KEY_FORECAST_HOURS = "forecast_hours"
+    private const val KEY_THERMAL_FORECAST_ENABLED = "thermal_forecast_enabled"
+    private const val KEY_THERMAL_WINDOW_MIN = "thermal_window_min"
+    private const val KEY_THERMAL_WARN_MINUTES = "thermal_warn_minutes"
+    private const val KEY_NIGHT_CHARGE_DEFAULT = "night_charge_enabled"
+    private const val KEY_NIGHT_CHARGE_USER = "night_charge_user"
+    private const val KEY_NIGHT_CHARGE_LIMIT = "night_charge_limit"
+    private const val KEY_NIGHT_START = "night_start"
+    private const val KEY_NIGHT_END = "night_end"
+    private const val KEY_SOH_ENABLED = "soh_enabled"
+
     private fun read(context: Context, key: String, defaultValue: String = ""): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(key, defaultValue) ?: defaultValue
@@ -229,4 +241,69 @@ object AppSettings {
         readInt(context, KEY_WIFI_PING_INTERVAL, 5).coerceIn(1, 1440)
     fun setWifiPingIntervalMin(context: Context, value: Int) =
         writeInt(context, KEY_WIFI_PING_INTERVAL, value)
+
+    /* ---------- прогноз времени работы (админские параметры) ---------- */
+
+    fun forecastEnabled(context: Context): Boolean =
+        readBool(context, KEY_FORECAST_ENABLED, true)
+    fun setForecastEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_FORECAST_ENABLED, value)
+
+    fun forecastHours(context: Context): Int =
+        readInt(context, KEY_FORECAST_HOURS, 6).coerceIn(1, 72)
+    fun setForecastHours(context: Context, value: Int) =
+        writeInt(context, KEY_FORECAST_HOURS, value)
+
+    /* ---------- тепловой прогноз (админские параметры) ---------- */
+
+    fun thermalForecastEnabled(context: Context): Boolean =
+        readBool(context, KEY_THERMAL_FORECAST_ENABLED, true)
+    fun setThermalForecastEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_THERMAL_FORECAST_ENABLED, value)
+
+    fun thermalWindowMin(context: Context): Int =
+        readInt(context, KEY_THERMAL_WINDOW_MIN, 30).coerceIn(5, 240)
+    fun setThermalWindowMin(context: Context, value: Int) =
+        writeInt(context, KEY_THERMAL_WINDOW_MIN, value)
+
+    fun thermalWarnMinutes(context: Context): Int =
+        readInt(context, KEY_THERMAL_WARN_MINUTES, 20).coerceIn(1, 180)
+    fun setThermalWarnMinutes(context: Context, value: Int) =
+        writeInt(context, KEY_THERMAL_WARN_MINUTES, value)
+
+    /* ---------- ночная зарядка ---------- */
+
+    /** Админский флаг: функция доступна на устройстве. */
+    fun nightChargeDefault(context: Context): Boolean =
+        readBool(context, KEY_NIGHT_CHARGE_DEFAULT, false)
+    fun setNightChargeDefault(context: Context, value: Boolean) =
+        writeBool(context, KEY_NIGHT_CHARGE_DEFAULT, value)
+
+    /** Личный переключатель; по умолчанию повторяет админский флаг. */
+    fun nightChargeUser(context: Context): Boolean =
+        readBool(context, KEY_NIGHT_CHARGE_USER, nightChargeDefault(context))
+    fun setNightChargeUser(context: Context, value: Boolean) =
+        writeBool(context, KEY_NIGHT_CHARGE_USER, value)
+
+    /** Работает, только если включены и админский флаг, и личный переключатель. */
+    fun nightChargeEnabled(context: Context): Boolean =
+        nightChargeDefault(context) && nightChargeUser(context)
+
+    fun nightChargeLimit(context: Context): Int =
+        readInt(context, KEY_NIGHT_CHARGE_LIMIT, 80).coerceIn(1, 100)
+    fun setNightChargeLimit(context: Context, value: Int) =
+        writeInt(context, KEY_NIGHT_CHARGE_LIMIT, value)
+
+    fun nightStart(context: Context): String = read(context, KEY_NIGHT_START, "22:00")
+    fun setNightStart(context: Context, value: String) = write(context, KEY_NIGHT_START, value)
+
+    fun nightEnd(context: Context): String = read(context, KEY_NIGHT_END, "07:00")
+    fun setNightEnd(context: Context, value: String) = write(context, KEY_NIGHT_END, value)
+
+    /* ---------- тест здоровья батареи (SOH) ---------- */
+
+    fun sohEnabled(context: Context): Boolean =
+        readBool(context, KEY_SOH_ENABLED, true)
+    fun setSohEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_SOH_ENABLED, value)
 }

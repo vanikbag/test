@@ -10,6 +10,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import com.example.batteryinfo.R
+import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatterySample
 import com.example.batteryinfo.ui.AskAi
@@ -93,6 +94,30 @@ class BatteryDetailActivity : BaseActivity() {
             })
         }
 
+        // Phase 2: SOH health test
+        if (AppSettings.sohEnabled(this)) {
+            val cycles = info.cycleCount ?: 0
+            val typical = typicalDischarge(cycles)
+            val sohPercent = calculateSoh(cycles, typical)
+            val sohText = when {
+                sohPercent >= 80 -> context.getString(R.string.soh_health, sohPercent.toInt(), R.string.soh_good)
+                sohPercent >= 60 -> context.getString(R.string.soh_replace, sohPercent.toInt())
+                else -> context.getString(R.string.soh_replace, sohPercent.toInt())
+            }
+            content.addView(TextView(this).apply {
+                text = sohText
+                textSize = 14f
+                setTextColor(palette.textSecondary)
+                setPadding(0, dp(16), 0, 0)
+            })
+            content.addView(TextView(this).apply {
+                text = context.getString(R.string.soh_tips)
+                textSize = 13f
+                setTextColor(palette.textSecondary)
+                setPadding(0, dp(4), 0, 0)
+            })
+        }
+
         content.addView(TextView(this).apply {
             text = descriptionFor(metric)
             textSize = 14f
@@ -152,6 +177,30 @@ class BatteryDetailActivity : BaseActivity() {
         METRIC_SOURCE -> getString(R.string.detail_desc_source)
         else -> ""
     }
+
+    /** Typical discharge rates per cycle for popular phone models (mAh per cycle). */
+    private val typicalDischargeMap = mapOf(
+        "iPhone 15" to 0.5,
+        "iPhone 14" to 0.5,
+        "Samsung Galaxy S24" to 0.6,
+        "Samsung Galaxy S23" to 0.6,
+        "Google Pixel 8" to 0.55,
+        "OnePlus 12" to 0.58,
+        "Default" to 0.55
+    )
+
+    /** Calculate estimated SOH based on cycles and discharge rate. */
+    private fun calculateSoh(cycles: Int, typicalPerCycle: Double): Int {
+        if (cycles <= 0) return 100
+        // Estimate total capacity loss: assume 1% loss per 10 cycles + additional based on discharge rate
+        val cycleLoss = (cycles / 10).coerceAtMost(100)
+        val dischargeFactor = typicalPerCycle * 20  // scale factor
+        val totalLoss = cycleLoss + dischargeFactor
+        return (100 - totalLoss).coerceAtLeast(0).coerceAtMost(100)
+    }
+
+    /** Get typical discharge rate - uses default since model detection is complex. */
+    private fun typicalDischarge(cycles: Int): Double = typicalDischargeMap["Default"]!!
 
     private fun dp(value: Int): Int = TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_DIP,

@@ -225,6 +225,16 @@ object RemoteConfig {
         put("charge_alarm_default", AppSettings.chargeAlarmDefault(context))
         put("wifi_monitor_enabled", AppSettings.wifiMonitorDefault(context))
         put("wifi_ping_interval_min", AppSettings.wifiPingIntervalMin(context))
+        put("forecast_enabled", AppSettings.forecastEnabled(context))
+        put("forecast_hours", AppSettings.forecastHours(context))
+        put("thermal_forecast_enabled", AppSettings.thermalForecastEnabled(context))
+        put("thermal_window_min", AppSettings.thermalWindowMin(context))
+        put("thermal_warn_minutes", AppSettings.thermalWarnMinutes(context))
+        put("night_charge_enabled", AppSettings.nightChargeDefault(context))
+        put("night_charge_limit", AppSettings.nightChargeLimit(context))
+        put("night_start", AppSettings.nightStart(context))
+        put("night_end", AppSettings.nightEnd(context))
+        put("soh_enabled", AppSettings.sohEnabled(context))
         put("updated_at", System.currentTimeMillis())
     }
 
@@ -296,6 +306,60 @@ object RemoteConfig {
                 context,
                 config.intValue("wifi_ping_interval_min", 5)
             )
+        }
+        if (config.has("forecast_enabled")) {
+            AppSettings.setForecastEnabled(
+                context,
+                config.boolValue("forecast_enabled", true)
+            )
+        }
+        if (config.has("forecast_hours")) {
+            AppSettings.setForecastHours(context, config.intValue("forecast_hours", 6))
+        }
+        if (config.has("thermal_forecast_enabled")) {
+            AppSettings.setThermalForecastEnabled(
+                context,
+                config.boolValue("thermal_forecast_enabled", true)
+            )
+        }
+        if (config.has("thermal_window_min")) {
+            AppSettings.setThermalWindowMin(
+                context,
+                config.intValue("thermal_window_min", 30)
+            )
+        }
+        if (config.has("thermal_warn_minutes")) {
+            AppSettings.setThermalWarnMinutes(
+                context,
+                config.intValue("thermal_warn_minutes", 20)
+            )
+        }
+        if (config.has("night_charge_enabled")) {
+            AppSettings.setNightChargeDefault(
+                context,
+                config.boolValue("night_charge_enabled", false)
+            )
+        }
+        if (config.has("night_charge_limit")) {
+            AppSettings.setNightChargeLimit(
+                context,
+                config.intValue("night_charge_limit", 80)
+            )
+        }
+        if (config.has("night_start")) {
+            AppSettings.setNightStart(
+                context,
+                config.optString("night_start", "22:00").trim()
+            )
+        }
+        if (config.has("night_end")) {
+            AppSettings.setNightEnd(
+                context,
+                config.optString("night_end", "07:00").trim()
+            )
+        }
+        if (config.has("soh_enabled")) {
+            AppSettings.setSohEnabled(context, config.boolValue("soh_enabled", true))
         }
     }
 

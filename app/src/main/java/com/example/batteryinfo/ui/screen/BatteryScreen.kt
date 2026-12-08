@@ -16,6 +16,7 @@ import android.widget.TextView
 import com.example.batteryinfo.BuildConfig
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.BatteryEstimator
+import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.AskAi
@@ -35,6 +36,7 @@ class BatteryScreen(
     private val gaugeView = BatteryGaugeView(context)
     private val statusView = TextView(context)
     private val etaView = TextView(context)
+    private val forecastView = TextView(context)
     private val warningCard = LinearLayout(context)
     private val warningText = TextView(context)
 
@@ -103,6 +105,36 @@ class BatteryScreen(
         } else {
             etaView.text = ""
             etaView.visibility = View.GONE
+        }
+
+        // Phase 2: forecast time remaining
+        if (AppSettings.forecastEnabled(context)) {
+            val hours = AppSettings.forecastHours(context)
+            if (info.isCharging) {
+                forecastView.text = context.getString(
+                    R.string.forecast_full,
+                    context.resources.configuration.locales.first().let { loc ->
+                        String.format(loc, "%02d:%02d", hours / 60, hours % 60)
+                    }
+                )
+                forecastView.visibility = View.VISIBLE
+            } else {
+                val samples = BatteryHistory.getLast24h(context)
+                val forecastHours = calculateForecastHours(samples, hours * 60 * 60 * 1000L)
+                if (forecastHours > 0) {
+                    val minutes = forecastHours / 60
+                    val hoursRem = forecastHours - minutes * 60
+                    forecastView.text = context.getString(
+                        R.string.forecast_time_remaining,
+                        String.format("%02d:%02d", hoursRem, minutes)
+                    )
+                    forecastView.visibility = View.VISIBLE
+                } else {
+                    forecastView.visibility = View.GONE
+                }
+            }
+        } else {
+            forecastView.visibility = View.GONE
         }
 
         valueViews["level"]?.text = "${info.level}%"
@@ -203,6 +235,14 @@ class BatteryScreen(
             visibility = View.GONE
         }
         card.addView(etaView)
+
+        forecastView.apply {
+            textSize = 12f
+            setTextColor(palette.textSecondary)
+            gravity = Gravity.CENTER
+            setPadding(0, dp(4), 0, 0)
+        }
+        card.addView(forecastView)
 
         return card
     }
@@ -397,6 +437,36 @@ class BatteryScreen(
         ).apply {
             bottomMargin = dp(bottom)
         }
+
+    /** Calculate remaining hours based on discharge rate from history. */
+    private fun calculateForecastHours(samples: List<BatterySample>, windowMs: Long): Int {
+        if (samples.size < 2) return 0
+        val now = System.currentTimeMillis()
+        // Get samples from the last `windowMs` that were discharging
+        val recent = samples.filter { it.time >= now - windowMs && it.status != BatteryHistory.STATUS_CHARGING }
+            .sortedBy { it.time }
+        if (recent.size < 2) return 0
+        // Calculate discharge rate using consecutive samples
+        var totalDrained = 0f
+        var totalHours = 0f
+        for (i in 1 until recent.size) {
+            val previous = recent[i - 1]
+            val current = recent[i]
+            val hours = (current.time - previous.time).toDouble() / 3_600_000.0
+            if (hours <= 0) continue
+            if (current.level < previous.level) {
+                totalDrained += (previous.level - current.level).toFloat()
+                totalHours += hours
+            }
+        }
+        if (totalHours <= 0f) return 0
+        val avgDrainPerHour = totalDrained / totalHours
+        if (avgDrainPerHour <= 0) return 0
+        // Use the most recent sample's level as the starting point
+        val lastSample = recent.last()
+        val hoursLeft = lastSample.level / avgDrainPerHour
+        return hoursLeft.coerceIn(0, 24).toInt()
+    }
 
     private fun dp(value: Int): Int = TypedValue.applyDimension(
         TypedValue.COMPLEX_UNIT_DIP,

@@ -217,7 +217,11 @@
     <string name="notif_low_title">Низкий заряд</string>
     <string name="notif_low_text">Осталось %1$d%%. Подключите зарядное устройство.</string>
     <string name="notif_hot_title">Батарея перегревается</string>
-    <string name="notif_hot_text">Температура %1$s °C. Отключите зарядку или закройте тяжёлые приложения.</string>
+    <string name="notif_hot_text">Температура %1$s °C. Отключите зарядку или закройте тяжёкие приложения.</string>
+    <string name="notif_night_title">Заряд %1$d%% — можно отключить от сети</string>
+    <string name="notif_night_text">Ночной контроль заряда: достигнут заданный лимит.</string>
+    <string name="notif_thermal_title">Возможен перегрев</string>
+    <string name="notif_thermal_text">Через ~%1$d минут возможен перегрев</string>
 
     <!-- Виджет -->
     <string name="widget_charging">Заряжается · %1$s</string>
@@ -430,6 +434,26 @@
     <string name="schedule_from">Час начала тёмной темы (0–23)</string>
     <string name="schedule_to">Час окончания тёмной темы (0–23)</string>
     <string name="schedule_invalid">Введите час от 0 до 23</string>
+
+    <string name="night_charge_enabled">Ночной контроль заряда</string>
+    <string name="night_charge_limit">Лимит заряда, %</string>
+    <string name="night_start">Начало ночи, час</string>
+    <string name="night_end">Конец ночи, час</string>
+
+    <string name="soh_health">Состояние здоровья: %1$d%% (%2$s)</string>
+    <string name="soh_good">Батарея в хорошем состоянии</string>
+    <string name="soh_replace">Рекомендуется замена батареи</string>
+    <string name="soh_tips">Советы: держите заряд между 20–80 %, избегайте сильного перегрева</string>
+
+    <!-- Phase 2: forecast, thermal, night charge, SOH -->
+    <string name="forecast_time_remaining">Хватит до %1$s</string>
+    <string name="forecast_full">Полон %1$s</string>
+    <string name="thermal_forecast">Через ~%1$d минут возможен перегрев</string>
+    <string name="night_charge_notif">Заряд достиг %1$d%% — можно отключить</string>
+    <string name="soh_health">Состояние здоровья: %1$d%%</string>
+    <string name="soh_good">Батарея в хорошем состоянии</string>
+    <string name="soh_replace">Рекомендуется замена батареи</string>
+    <string name="soh_tips">Советы: держите заряд между 20–80 %, избегайте сильного перегрева</string>
 
     <!-- 1.9.0: новый интерфейс и админка -->
     <string name="main_categories">Категории</string>
