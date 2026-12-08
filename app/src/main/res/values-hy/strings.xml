@@ -515,9 +515,9 @@
     <string name="notif_wifi_back_text">Ինտերնետը կրկին հասանելի է։</string>
     <string name="notif_wifi_channel_name">Ցանցի մոնիտորինգ</string>
     <string name="notif_wifi_channel_description">Ծանուցումներ ինտերնետի կորստի և վերականգնման մասին։</string>
-</resources>
     <!-- Phase 3: AI diagnostics -->
     <string name="ai_diag_enabled">ԱԻ ախտորոշումը միացված է</string>
     <string name="ai_diag_days">Օրեր ախտորոշման համար</string>
     <string name="ai_context_samples">Նմուշների քանակը հուշման մեջ</string>
     <string name="ai_data_commands_enabled">ԱԻ հրամաններ սարքի տվյալներով</string>
+</resources>
