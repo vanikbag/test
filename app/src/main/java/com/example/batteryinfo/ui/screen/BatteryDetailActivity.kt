@@ -235,9 +235,7 @@ class BatteryDetailActivity : BaseActivity() {
             java.io.FileOutputStream(file).use { out ->
                 bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, out)
             }
-            val uri = androidx.core.content.FileProvider.getUriForFile(
-                this, "$packageName.fileprovider", file
-            )
+            val uri = android.net.Uri.parse("content://$packageName.fileprovider/battery_weekly.png")
             val share = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                 type = "image/png"
                 putExtra(android.content.Intent.EXTRA_STREAM, uri)

@@ -49,6 +49,7 @@ object AppSettings {
     private const val KEY_AI_DIAG_ENABLED = "ai_diag_enabled"
     private const val KEY_AI_DIAG_DAYS = "ai_diag_days"
     private const val KEY_AI_DATA_COMMANDS_ENABLED = "ai_data_commands_enabled"
+    private const val KEY_AI_CONTEXT_SAMPLES = "ai_context_samples"
     private const val KEY_WIDGET_ENABLED = "widget_enabled"
     private const val KEY_WEEKLY_REPORT_ENABLED = "weekly_report_enabled"
     private const val KEY_RULES_ENABLED = "rules_enabled"

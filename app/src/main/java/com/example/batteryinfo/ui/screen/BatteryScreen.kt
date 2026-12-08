@@ -19,6 +19,7 @@ import com.example.batteryinfo.data.BatteryEstimator
 import com.example.batteryinfo.data.BatteryForecast
 import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryInfo
+import com.example.batteryinfo.data.BatteryStatus
 import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.theme.AppPalette
@@ -451,14 +452,14 @@ class BatteryScreen(
             setPadding(dp(8), dp(8), dp(8), dp(8))
         }
 
-        val buttonTitles = arrayOf(
-            (R.string.tool_compass, R.string.tool_compass),
-            (R.string.tool_flashlight, R.string.tool_flashlight),
-            (R.string.tool_charge_alarm, R.string.tool_charge_alarm)
+        val buttonTitles = listOf(
+            R.string.tool_compass,
+            R.string.tool_flashlight,
+            R.string.tool_charge_alarm
         )
 
-        for ((resId, label) in buttonTitles) {
-            buttonsRow.addView(createQuickButton(context.getString(label)) { /* TODO: open tool */ })
+        buttonTitles.forEach { label ->
+            buttonsRow.addView(createQuickButton(context.getString(label)))
         }
         card.addView(buttonsRow)
 
@@ -512,11 +513,11 @@ class BatteryScreen(
         return row
     }
 
-    private fun createQuickButton(text: String): LinearLayout {
+    private fun createQuickButton(label: String): LinearLayout {
         val button = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            minWidth = dp(80)
+            minimumWidth = dp(80)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(12).toFloat()
@@ -525,7 +526,7 @@ class BatteryScreen(
             setPadding(dp(12), dp(8), dp(12), dp(8))
         }
         button.addView(TextView(context).apply {
-            text = text
+            text = label
             textSize = 12f
             setTextColor(palette.textPrimary)
             gravity = Gravity.CENTER
@@ -540,6 +541,14 @@ class BatteryScreen(
     }
 
     private fun matchWrap(bottom: Int = 0): LinearLayout.LayoutParams =
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            LinearLayout.LayoutParams.WRAP_CONTENT
+        ).apply {
+            bottomMargin = dp(bottom)
+        }
+
+    private fun createDashboardGrid(): LinearLayout {
         val grid = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
         }
