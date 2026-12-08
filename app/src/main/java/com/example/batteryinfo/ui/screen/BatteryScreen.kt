@@ -540,15 +540,7 @@ class BatteryScreen(
         return prefs.getInt("step_count_today", 0)
     }
 
-    private fun matchWrap(bottom: Int = 0): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            bottomMargin = dp(bottom)
-        }
-
-    private fun createDashboardGrid(): LinearLayout {
+    private fun createTilesGrid(): LinearLayout {
         val grid = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
         }
