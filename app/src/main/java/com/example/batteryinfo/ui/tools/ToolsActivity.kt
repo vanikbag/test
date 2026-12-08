@@ -13,6 +13,7 @@ import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import com.example.batteryinfo.R
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
@@ -90,6 +91,17 @@ class ToolsActivity : BaseActivity() {
             REQUEST_STEPS -> if (granted) showSteps()
             REQUEST_MIC -> if (granted) showVoiceRecorder()
             REQUEST_LOCATION -> if (granted) showWeather()
+            REQUEST_CAMERA -> {
+                if (granted) {
+                    showFlashlight()
+                } else {
+                    Toast.makeText(
+                        this,
+                        getString(R.string.flashlight_permission),
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
+            }
         }
     }
 
@@ -164,7 +176,9 @@ class ToolsActivity : BaseActivity() {
                 getString(R.string.tool_password) to { showPasswordGenerator() },
                 getString(R.string.tool_notes) to { showNotes() },
                 getString(R.string.tool_calculator) to { showCalculator() },
-                getString(R.string.tool_shopping) to { showShoppingList() }
+                getString(R.string.tool_shopping) to { showShoppingList() },
+                getString(R.string.tool_flashlight) to { showFlashlight() },
+                getString(R.string.tool_charge_alarm) to { showChargeAlarm() }
             )
         ),
         ToolGroup(
@@ -325,6 +339,7 @@ class ToolsActivity : BaseActivity() {
         const val REQUEST_MIC = 21
         const val REQUEST_RESTORE = 22
         const val REQUEST_LOCATION = 23
+        const val REQUEST_CAMERA = 24
 
         private const val MODE_HUB = 0
         private const val MODE_GROUP = 1

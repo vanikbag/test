@@ -14,6 +14,7 @@ import android.view.MenuItem
 import android.widget.FrameLayout
 import android.widget.TextView
 import com.example.batteryinfo.alerts.NotificationHelper
+import com.example.batteryinfo.alerts.WifiMonitor
 import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.data.BatteryStateMonitor
@@ -79,6 +80,7 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
 
         NotificationHelper.createChannel(this)
         NotificationHelper.scheduleChecks(this)
+        if (AppSettings.wifiMonitorEnabled(this)) WifiMonitor.start(this)
         requestNotificationPermission()
 
         showWhatsNewIfNeeded {

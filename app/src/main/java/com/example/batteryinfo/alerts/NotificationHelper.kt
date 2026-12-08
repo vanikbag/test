@@ -18,6 +18,8 @@ import com.example.batteryinfo.data.BatteryInfo
 
 object NotificationHelper {
     const val CHANNEL_ID = "battery_alerts"
+    const val CHANNEL_ALARM_ID = "charge_alarm"
+    const val CHANNEL_WIFI_ID = "wifi_monitor"
     const val ACTION_CHECK_ALERTS = "com.example.batteryinfo.action.CHECK_ALERTS"
     const val LOW_LEVEL = 15
     const val HIGH_TEMPERATURE = 45f
@@ -27,15 +29,20 @@ object NotificationHelper {
     private const val KEY_LAST_HOT = "last_hot"
     private const val KEY_NOTIFIED_80 = "notified_80"
     private const val KEY_NOTIFIED_100 = "notified_100"
+    private const val KEY_ALARM_DONE = "charge_alarm_done"
     private const val COOLDOWN_MS = 30 * 60 * 1000L
     private const val INTERVAL_MS = 15 * 60 * 1000L
     private const val ID_LOW = 1001
     private const val ID_HOT = 1002
     private const val ID_CHARGE_80 = 1003
     private const val ID_CHARGE_100 = 1004
+    private const val ID_ALARM = 1005
+    private const val ID_WIFI_LOST = 1006
+    private const val ID_WIFI_BACK = 1007
 
     fun createChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val manager = context.getSystemService(NotificationManager::class.java)
             val channel = NotificationChannel(
                 CHANNEL_ID,
                 context.getString(R.string.notif_channel_name),
@@ -43,8 +50,26 @@ object NotificationHelper {
             ).apply {
                 description = context.getString(R.string.notif_channel_description)
             }
-            context.getSystemService(NotificationManager::class.java)
-                ?.createNotificationChannel(channel)
+            manager?.createNotificationChannel(channel)
+
+            val alarmChannel = NotificationChannel(
+                CHANNEL_ALARM_ID,
+                context.getString(R.string.notif_alarm_channel_name),
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = context.getString(R.string.notif_alarm_channel_description)
+                enableVibration(true)
+            }
+            manager?.createNotificationChannel(alarmChannel)
+
+            val wifiChannel = NotificationChannel(
+                CHANNEL_WIFI_ID,
+                context.getString(R.string.notif_wifi_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = context.getString(R.string.notif_wifi_channel_description)
+            }
+            manager?.createNotificationChannel(wifiChannel)
         }
     }
 
@@ -92,6 +117,42 @@ object NotificationHelper {
         if (AppSettings.chargeRemindersEnabled(context)) {
             checkChargingReminder(context, info)
         }
+        checkChargeAlarm(context, info)
+    }
+
+    /** «Разбуди, когда зарядится»: один раз за сессию зарядки. */
+    private fun checkChargeAlarm(context: Context, info: BatteryInfo) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        if (!AppSettings.chargeAlarmEnabled(context) || !info.isCharging) {
+            prefs.edit().remove(KEY_ALARM_DONE).apply()
+            return
+        }
+        val target = AppSettings.chargeAlarmLevel(context).coerceIn(1, 100)
+        if (info.level >= target && !prefs.getBoolean(KEY_ALARM_DONE, false)) {
+            val posted = post(
+                context,
+                ID_ALARM,
+                context.getString(R.string.notif_alarm_title, info.level),
+                context.getString(R.string.notif_alarm_text),
+                CHANNEL_ALARM_ID
+            )
+            if (posted) prefs.edit().putBoolean(KEY_ALARM_DONE, true).apply()
+        }
+    }
+
+    /** Уведомление монитора сети: online = true — интернет вернулся. */
+    fun notifyWifi(context: Context, online: Boolean) {
+        post(
+            context,
+            if (online) ID_WIFI_BACK else ID_WIFI_LOST,
+            context.getString(
+                if (online) R.string.notif_wifi_back_title else R.string.notif_wifi_lost_title
+            ),
+            context.getString(
+                if (online) R.string.notif_wifi_back_text else R.string.notif_wifi_lost_text
+            ),
+            CHANNEL_WIFI_ID
+        )
     }
 
     /** Напоминание снять с зарядки на 80 % и 100 % (один раз за сессию зарядки). */
@@ -136,10 +197,16 @@ object NotificationHelper {
         }
     }
 
-    private fun post(context: Context, id: Int, title: String, text: String): Boolean {
+    private fun post(
+        context: Context,
+        id: Int,
+        title: String,
+        text: String,
+        channelId: String = CHANNEL_ID
+    ): Boolean {
         if (!canNotify(context)) return false
         val manager = context.getSystemService(NotificationManager::class.java) ?: return false
-        manager.notify(id, buildNotification(context, title, text))
+        manager.notify(id, buildNotification(context, title, text, channelId))
         return true
     }
 
@@ -149,11 +216,21 @@ object NotificationHelper {
                 PackageManager.PERMISSION_GRANTED
 
     @Suppress("DEPRECATION")
-    private fun buildNotification(context: Context, title: String, text: String): Notification {
+    private fun buildNotification(
+        context: Context,
+        title: String,
+        text: String,
+        channelId: String = CHANNEL_ID
+    ): Notification {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            Notification.Builder(context, CHANNEL_ID)
+            Notification.Builder(context, channelId)
         } else {
             Notification.Builder(context)
+        }
+        if (channelId == CHANNEL_ALARM_ID) {
+            builder.setPriority(Notification.PRIORITY_HIGH)
+                .setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE)
+                .setCategory(Notification.CATEGORY_ALARM)
         }
         val openApp = PendingIntent.getActivity(
             context,

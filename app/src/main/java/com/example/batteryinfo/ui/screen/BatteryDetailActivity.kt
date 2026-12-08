@@ -47,7 +47,7 @@ class BatteryDetailActivity : BaseActivity() {
             typeface = Typeface.create(Typeface.DEFAULT, Typeface.BOLD)
         })
 
-        val samples = BatteryHistory.load(this)
+        val samples = BatteryHistory.getLast24h(this)
         val chartData = if (metric in CHART_METRICS) {
             samples.map { it.time to sampleValue(it, metric) }
         } else {

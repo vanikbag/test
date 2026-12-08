@@ -25,6 +25,7 @@ import com.example.batteryinfo.R
 import com.example.batteryinfo.ai.AiProviders
 import com.example.batteryinfo.ai.ApiKeyGuides
 import com.example.batteryinfo.ai.ChatClient
+import com.example.batteryinfo.alerts.WifiMonitor
 import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.WhatsNew
@@ -91,6 +92,15 @@ class SettingsActivity : BaseActivity() {
             addRow(themeCard, getString(R.string.settings_schedule), scheduleLabel()) {
                 showScheduleDialog()
             }
+        }
+        addDivider(themeCard)
+        addRow(
+            themeCard,
+            getString(R.string.settings_theme_by_charge),
+            onOff(AppSettings.themeByCharge(this))
+        ) {
+            AppSettings.setThemeByCharge(this, !AppSettings.themeByCharge(this))
+            recreate()
         }
         content.addView(themeCard, matchWrap(bottom = 8))
 
@@ -184,6 +194,17 @@ class SettingsActivity : BaseActivity() {
                 this,
                 !AppSettings.chargeRemindersEnabled(this)
             )
+            recreate()
+        }
+        addDivider(notificationsCard)
+        addRow(
+            notificationsCard,
+            getString(R.string.settings_wifi_monitor),
+            onOff(AppSettings.wifiMonitorEnabled(this))
+        ) {
+            val enabled = !AppSettings.wifiMonitorEnabled(this)
+            AppSettings.setWifiMonitorEnabled(this, enabled)
+            if (enabled) WifiMonitor.start(this) else WifiMonitor.stop()
             recreate()
         }
         content.addView(notificationsCard, matchWrap(bottom = 8))

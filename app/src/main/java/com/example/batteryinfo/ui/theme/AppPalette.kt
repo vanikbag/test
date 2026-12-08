@@ -1,5 +1,9 @@
 package com.example.batteryinfo.ui.theme
 
+import android.content.Context
+import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.data.BatteryStatus
+
 data class AppPalette(
     val background: Int,
     val surface: Int,
@@ -36,4 +40,27 @@ fun appPalette(isDark: Boolean): AppPalette = if (isDark) {
         warning = 0xFFF59E0B.toInt(),
         danger = 0xFFEF4444.toInt()
     )
+}
+
+/**
+ * Палитра с учётом личной настройки «тема по заряду».
+ * Пороги (админские): зелёный от theme_green_min, жёлтый от theme_yellow_min,
+ * ниже — красный.
+ */
+fun appPalette(context: Context, isDark: Boolean): AppPalette {
+    val base = appPalette(isDark)
+    if (!AppSettings.themeByCharge(context)) return base
+    val level = BatteryStatus.read(context).level
+    if (level <= 0) return base
+    return base.copy(accent = chargeAccentColor(context, isDark, level))
+}
+
+fun chargeAccentColor(context: Context, isDark: Boolean, level: Int): Int {
+    val greenMin = AppSettings.themeGreenMin(context)
+    val yellowMin = AppSettings.themeYellowMin(context)
+    return when {
+        level >= greenMin -> if (isDark) 0xFF34D399.toInt() else 0xFF22C55E.toInt()
+        level >= yellowMin -> if (isDark) 0xFFFBBF24.toInt() else 0xFFF59E0B.toInt()
+        else -> if (isDark) 0xFFF87171.toInt() else 0xFFEF4444.toInt()
+    }
 }

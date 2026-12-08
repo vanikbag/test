@@ -22,9 +22,12 @@ fun ToolsActivity.exportBatteryCsv() {
     }
     val file = File(cacheDir, "battery_history.csv")
     file.writeText(buildString {
-        append("timestamp,level,temperature_c,voltage_mv\n")
+        append("timestamp,level,temperature_c,voltage_mv,status\n")
         samples.forEach { sample ->
-            append("${sample.time},${sample.level},${sample.temperature},${sample.voltage}\n")
+            append(
+                "${sample.time},${sample.level},${sample.temperature}," +
+                        "${sample.voltage},${sample.status}\n"
+            )
         }
     })
     shareFile(file, "text/csv")
@@ -79,6 +82,7 @@ private fun ToolsActivity.historyToJson(): JSONArray {
             put("l", sample.level)
             put("temp", sample.temperature.toDouble())
             put("v", sample.voltage)
+            put("s", sample.status)
         })
     }
     return array
@@ -107,10 +111,7 @@ fun ToolsActivity.restoreBackup(uri: Uri?) {
         )
         restorePrefs("battery_info_settings", root.optJSONObject("theme"))
         root.optJSONArray("history")?.let { array ->
-            getSharedPreferences("battery_history", Context.MODE_PRIVATE)
-                .edit()
-                .putString("samples", array.toString())
-                .apply()
+            BatteryHistory.restore(this, array)
         }
 
         Toast.makeText(this, getString(R.string.restore_done), Toast.LENGTH_SHORT).show()

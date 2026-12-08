@@ -8,7 +8,7 @@ object BatteryReport {
     fun build(context: Context): String {
         val info = BatteryStatus.read(context)
         val eta = BatteryEstimator.minutesToFull(context, info)
-        val samples = BatteryHistory.load(context)
+        val samples = BatteryHistory.getLast24h(context)
         val levels = samples.map { it.level }
 
         return buildString {

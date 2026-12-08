@@ -24,6 +24,17 @@ object AppSettings {
     private const val KEY_CHAT_GREETING = "chat_greeting"
     private const val KEY_BETA_UPDATES = "beta_updates"
 
+    private const val KEY_HISTORY_DAYS = "history_days"
+    private const val KEY_THEME_BY_CHARGE = "theme_by_charge"
+    private const val KEY_THEME_GREEN_MIN = "theme_green_min"
+    private const val KEY_THEME_YELLOW_MIN = "theme_yellow_min"
+    private const val KEY_CHARGE_ALARM_ENABLED = "charge_alarm_enabled"
+    private const val KEY_CHARGE_ALARM_LEVEL = "charge_alarm_level"
+    private const val KEY_CHARGE_ALARM_DEFAULT = "charge_alarm_default"
+    private const val KEY_WIFI_MONITOR_DEFAULT = "wifi_monitor_enabled"
+    private const val KEY_WIFI_MONITOR_USER = "wifi_monitor_user"
+    private const val KEY_WIFI_PING_INTERVAL = "wifi_ping_interval_min"
+
     private fun read(context: Context, key: String, defaultValue: String = ""): String =
         context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
             .getString(key, defaultValue) ?: defaultValue
@@ -164,4 +175,58 @@ object AppSettings {
         readBool(context, "notif_charge_reminders", true)
     fun setChargeRemindersEnabled(context: Context, value: Boolean) =
         writeBool(context, "notif_charge_reminders", value)
+
+    /* ---------- история батареи (админский параметр) ---------- */
+
+    fun historyDays(context: Context): Int = readInt(context, KEY_HISTORY_DAYS, 30)
+    fun setHistoryDays(context: Context, value: Int) =
+        writeInt(context, KEY_HISTORY_DAYS, value)
+
+    /* ---------- тема по уровню заряда ---------- */
+
+    fun themeByCharge(context: Context): Boolean =
+        readBool(context, KEY_THEME_BY_CHARGE, false)
+    fun setThemeByCharge(context: Context, value: Boolean) =
+        writeBool(context, KEY_THEME_BY_CHARGE, value)
+
+    fun themeGreenMin(context: Context): Int = readInt(context, KEY_THEME_GREEN_MIN, 60)
+    fun setThemeGreenMin(context: Context, value: Int) =
+        writeInt(context, KEY_THEME_GREEN_MIN, value)
+
+    fun themeYellowMin(context: Context): Int = readInt(context, KEY_THEME_YELLOW_MIN, 30)
+    fun setThemeYellowMin(context: Context, value: Int) =
+        writeInt(context, KEY_THEME_YELLOW_MIN, value)
+
+    /* ---------- будильник заряда ---------- */
+
+    fun chargeAlarmEnabled(context: Context): Boolean =
+        readBool(context, KEY_CHARGE_ALARM_ENABLED, false)
+    fun setChargeAlarmEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_CHARGE_ALARM_ENABLED, value)
+
+    fun chargeAlarmDefault(context: Context): Int = readInt(context, KEY_CHARGE_ALARM_DEFAULT, 80)
+    fun setChargeAlarmDefault(context: Context, value: Int) =
+        writeInt(context, KEY_CHARGE_ALARM_DEFAULT, value)
+
+    fun chargeAlarmLevel(context: Context): Int =
+        readInt(context, KEY_CHARGE_ALARM_LEVEL, chargeAlarmDefault(context))
+    fun setChargeAlarmLevel(context: Context, value: Int) =
+        writeInt(context, KEY_CHARGE_ALARM_LEVEL, value)
+
+    /* ---------- монитор Wi-Fi ---------- */
+
+    fun wifiMonitorDefault(context: Context): Boolean =
+        readBool(context, KEY_WIFI_MONITOR_DEFAULT, false)
+    fun setWifiMonitorDefault(context: Context, value: Boolean) =
+        writeBool(context, KEY_WIFI_MONITOR_DEFAULT, value)
+
+    fun wifiMonitorEnabled(context: Context): Boolean =
+        readBool(context, KEY_WIFI_MONITOR_USER, wifiMonitorDefault(context))
+    fun setWifiMonitorEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_WIFI_MONITOR_USER, value)
+
+    fun wifiPingIntervalMin(context: Context): Int =
+        readInt(context, KEY_WIFI_PING_INTERVAL, 5).coerceIn(1, 1440)
+    fun setWifiPingIntervalMin(context: Context, value: Int) =
+        writeInt(context, KEY_WIFI_PING_INTERVAL, value)
 }

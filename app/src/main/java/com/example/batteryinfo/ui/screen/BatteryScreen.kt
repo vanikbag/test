@@ -21,15 +21,16 @@ import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.appPalette
+import com.example.batteryinfo.ui.theme.chargeAccentColor
 import com.example.batteryinfo.ui.views.BatteryGaugeView
 
 class BatteryScreen(
     private val context: Context,
-    isDark: Boolean,
+    private val isDark: Boolean,
     private val onMetricClick: (String, String, String) -> Unit,
     private val onOpenCategory: (String) -> Unit
 ) {
-    private val palette: AppPalette = appPalette(isDark)
+    private val palette: AppPalette = appPalette(context, isDark)
     private val valueViews = mutableMapOf<String, TextView>()
     private val gaugeView = BatteryGaugeView(context)
     private val statusView = TextView(context)
@@ -79,6 +80,8 @@ class BatteryScreen(
         }
         gaugeView.accentColor = when {
             info.isCharging -> palette.accentAlt
+            AppSettings.themeByCharge(context) ->
+                chargeAccentColor(context, isDark, info.level)
             info.level <= 20 -> palette.danger
             info.level <= 50 -> palette.warning
             else -> palette.accent

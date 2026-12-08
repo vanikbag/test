@@ -461,4 +461,38 @@
     <string name="admin_config_publish_failed">Не удалось опубликовать: проверьте токен и права записи</string>
     <string name="admin_config_synced">Общий конфиг обновлён</string>
     <string name="admin_config_sync_failed">Не удалось скачать общий конфиг</string>
+
+    <!-- Фаза 1: тема по заряду, фонарик, будильник заряда, Wi-Fi -->
+    <string name="settings_theme_by_charge">Цветовая тема по заряду</string>
+    <string name="settings_wifi_monitor">Мониторинг сети (Wi-Fi)</string>
+    <string name="tool_flashlight">Фонарик</string>
+    <string name="tool_charge_alarm">Будильник заряда</string>
+    <string name="flashlight_unavailable">Фонарик недоступен на этом устройстве.</string>
+    <string name="flashlight_permission">Нужно разрешение камеры для фонарика.</string>
+    <string name="flashlight_on">Включить фонарик</string>
+    <string name="flashlight_off">Выключить</string>
+    <string name="flashlight_sos">SOS</string>
+    <string name="flashlight_morse">Морзянка</string>
+    <string name="flashlight_morse_hint">Текст для морзянки</string>
+    <string name="flashlight_speed">Скорость: %1$d мс</string>
+    <string name="flashlight_blink">Мигать</string>
+    <string name="flashlight_stop">Стоп</string>
+    <string name="flashlight_active">Фонарик включён</string>
+    <string name="flashlight_inactive">Фонарик выключен</string>
+    <string name="flashlight_blinking">Мигаю…</string>
+    <string name="charge_alarm_target">Разбудить при заряде, %</string>
+    <string name="charge_alarm_enable">Включить</string>
+    <string name="charge_alarm_disable">Отключить</string>
+    <string name="charge_alarm_on">Включён: %1$d %%</string>
+    <string name="charge_alarm_off">Выключен</string>
+    <string name="notif_alarm_title">Батарея заряжена до %1$d%%</string>
+    <string name="notif_alarm_text">Пора снять с зарядки.</string>
+    <string name="notif_alarm_channel_name">Будильник заряда</string>
+    <string name="notif_alarm_channel_description">Громкий сигнал при достижении заданного заряда.</string>
+    <string name="notif_wifi_lost_title">Сеть недоступна</string>
+    <string name="notif_wifi_lost_text">Пропало подключение к интернету.</string>
+    <string name="notif_wifi_back_title">Сеть восстановлена</string>
+    <string name="notif_wifi_back_text">Интернет снова доступен.</string>
+    <string name="notif_wifi_channel_name">Мониторинг сети</string>
+    <string name="notif_wifi_channel_description">Уведомления о потере и восстановлении интернета.</string>
 </resources>

@@ -36,7 +36,7 @@ object BatteryEstimator {
     /** Запасной вариант: скорость роста заряда по сохранённой истории. */
     private fun estimateFromHistory(context: Context, level: Int): Int? {
         val now = System.currentTimeMillis()
-        val recent = BatteryHistory.load(context)
+        val recent = BatteryHistory.getLast24h(context)
             .filter { now - it.time <= HISTORY_WINDOW_MS }
         val first = recent.firstOrNull() ?: return null
         val last = recent.lastOrNull() ?: return null

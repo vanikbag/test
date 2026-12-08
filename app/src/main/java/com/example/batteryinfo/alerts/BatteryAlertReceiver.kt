@@ -3,6 +3,7 @@ package com.example.batteryinfo.alerts
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import com.example.batteryinfo.data.BatteryHistory
 import com.example.batteryinfo.data.BatteryStatus
 
 class BatteryAlertReceiver : BroadcastReceiver() {
@@ -10,7 +11,9 @@ class BatteryAlertReceiver : BroadcastReceiver() {
         when (intent.action) {
             NotificationHelper.ACTION_CHECK_ALERTS -> {
                 NotificationHelper.createChannel(context)
-                NotificationHelper.checkAndNotify(context, BatteryStatus.read(context))
+                val info = BatteryStatus.read(context)
+                BatteryHistory.addSample(context, info)
+                NotificationHelper.checkAndNotify(context, info)
             }
             Intent.ACTION_BOOT_COMPLETED -> {
                 NotificationHelper.createChannel(context)

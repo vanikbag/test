@@ -461,4 +461,38 @@
     <string name="admin_config_publish_failed">Չհաջողվեց հրապարակել՝ ստուգե՛ք թոքենը և գրելու իրավունքները</string>
     <string name="admin_config_synced">Ընդհանուր կոնֆիգը թարմացված է</string>
     <string name="admin_config_sync_failed">Չհաջողվեց ներբեռնել ընդհանուր կոնֆիգը</string>
+
+    <!-- Փուլ 1. լիցքի թեմա, լապտեր, լիցքի զարթուցիչ, Wi-Fi -->
+    <string name="settings_theme_by_charge">Գունային թեմա ըստ լիցքի</string>
+    <string name="settings_wifi_monitor">Ցանցի մոնիտորինգ (Wi-Fi)</string>
+    <string name="tool_flashlight">Լապտեր</string>
+    <string name="tool_charge_alarm">Լիցքի զարթուցիչ</string>
+    <string name="flashlight_unavailable">Լապտերը հասանելի չէ այս սարքում։</string>
+    <string name="flashlight_permission">Լապտերի համար անհրաժեշտ է տեսախցիկի թույլտվություն։</string>
+    <string name="flashlight_on">Միացնել լապտերը</string>
+    <string name="flashlight_off">Անջատել</string>
+    <string name="flashlight_sos">SOS</string>
+    <string name="flashlight_morse">Մորզեի այբուբեն</string>
+    <string name="flashlight_morse_hint">Տեքստ Մորզեի համար</string>
+    <string name="flashlight_speed">Արագություն՝ %1$d մվ</string>
+    <string name="flashlight_blink">Թարթել</string>
+    <string name="flashlight_stop">Կանգ</string>
+    <string name="flashlight_active">Լապտերը միացված է</string>
+    <string name="flashlight_inactive">Լապտերը անջատված է</string>
+    <string name="flashlight_blinking">Թարթում եմ…</string>
+    <string name="charge_alarm_target">Արթնացնել լիցքի %, դեպքում</string>
+    <string name="charge_alarm_enable">Միացնել</string>
+    <string name="charge_alarm_disable">Անջատել</string>
+    <string name="charge_alarm_on">Միացված է՝ %1$d %%</string>
+    <string name="charge_alarm_off">Անջատված է</string>
+    <string name="notif_alarm_title">Մարտկոցը լիցքավորված է մինչև %1$d%%</string>
+    <string name="notif_alarm_text">Ժամանակն է անջատել լիցքավորիչը։</string>
+    <string name="notif_alarm_channel_name">Լիցքի զարթուցիչ</string>
+    <string name="notif_alarm_channel_description">Բարձր ձայնային ազդանշան ընտրված լիցքի հասնելիս։</string>
+    <string name="notif_wifi_lost_title">Ցանցը հասանելի չէ</string>
+    <string name="notif_wifi_lost_text">Ինտերնետի կապը կորել է։</string>
+    <string name="notif_wifi_back_title">Ցանցը վերականգնված է</string>
+    <string name="notif_wifi_back_text">Ինտերնետը կրկին հասանելի է։</string>
+    <string name="notif_wifi_channel_name">Ցանցի մոնիտորինգ</string>
+    <string name="notif_wifi_channel_description">Ծանուցումներ ինտերնետի կորստի և վերականգնման մասին։</string>
 </resources>

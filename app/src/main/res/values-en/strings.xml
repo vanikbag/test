@@ -461,4 +461,38 @@
     <string name="admin_config_publish_failed">Could not publish: check the token and write access</string>
     <string name="admin_config_synced">Shared config updated</string>
     <string name="admin_config_sync_failed">Could not download the shared config</string>
+
+    <!-- Phase 1: charge theme, flashlight, charge alarm, Wi-Fi -->
+    <string name="settings_theme_by_charge">Charge-based color theme</string>
+    <string name="settings_wifi_monitor">Network monitor (Wi-Fi)</string>
+    <string name="tool_flashlight">Flashlight</string>
+    <string name="tool_charge_alarm">Charge alarm</string>
+    <string name="flashlight_unavailable">Flashlight is not available on this device.</string>
+    <string name="flashlight_permission">Camera permission is required for the flashlight.</string>
+    <string name="flashlight_on">Turn on flashlight</string>
+    <string name="flashlight_off">Turn off</string>
+    <string name="flashlight_sos">SOS</string>
+    <string name="flashlight_morse">Morse code</string>
+    <string name="flashlight_morse_hint">Text for Morse code</string>
+    <string name="flashlight_speed">Speed: %1$d ms</string>
+    <string name="flashlight_blink">Blink</string>
+    <string name="flashlight_stop">Stop</string>
+    <string name="flashlight_active">Flashlight is on</string>
+    <string name="flashlight_inactive">Flashlight is off</string>
+    <string name="flashlight_blinking">Blinking…</string>
+    <string name="charge_alarm_target">Wake me at charge level, %</string>
+    <string name="charge_alarm_enable">Enable</string>
+    <string name="charge_alarm_disable">Disable</string>
+    <string name="charge_alarm_on">Enabled: %1$d%%</string>
+    <string name="charge_alarm_off">Disabled</string>
+    <string name="notif_alarm_title">Battery charged to %1$d%%</string>
+    <string name="notif_alarm_text">Time to unplug the charger.</string>
+    <string name="notif_alarm_channel_name">Charge alarm</string>
+    <string name="notif_alarm_channel_description">Loud alert when the selected charge level is reached.</string>
+    <string name="notif_wifi_lost_title">Network unavailable</string>
+    <string name="notif_wifi_lost_text">Internet connection lost.</string>
+    <string name="notif_wifi_back_title">Network restored</string>
+    <string name="notif_wifi_back_text">Internet is available again.</string>
+    <string name="notif_wifi_channel_name">Network monitor</string>
+    <string name="notif_wifi_channel_description">Notifications about internet loss and recovery.</string>
 </resources>

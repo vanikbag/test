@@ -219,6 +219,12 @@ object RemoteConfig {
         CATEGORY_IDS.forEach { id ->
             put("show_category_$id", AppSettings.categoryVisible(context, id))
         }
+        put("history_days", AppSettings.historyDays(context))
+        put("theme_green_min", AppSettings.themeGreenMin(context))
+        put("theme_yellow_min", AppSettings.themeYellowMin(context))
+        put("charge_alarm_default", AppSettings.chargeAlarmDefault(context))
+        put("wifi_monitor_enabled", AppSettings.wifiMonitorDefault(context))
+        put("wifi_ping_interval_min", AppSettings.wifiPingIntervalMin(context))
         put("updated_at", System.currentTimeMillis())
     }
 
@@ -263,5 +269,49 @@ object RemoteConfig {
         if (config.has("ai_model") && AppSettings.aiModel(context).isBlank()) {
             AppSettings.setAiModel(context, config.optString("ai_model"))
         }
+        // Глобальные параметры — применяем при каждой синхронизации.
+        if (config.has("history_days")) {
+            AppSettings.setHistoryDays(context, config.intValue("history_days", 30))
+        }
+        if (config.has("theme_green_min")) {
+            AppSettings.setThemeGreenMin(context, config.intValue("theme_green_min", 60))
+        }
+        if (config.has("theme_yellow_min")) {
+            AppSettings.setThemeYellowMin(context, config.intValue("theme_yellow_min", 30))
+        }
+        if (config.has("charge_alarm_default")) {
+            AppSettings.setChargeAlarmDefault(
+                context,
+                config.intValue("charge_alarm_default", 80)
+            )
+        }
+        if (config.has("wifi_monitor_enabled")) {
+            AppSettings.setWifiMonitorDefault(
+                context,
+                config.boolValue("wifi_monitor_enabled", false)
+            )
+        }
+        if (config.has("wifi_ping_interval_min")) {
+            AppSettings.setWifiPingIntervalMin(
+                context,
+                config.intValue("wifi_ping_interval_min", 5)
+            )
+        }
     }
+
+    /** Число из JSON: поддерживает и число, и строку (веб-админка шлёт строки). */
+    private fun JSONObject.intValue(key: String, defaultValue: Int): Int =
+        when (val raw = opt(key)) {
+            is Number -> raw.toInt()
+            is String -> raw.trim().toIntOrNull() ?: defaultValue
+            else -> defaultValue
+        }
+
+    private fun JSONObject.boolValue(key: String, defaultValue: Boolean): Boolean =
+        when (val raw = opt(key)) {
+            is Boolean -> raw
+            is String -> raw.equals("true", true) || raw.trim() == "1"
+            is Number -> raw.toInt() != 0
+            else -> defaultValue
+        }
 }
