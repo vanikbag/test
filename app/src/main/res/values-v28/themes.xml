@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 28+: контент под вырезом экрана (shortEdges) + светлая навигация. -->
+    <style name="Theme.BatteryInfo.Light" parent="Theme.BatteryInfo.Base.Light">
+        <item name="android:windowLightNavigationBar">true</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+
+    <style name="Theme.BatteryInfo.Dark" parent="Theme.BatteryInfo.Base.Dark">
+        <item name="android:windowLightNavigationBar">false</item>
+        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
+    </style>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Светлая база: общие атрибуты окна для светлой темы. -->
+    <style name="Theme.BatteryInfo.Base.Light" parent="android:Theme.DeviceDefault.Light">
+        <item name="android:windowBackground">@color/window_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowActionBar">true</item>
+        <item name="android:windowNoTitle">false</item>
+    </style>
+
+    <!-- Тёмная база. -->
+    <style name="Theme.BatteryInfo.Base.Dark" parent="android:Theme.DeviceDefault">
+        <item name="android:windowBackground">@color/window_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionBar">true</item>
+        <item name="android:windowNoTitle">false</item>
+    </style>
+
+    <style name="Theme.BatteryInfo" parent="Theme.BatteryInfo.Base.Light" />
+
+    <style name="Theme.BatteryInfo.Light" parent="Theme.BatteryInfo.Base.Light" />
+
+    <style name="Theme.BatteryInfo.Dark" parent="Theme.BatteryInfo.Base.Dark" />
+
+</resources>

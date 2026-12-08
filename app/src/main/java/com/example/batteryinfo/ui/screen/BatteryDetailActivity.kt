@@ -180,7 +180,6 @@ class BatteryDetailActivity : BaseActivity() {
         }
 
         setContentView(ScrollView(this).apply {
-            setBackgroundColor(palette.background)
             addView(content)
         })
     }

@@ -75,7 +75,6 @@ class BatteryScreen(
 
         rootView = ScrollView(context).apply {
             isFillViewport = true
-            setBackgroundColor(palette.background)
             addView(content)
         }
     }

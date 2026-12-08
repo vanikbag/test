@@ -51,7 +51,6 @@ class AdminActivity : BaseActivity() {
         setContentView(TextView(this).apply {
             text = getString(R.string.admin_checking)
             setTextColor(palette.textSecondary)
-            setBackgroundColor(palette.background)
         })
 
         promptPassword()
@@ -289,7 +288,6 @@ class AdminActivity : BaseActivity() {
         ).apply { topMargin = dp(8) })
 
         setContentView(ScrollView(this).apply {
-            setBackgroundColor(palette.background)
             addView(content)
         })
     }

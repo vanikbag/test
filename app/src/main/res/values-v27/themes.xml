@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- API 27+: светлые иконки навигации для светлой темы. -->
+    <style name="Theme.BatteryInfo.Light" parent="Theme.BatteryInfo.Base.Light">
+        <item name="android:windowLightNavigationBar">true</item>
+    </style>
+
+    <style name="Theme.BatteryInfo.Dark" parent="Theme.BatteryInfo.Base.Dark">
+        <item name="android:windowLightNavigationBar">false</item>
+    </style>
+</resources>

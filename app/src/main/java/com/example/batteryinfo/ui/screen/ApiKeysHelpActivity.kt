@@ -54,7 +54,6 @@ class ApiKeysHelpActivity : BaseActivity() {
         }
 
         setContentView(ScrollView(this).apply {
-            setBackgroundColor(palette.background)
             addView(content)
         })
     }

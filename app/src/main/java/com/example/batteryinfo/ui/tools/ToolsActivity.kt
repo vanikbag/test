@@ -226,7 +226,6 @@ class ToolsActivity : BaseActivity() {
     }
 
     private fun scroll(view: View): ScrollView = ScrollView(this).apply {
-        setBackgroundColor(palette.background)
         addView(view)
     }
 

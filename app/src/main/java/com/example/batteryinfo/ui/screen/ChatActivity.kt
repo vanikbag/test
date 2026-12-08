@@ -65,7 +65,6 @@ class ChatActivity : BaseActivity() {
 
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setBackgroundColor(palette.background)
         }
 
         scrollView = ScrollView(this).apply { isFillViewport = true }
