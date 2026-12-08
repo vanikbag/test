@@ -4,21 +4,17 @@ import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.res.ColorStateList
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import android.text.InputType
-import android.util.TypedValue
 import android.view.ActionMode
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
 import android.view.inputmethod.EditorInfo
-import android.widget.Button
 import android.widget.EditText
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
@@ -35,9 +31,12 @@ import com.example.batteryinfo.data.BatteryStats
 import com.example.batteryinfo.data.ChatMemory
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
+import com.example.batteryinfo.ui.theme.Glass
+import com.example.batteryinfo.ui.theme.GlassRadius
 import com.example.batteryinfo.ui.theme.LanguagePrefs
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
+import com.example.batteryinfo.ui.theme.dp
 import com.example.batteryinfo.update.UpdateChecker
 import java.util.Locale
 import java.util.concurrent.ExecutorService
@@ -86,7 +85,7 @@ class ChatActivity : BaseActivity() {
             maxLines = 4
             setTextColor(palette.textPrimary)
             setHintTextColor(palette.textSecondary)
-            background = roundedBackground(palette.surface, 18)
+            background = Glass.background(this@ChatActivity, palette, radius = GlassRadius.FIELD)
             setPadding(dp(14), dp(10), dp(14), dp(10))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
             imeOptions = EditorInfo.IME_ACTION_SEND
@@ -100,23 +99,12 @@ class ChatActivity : BaseActivity() {
             }
         }
 
-        val sendButton = Button(this).apply {
-            text = "→"
-            textSize = 18f
-            setTextColor(0xFFFFFFFF.toInt())
-            backgroundTintList = ColorStateList.valueOf(palette.accentAlt)
-            setOnClickListener { sendMessage() }
-        }
+        val sendButton = Glass.accentButton(this, palette, "→") { sendMessage() }
 
-        val micButton = Button(this).apply {
-            text = "🎤"
-            textSize = 16f
-            setTextColor(0xFFFFFFFF.toInt())
-            backgroundTintList = ColorStateList.valueOf(palette.accent)
+        val micButton = Glass.accentButton(this, palette, "🎤") { startVoiceInput() }.apply {
             minWidth = 0
             minimumWidth = 0
             setPadding(dp(10), 0, dp(10), 0)
-            setOnClickListener { startVoiceInput() }
         }
 
         inputRow.addView(
@@ -566,20 +554,7 @@ class ChatActivity : BaseActivity() {
     private fun showSuggestions(chips: List<Pair<String, () -> Unit>>) {
         suggestionsRow.removeAllViews()
         chips.forEach { (label, action) ->
-            val chip = TextView(this).apply {
-                text = label
-                textSize = 13f
-                setTextColor(palette.textPrimary)
-                background = GradientDrawable().apply {
-                    shape = GradientDrawable.RECTANGLE
-                    cornerRadius = dp(18).toFloat()
-                    setColor(palette.surface)
-                    setStroke(dp(1), palette.divider)
-                }
-                setPadding(dp(12), dp(8), dp(12), dp(8))
-                isClickable = true
-                setOnClickListener { action() }
-            }
+            val chip = Glass.chip(this, palette, label) { action() }
             suggestionsRow.addView(
                 chip,
                 LinearLayout.LayoutParams(
@@ -602,10 +577,11 @@ class ChatActivity : BaseActivity() {
         bubble.text = message
         bubble.textSize = 15f
         bubble.setTextColor(if (isUser) 0xFFFFFFFF.toInt() else palette.textPrimary)
-        bubble.background = roundedBackground(
-            if (isUser) palette.accentAlt else palette.surface,
-            16
-        )
+        bubble.background = if (isUser) {
+            Glass.accentBackground(this, palette, radius = 16)
+        } else {
+            Glass.background(this, palette, radius = 16)
+        }
         bubble.setPadding(dp(14), dp(10), dp(14), dp(10))
         bubble.maxWidth = (resources.displayMetrics.widthPixels * 0.8f).toInt()
         bubble.setTextIsSelectable(true)
@@ -724,19 +700,6 @@ class ChatActivity : BaseActivity() {
             Toast.makeText(this, getString(R.string.link_open_failed), Toast.LENGTH_SHORT).show()
         }
     }
-
-    private fun roundedBackground(color: Int, radius: Int): GradientDrawable =
-        GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(radius).toFloat()
-            setColor(color)
-        }
-
-    private fun dp(value: Int): Int = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP,
-        value.toFloat(),
-        resources.displayMetrics
-    ).toInt()
 
     /** Process data commands by collecting local battery data and prepending it. */
     private fun processDataCommand(command: String): String {

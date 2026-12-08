@@ -2,11 +2,8 @@ package com.example.batteryinfo.ui.screen
 
 import android.content.Context
 import android.graphics.Typeface
-import android.content.res.ColorStateList
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.MenuItem
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -22,8 +19,10 @@ import com.example.batteryinfo.data.BatteryStatus
 import com.example.batteryinfo.data.ForecastResult
 import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.BaseActivity
+import com.example.batteryinfo.ui.theme.Glass
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
+import com.example.batteryinfo.ui.theme.dp
 import com.example.batteryinfo.ui.views.LineChartView
 import java.util.Locale
 
@@ -40,7 +39,7 @@ class BatteryDetailActivity : BaseActivity() {
         actionBar?.title = title
         actionBar?.setDisplayHomeAsUpEnabled(true)
 
-        val palette = appPalette(isDark)
+        val palette = appPalette(this, isDark)
         val unit = unitFor(metric)
 
         val content = LinearLayout(this).apply {
@@ -63,11 +62,7 @@ class BatteryDetailActivity : BaseActivity() {
         }
 
         if (chartData.size >= 2) {
-            content.addView(LineChartView(this).apply {
-                layoutParams = LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT,
-                    dp(220)
-                )
+            val chart = LineChartView(this).apply {
                 setData(
                     data = chartData,
                     unit = unit,
@@ -75,6 +70,13 @@ class BatteryDetailActivity : BaseActivity() {
                     gridColor = palette.divider,
                     labelColor = palette.textSecondary
                 )
+            }
+            content.addView(Glass.card(this, palette).apply {
+                setPadding(dp(12), dp(12), dp(12), dp(12))
+                addView(chart, LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    dp(220)
+                ))
             })
 
             val values = chartData.map { it.second }
@@ -123,13 +125,11 @@ class BatteryDetailActivity : BaseActivity() {
 
         // Phase 4: недельный отчёт-инфографика
         if (AppSettings.weeklyReportEnabled(this)) {
-            content.addView(Button(this).apply {
-                text = getString(R.string.share_weekly_report)
-                textSize = 14f
-                setTextColor(0xFFFFFFFF.toInt())
-                backgroundTintList = ColorStateList.valueOf(palette.accentAlt)
-                setOnClickListener { shareWeeklyReport() }
-            }, LinearLayout.LayoutParams(
+            content.addView(Glass.accentButton(
+                this,
+                palette,
+                getString(R.string.share_weekly_report)
+            ) { shareWeeklyReport() }, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
             ).apply { topMargin = dp(8) })
@@ -142,14 +142,12 @@ class BatteryDetailActivity : BaseActivity() {
             setPadding(0, dp(16), 0, 0)
         })
 
-        content.addView(Button(this).apply {
-            text = getString(R.string.ask_ai)
-            textSize = 14f
-            setTextColor(0xFFFFFFFF.toInt())
-            backgroundTintList = ColorStateList.valueOf(palette.accent)
-            setOnClickListener {
-                AskAi.openChat(this@BatteryDetailActivity, "$title: $currentValue")
-            }
+        content.addView(Glass.accentButton(
+            this,
+            palette,
+            getString(R.string.ask_ai)
+        ) {
+            AskAi.openChat(this@BatteryDetailActivity, "$title: $currentValue")
         }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
@@ -157,22 +155,20 @@ class BatteryDetailActivity : BaseActivity() {
 
         if (AppSettings.aiDiagEnabled(this)) {
             val diagDays = AppSettings.aiDiagDays(this)
-            content.addView(Button(this).apply {
-                text = getString(R.string.chip_analyze_battery)
-                textSize = 14f
-                setTextColor(0xFFFFFFFF.toInt())
-                backgroundTintList = ColorStateList.valueOf(palette.accent)
-                setOnClickListener {
-                    val stats = BatteryHistory.getStats(this@BatteryDetailActivity, diagDays)
-                    val health = BatteryHealth.evaluate(this@BatteryDetailActivity)
-                    val forecast = BatteryForecast.get(
-                        this@BatteryDetailActivity,
-                        BatteryStatus.read(this@BatteryDetailActivity)
-                    )
-                    val anomalies = computeAnomalies(this@BatteryDetailActivity, diagDays)
-                    val prompt = buildDiagnosticPrompt(stats, health, forecast, anomalies)
-                    AskAi.openChat(this@BatteryDetailActivity, prompt)
-                }
+            content.addView(Glass.accentButton(
+                this,
+                palette,
+                getString(R.string.chip_analyze_battery)
+            ) {
+                val stats = BatteryHistory.getStats(this@BatteryDetailActivity, diagDays)
+                val health = BatteryHealth.evaluate(this@BatteryDetailActivity)
+                val forecast = BatteryForecast.get(
+                    this@BatteryDetailActivity,
+                    BatteryStatus.read(this@BatteryDetailActivity)
+                )
+                val anomalies = computeAnomalies(this@BatteryDetailActivity, diagDays)
+                val prompt = buildDiagnosticPrompt(stats, health, forecast, anomalies)
+                AskAi.openChat(this@BatteryDetailActivity, prompt)
             }, LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT
@@ -217,12 +213,6 @@ class BatteryDetailActivity : BaseActivity() {
         METRIC_SOURCE -> getString(R.string.detail_desc_source)
         else -> ""
     }
-
-    private fun dp(value: Int): Int = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP,
-        value.toFloat(),
-        resources.displayMetrics
-    ).toInt()
 
     // ---------------------------------------------------------------- недельный отчёт
 

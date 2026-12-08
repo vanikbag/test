@@ -67,10 +67,10 @@ class BatteryGaugeView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        val stroke = dp(14f)
+        val stroke = toPx(14f)
         arcPaint.strokeWidth = stroke
 
-        val inset = stroke / 2f + dp(4f)
+        val inset = stroke / 2f + toPx(4f)
         val rect = RectF(inset, inset, width - inset, height - inset)
 
         arcPaint.color = trackColor
@@ -91,7 +91,7 @@ class BatteryGaugeView @JvmOverloads constructor(
         canvas.drawText(statusText, width / 2f, height / 2f + size * 0.16f, statusPaint)
     }
 
-    private fun dp(value: Float): Float = value * resources.displayMetrics.density
+    private fun toPx(value: Float): Float = value * resources.displayMetrics.density
 
     companion object {
         private const val START_ANGLE = 135f

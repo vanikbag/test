@@ -16,6 +16,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.example.batteryinfo.R
+import com.example.batteryinfo.ui.theme.dp
 import java.io.File
 import java.util.Locale
 

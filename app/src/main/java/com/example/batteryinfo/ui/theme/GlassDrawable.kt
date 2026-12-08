@@ -67,13 +67,13 @@ class GlassDrawable(
     }
 
     override fun draw(canvas: Canvas) {
-        val bounds = bounds
         if (bounds.isEmpty) return
+        val b = bounds
         rect.set(
-            bounds.left.toFloat(),
-            bounds.top.toFloat(),
-            bounds.right.toFloat(),
-            bounds.bottom.toFloat()
+            b.left.toFloat(),
+            b.top.toFloat(),
+            b.right.toFloat(),
+            b.bottom.toFloat()
         )
         val radius = minOf(cornerRadius, minOf(rect.width(), rect.height()) / 2f)
 
@@ -90,19 +90,21 @@ class GlassDrawable(
         if (strokeWidth > 0f) {
             val inset = strokeWidth / 2f
             rect.inset(inset, inset)
-            borderPaint.color = borderColor ?: palette.glassBorder
+            val baseBorder = borderColor ?: palette.glassBorder
+            val borderAlpha = (((baseBorder ushr 24) and 0xFF) * drawableAlpha) / 255
+            borderPaint.color = withAlpha(baseBorder, borderAlpha)
             borderPaint.colorFilter = drawableColorFilter
-            borderPaint.alpha = drawableAlpha
             canvas.drawRoundRect(rect, radius, radius, borderPaint)
         }
     }
 
     override fun getOutline(outline: Outline) {
-        val bounds = bounds
-        if (bounds.isEmpty) {
+        val b = bounds
+        if (b.isEmpty) {
             outline.setRoundRect(0, 0, 0, 0, 0f)
         } else {
-            outline.setRoundRect(bounds, cornerRadius)
+            val radius = minOf(cornerRadius, minOf(b.width(), b.height()) / 2f)
+            outline.setRoundRect(b, radius)
         }
     }
 

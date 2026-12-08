@@ -3,10 +3,7 @@ package com.example.batteryinfo.ui.screen
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.os.BatteryManager
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -23,8 +20,13 @@ import com.example.batteryinfo.data.BatteryStatus
 import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.theme.AppPalette
+import com.example.batteryinfo.ui.theme.Glass
+import com.example.batteryinfo.ui.theme.GlassRadius
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.ui.theme.chargeAccentColor
+import com.example.batteryinfo.ui.theme.dp
+import com.example.batteryinfo.ui.theme.matchWrap
+import com.example.batteryinfo.ui.theme.withAlpha
 import com.example.batteryinfo.ui.views.BatteryGaugeView
 
 class BatteryScreen(
@@ -47,29 +49,29 @@ class BatteryScreen(
     init {
         val content = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(16), dp(16), dp(24))
+            setPadding(context.dp(16), context.dp(16), context.dp(16), context.dp(24))
         }
 
         // Dashboard card - "всё в одном"
         if (AppSettings.dashboardEnabled(context)) {
-            content.addView(createDashboardCard(), matchWrap(bottom = 16))
+            content.addView(createDashboardCard(), context.matchWrap(bottom = 16))
         }
 
         content.addView(
             createSectionHeader(context.getString(R.string.main_categories)),
-            matchWrap(bottom = 4)
+            context.matchWrap(bottom = 4)
         )
-        content.addView(createTilesGrid(), matchWrap(bottom = 8))
+        content.addView(createTilesGrid(), context.matchWrap(bottom = 8))
 
         if (AppSettings.batterySectionVisible(context)) {
             content.addView(
                 createSectionHeader(context.getString(R.string.section_battery)),
-                matchWrap(bottom = 4)
+                context.matchWrap(bottom = 4)
             )
-            content.addView(createSubtitle(), matchWrap(bottom = 12))
-            content.addView(createWarningCard(), matchWrap(bottom = 16))
-            content.addView(createGaugeCard(), matchWrap(bottom = 16))
-            content.addView(createDetailsCard(), matchWrap(bottom = 16))
+            content.addView(createSubtitle(), context.matchWrap(bottom = 12))
+            content.addView(createWarningCard(), context.matchWrap(bottom = 16))
+            content.addView(createGaugeCard(), context.matchWrap(bottom = 16))
+            content.addView(createDetailsCard(), context.matchWrap(bottom = 16))
         }
         content.addView(createVersionText())
 
@@ -167,13 +169,13 @@ class BatteryScreen(
         warningCard.apply {
             orientation = LinearLayout.VERTICAL
             visibility = View.GONE
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(20).toFloat()
-                setColor(palette.surface)
-                setStroke(dp(2), palette.warning)
-            }
-            setPadding(dp(16), dp(14), dp(16), dp(14))
+            background = Glass.background(
+                context,
+                palette,
+                radius = GlassRadius.CARD,
+                borderColor = palette.warning
+            )
+            setPadding(context.dp(16), context.dp(14), context.dp(16), context.dp(14))
         }
         warningText.apply {
             textSize = 14f
@@ -191,18 +193,18 @@ class BatteryScreen(
         }, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.WRAP_CONTENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply { topMargin = dp(8) })
+        ).apply { topMargin = context.dp(8) })
         return warningCard
     }
 
     private fun createGaugeCard(): LinearLayout {
-        val card = createCard()
+        val card = Glass.card(context, palette, strong = true)
         card.gravity = Gravity.CENTER_HORIZONTAL
-        card.setPadding(dp(24), dp(24), dp(24), dp(24))
+        card.setPadding(context.dp(24), context.dp(24), context.dp(24), context.dp(24))
 
         gaugeView.apply {
-            layoutParams = LinearLayout.LayoutParams(dp(190), dp(190))
-            trackColor = palette.divider
+            layoutParams = LinearLayout.LayoutParams(context.dp(190), context.dp(190))
+            trackColor = withAlpha(palette.divider, 0x66)
             textColor = palette.textPrimary
             subtitleColor = palette.textSecondary
             accentColor = palette.accent
@@ -214,7 +216,7 @@ class BatteryScreen(
             textSize = 14f
             setTextColor(palette.textSecondary)
             gravity = Gravity.CENTER
-            setPadding(0, dp(8), 0, 0)
+            setPadding(0, context.dp(8), 0, 0)
         }
         card.addView(statusView)
 
@@ -222,7 +224,7 @@ class BatteryScreen(
             textSize = 13f
             setTextColor(palette.textSecondary)
             gravity = Gravity.CENTER
-            setPadding(0, dp(4), 0, 0)
+            setPadding(0, context.dp(4), 0, 0)
             visibility = View.GONE
         }
         card.addView(etaView)
@@ -231,7 +233,7 @@ class BatteryScreen(
             textSize = 12f
             setTextColor(palette.textSecondary)
             gravity = Gravity.CENTER
-            setPadding(0, dp(4), 0, 0)
+            setPadding(0, context.dp(4), 0, 0)
         }
         card.addView(forecastView)
 
@@ -240,14 +242,14 @@ class BatteryScreen(
 
     private fun createDetailsCard(): LinearLayout {
         val card = createCard()
-        card.setPadding(0, dp(8), 0, dp(8))
+        card.setPadding(0, context.dp(8), 0, context.dp(8))
 
         card.addView(TextView(context).apply {
             text = context.getString(R.string.details_title)
             textSize = 13f
             setTextColor(palette.textSecondary)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-            setPadding(dp(16), dp(8), dp(16), dp(8))
+            setPadding(context.dp(16), context.dp(8), context.dp(16), context.dp(8))
         })
 
         card.addView(createRow("level", context.getString(R.string.metric_level)))
@@ -271,8 +273,8 @@ class BatteryScreen(
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = RippleDrawable(ColorStateList.valueOf(palette.divider), null, null)
+            setPadding(context.dp(16), context.dp(14), context.dp(16), context.dp(14))
+            background = Glass.ripple(palette, null)
             isClickable = true
         }
 
@@ -298,7 +300,7 @@ class BatteryScreen(
             text = "›"
             textSize = 20f
             setTextColor(palette.textSecondary)
-            setPadding(dp(8), 0, 0, dp(2))
+            setPadding(context.dp(8), 0, 0, context.dp(2))
         }
 
         row.addView(
@@ -315,34 +317,19 @@ class BatteryScreen(
         return row
     }
 
-    private fun createDivider(): View = View(context).apply {
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(1)
-        )
-        setBackgroundColor(palette.divider)
-    }
+    private fun createDivider(): View = Glass.divider(context, palette)
 
     private fun createSectionHeader(title: String): TextView = TextView(context).apply {
         text = title
         textSize = 13f
         setTextColor(palette.textSecondary)
         typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-        setPadding(dp(4), dp(12), dp(4), dp(8))
+        setPadding(context.dp(4), context.dp(12), context.dp(4), context.dp(8))
     }
 
     private fun createDashboardCard(): LinearLayout {
-        val card = LinearLayout(context).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(20).toFloat()
-                setColor(palette.surface)
-            }
-            elevation = dp(8).toFloat()
-            clipToOutline = true
-            setPadding(dp(16), dp(24), dp(16), dp(24))
-        }
+        val card = Glass.card(context, palette, strong = true)
+        card.setPadding(context.dp(16), context.dp(24), context.dp(16), context.dp(24))
 
         val info = BatteryStatus.read(context)
         val forecast = BatteryForecast.get(context, info)
@@ -356,8 +343,7 @@ class BatteryScreen(
         // Charge
         statsRow.addView(createDashboardStat(
             context.getString(R.string.metric_level),
-            "${info.level}%",
-            palette.textPrimary
+            "${info.level}%"
         ))
 
         // Forecast
@@ -376,22 +362,19 @@ class BatteryScreen(
             }
             statsRow.addView(createDashboardStat(
                 context.getString(R.string.forecast_time_remaining),
-                forecastText,
-                palette.textSecondary
+                forecastText
             ))
         } else {
             statsRow.addView(createDashboardStat(
                 context.getString(R.string.forecast_time_remaining),
-                context.getString(R.string.chart_no_data),
-                palette.textSecondary
+                context.getString(R.string.chart_no_data)
             ))
         }
 
         // Temperature
         statsRow.addView(createDashboardStat(
             context.getString(R.string.metric_temperature),
-            "${info.temperature} °C",
-            palette.textPrimary
+            "${info.temperature} °C"
         ))
 
         card.addView(statsRow)
@@ -403,7 +386,7 @@ class BatteryScreen(
             val weatherView = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), dp(8), dp(8), dp(8))
+                setPadding(context.dp(8), context.dp(8), context.dp(8), context.dp(8))
             }
 
             // Check if we have weather data - simplify: show "нет данных" if no API key
@@ -434,12 +417,11 @@ class BatteryScreen(
             val stepsView = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(dp(8), dp(8), dp(8), dp(8))
+                setPadding(context.dp(8), context.dp(8), context.dp(8), context.dp(8))
             }
             stepsView.addView(createDashboardStat(
                 context.getString(R.string.steps_note),
-                "${steps} шагов",
-                palette.textPrimary
+                "${steps} шагов"
             ))
             card.addView(stepsView)
         }
@@ -448,7 +430,7 @@ class BatteryScreen(
         val buttonsRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(8), dp(8), dp(8), dp(8))
+            setPadding(context.dp(8), context.dp(8), context.dp(8), context.dp(8))
         }
 
         val buttonTitles = listOf(
@@ -465,20 +447,21 @@ class BatteryScreen(
         return card
     }
 
-    private fun createDashboardStat(label: String, value: String, color: Int): LinearLayout {
+    /** Подпись — вторичным цветом, значение — основным. */
+    private fun createDashboardStat(label: String, value: String): LinearLayout {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(4), 0, dp(4))
+            setPadding(0, context.dp(4), 0, context.dp(4))
         }
         row.addView(TextView(context).apply {
             text = label
             textSize = 12f
-            setTextColor(color)
+            setTextColor(palette.textSecondary)
         })
         row.addView(TextView(context).apply {
             text = value
             textSize = 18f
-            setTextColor(color)
+            setTextColor(palette.textPrimary)
             gravity = Gravity.END
         })
         return row
@@ -487,7 +470,7 @@ class BatteryScreen(
     private fun createDashboardWeatherRow(icon: String, temp: String, humidity: String, wind: String): LinearLayout {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(0, dp(4), 0, dp(4))
+            setPadding(0, context.dp(4), 0, context.dp(4))
         }
         row.addView(TextView(context).apply {
             text = icon
@@ -513,16 +496,11 @@ class BatteryScreen(
     }
 
     private fun createQuickButton(label: String): LinearLayout {
-        val button = LinearLayout(context).apply {
+        val button = Glass.pressableCard(context, palette, radius = 12).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            minimumWidth = dp(80)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(12).toFloat()
-                setColor(palette.surface)
-            }
-            setPadding(dp(12), dp(8), dp(12), dp(8))
+            minimumWidth = context.dp(80)
+            setPadding(context.dp(12), context.dp(8), context.dp(12), context.dp(8))
         }
         button.addView(TextView(context).apply {
             text = label
@@ -562,7 +540,7 @@ class BatteryScreen(
                     LinearLayout.LayoutParams.WRAP_CONTENT,
                     1f
                 ).apply {
-                    if (index > 0) leftMargin = dp(10)
+                    if (index > 0) leftMargin = context.dp(10)
                 }
                 row.addView(createTile(emoji, title) { onOpenCategory(id) }, params)
             }
@@ -572,27 +550,18 @@ class BatteryScreen(
                     LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
                 )
             }
-            grid.addView(row, matchWrap(bottom = 10))
+            grid.addView(row, context.matchWrap(bottom = 10))
         }
 
         return grid
     }
 
-    private fun createTile(emoji: String, title: String, onClick: () -> Unit): LinearLayout {
-        val shape = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(16).toFloat()
-            setColor(palette.surface)
-        }
-        return LinearLayout(context).apply {
+    private fun createTile(emoji: String, title: String, onClick: () -> Unit): LinearLayout =
+        Glass.pressableCard(context, palette, radius = GlassRadius.TILE).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
-            minimumHeight = dp(108)
-            background = RippleDrawable(ColorStateList.valueOf(palette.divider), shape, null)
-            elevation = dp(2).toFloat()
-            clipToOutline = true
-            setPadding(dp(12), dp(18), dp(12), dp(18))
-            isClickable = true
+            minimumHeight = context.dp(108)
+            setPadding(context.dp(12), context.dp(18), context.dp(12), context.dp(18))
             setOnClickListener { onClick() }
 
             addView(TextView(context).apply {
@@ -606,10 +575,9 @@ class BatteryScreen(
                 setTextColor(palette.textPrimary)
                 gravity = Gravity.CENTER
                 typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
-                setPadding(0, dp(10), 0, 0)
+                setPadding(0, context.dp(10), 0, 0)
             })
         }
-    }
 
     private fun createVersionText(): TextView = TextView(context).apply {
         text = context.getString(R.string.version_label, BuildConfig.VERSION_NAME)
@@ -618,28 +586,5 @@ class BatteryScreen(
         gravity = Gravity.CENTER
     }
 
-    private fun createCard(): LinearLayout = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(20).toFloat()
-            setColor(palette.surface)
-        }
-        elevation = dp(2).toFloat()
-        clipToOutline = true
-    }
-
-    private fun matchWrap(bottom: Int = 0): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            bottomMargin = dp(bottom)
-        }
-
-    private fun dp(value: Int): Int = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP,
-        value.toFloat(),
-        context.resources.displayMetrics
-    ).toInt()
+    private fun createCard(): LinearLayout = Glass.card(context, palette)
 }

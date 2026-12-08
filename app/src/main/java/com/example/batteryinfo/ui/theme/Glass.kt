@@ -109,6 +109,8 @@ object Glass {
         textSize = 13f
         setTextColor(palette.textPrimary)
         background = ripple(palette, background(context, palette, radius = GlassRadius.CHIP))
+        clipToOutline = true
+        outlineProvider = Glass.outlineProvider(context, GlassRadius.CHIP)
         setPadding(context.dp(12), context.dp(8), context.dp(12), context.dp(8))
         isClickable = true
         setOnClickListener { onClick() }
@@ -125,6 +127,8 @@ object Glass {
         setTextColor(Color.WHITE)
         background = ripple(palette, accentBackground(context, palette, GlassRadius.BUTTON))
         backgroundTintList = null
+        clipToOutline = true
+        outlineProvider = Glass.outlineProvider(context, GlassRadius.BUTTON)
         setOnClickListener { onClick() }
     }
 
@@ -139,6 +143,8 @@ object Glass {
         gravity = Gravity.CENTER
         setTextColor(Color.WHITE)
         background = ripple(palette, accentBackground(context, palette, 28, oval = true))
+        clipToOutline = true
+        outlineProvider = Glass.outlineProvider(context, 28)
         elevation = context.dp(8).toFloat()
         isClickable = true
         setOnClickListener { onClick() }
@@ -168,7 +174,7 @@ object Glass {
             this.shape = shape
             cornerRadius = radiusPx
         }
-        return LayerDrawable(arrayOf(base, highlight))
+        return LayerDrawable(arrayOf<Drawable>(base, highlight))
     }
 
     fun outlineProvider(context: Context, radius: Int): ViewOutlineProvider =

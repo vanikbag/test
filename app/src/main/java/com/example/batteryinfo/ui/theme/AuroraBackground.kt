@@ -106,13 +106,13 @@ class AuroraBackgroundDrawable(
     }
 
     override fun draw(canvas: Canvas) {
-        val bounds = bounds
         if (bounds.isEmpty) return
+        val b = bounds
         rect.set(
-            bounds.left.toFloat(),
-            bounds.top.toFloat(),
-            bounds.right.toFloat(),
-            bounds.bottom.toFloat()
+            b.left.toFloat(),
+            b.top.toFloat(),
+            b.right.toFloat(),
+            b.bottom.toFloat()
         )
 
         basePaint.shader = baseShader

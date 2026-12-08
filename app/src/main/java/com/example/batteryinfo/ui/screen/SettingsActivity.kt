@@ -2,19 +2,14 @@ package com.example.batteryinfo.ui.screen
 
 import android.app.AlertDialog
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.net.Uri
 import android.os.Bundle
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.MenuItem
-import android.widget.Button
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -30,10 +25,14 @@ import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.WhatsNew
 import com.example.batteryinfo.ui.theme.AppPalette
+import com.example.batteryinfo.ui.theme.Glass
+import com.example.batteryinfo.ui.theme.GlassRadius
 import com.example.batteryinfo.ui.theme.LanguagePrefs
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.ThemePrefs
 import com.example.batteryinfo.ui.theme.appPalette
+import com.example.batteryinfo.ui.theme.dp
+import com.example.batteryinfo.ui.theme.matchWrap
 import com.example.batteryinfo.update.UpdateChecker
 
 class SettingsActivity : BaseActivity() {
@@ -279,7 +278,7 @@ class SettingsActivity : BaseActivity() {
             setText(AppSettings.apiKey(this@SettingsActivity))
             setTextColor(palette.textPrimary)
             setHintTextColor(palette.textSecondary)
-            background = rounded(palette.background, 12)
+            background = Glass.background(this@SettingsActivity, palette, radius = GlassRadius.FIELD)
             setPadding(dp(12), dp(10), dp(12), dp(10))
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
         }
@@ -302,13 +301,11 @@ class SettingsActivity : BaseActivity() {
         })
 
         addDivider(aiCard)
-        val checkButton = Button(this).apply {
-            text = getString(R.string.settings_check_key)
-            textSize = 14f
-            setTextColor(0xFFFFFFFF.toInt())
-            backgroundTintList = ColorStateList.valueOf(palette.accent)
-            setOnClickListener { checkApiKey() }
-        }
+        val checkButton = Glass.accentButton(
+            this,
+            palette,
+            getString(R.string.settings_check_key)
+        ) { checkApiKey() }
         aiCard.addView(checkButton, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
             LinearLayout.LayoutParams.WRAP_CONTENT
@@ -584,16 +581,7 @@ class SettingsActivity : BaseActivity() {
         })
     }
 
-    private fun createCard(): LinearLayout = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(16).toFloat()
-            setColor(palette.surface)
-        }
-        elevation = dp(2).toFloat()
-        clipToOutline = true
-    }
+    private fun createCard(): LinearLayout = Glass.card(this, palette)
 
     private fun addRow(
         card: LinearLayout,
@@ -605,7 +593,7 @@ class SettingsActivity : BaseActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = RippleDrawable(ColorStateList.valueOf(palette.divider), null, null)
+            background = Glass.ripple(palette, null)
             isClickable = true
             setOnClickListener { onClick() }
         }
@@ -642,33 +630,6 @@ class SettingsActivity : BaseActivity() {
     }
 
     private fun addDivider(card: LinearLayout) {
-        card.addView(android.view.View(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                dp(1)
-            )
-            setBackgroundColor(palette.divider)
-        })
+        card.addView(Glass.divider(this, palette))
     }
-
-    private fun rounded(color: Int, radius: Int): GradientDrawable =
-        GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(radius).toFloat()
-            setColor(color)
-        }
-
-    private fun matchWrap(bottom: Int = 0): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            bottomMargin = dp(bottom)
-        }
-
-    private fun dp(value: Int): Int = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP,
-        value.toFloat(),
-        resources.displayMetrics
-    ).toInt()
 }

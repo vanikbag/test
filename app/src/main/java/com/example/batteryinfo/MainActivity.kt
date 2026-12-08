@@ -4,10 +4,8 @@ import android.Manifest
 import android.app.AlertDialog
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.graphics.drawable.GradientDrawable
 import android.os.Build
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
@@ -26,9 +24,13 @@ import com.example.batteryinfo.ui.screen.BatteryDetailActivity
 import com.example.batteryinfo.ui.screen.BatteryScreen
 import com.example.batteryinfo.ui.screen.ChatActivity
 import com.example.batteryinfo.ui.screen.SettingsActivity
+import com.example.batteryinfo.ui.theme.AppPalette
+import com.example.batteryinfo.ui.theme.Glass
 import com.example.batteryinfo.ui.theme.LanguagePrefs
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.ThemePrefs
+import com.example.batteryinfo.ui.theme.appPalette
+import com.example.batteryinfo.ui.theme.dp
 import com.example.batteryinfo.ui.tools.ToolsActivity
 import com.example.batteryinfo.update.UpdateChecker
 import com.example.batteryinfo.widget.BatteryWidgetProvider
@@ -37,6 +39,7 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
 
     private lateinit var batteryScreen: BatteryScreen
     private lateinit var batteryMonitor: BatteryStateMonitor
+    private lateinit var palette: AppPalette
     private var appliedThemeMode: String? = null
     private var appliedLanguage: String? = null
     private var appliedIsDark = false
@@ -47,6 +50,7 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
         appliedThemeMode = ThemePrefs.getThemeMode(this)
         appliedLanguage = LanguagePrefs.get(this)
         super.onCreate(savedInstanceState)
+        palette = appPalette(this, isDark)
 
         RemoteConfig.applyCached(this)
         RemoteConfig.syncAsync(this)
@@ -139,27 +143,9 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
             .show()
     }
 
-    private fun createChatFab(): TextView = TextView(this).apply {
-        text = "💬"
-        textSize = 24f
-        gravity = Gravity.CENTER
-        setTextColor(0xFFFFFFFF.toInt())
-        background = GradientDrawable().apply {
-            shape = GradientDrawable.OVAL
-            setColor(0xFF3B82F6.toInt())
-        }
-        elevation = dp(6).toFloat()
-        isClickable = true
-        setOnClickListener {
-            startActivity(Intent(this@MainActivity, ChatActivity::class.java))
-        }
+    private fun createChatFab(): TextView = Glass.fab(this, palette, "💬") {
+        startActivity(Intent(this@MainActivity, ChatActivity::class.java))
     }
-
-    private fun dp(value: Int): Int = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP,
-        value.toFloat(),
-        resources.displayMetrics
-    ).toInt()
 
     private fun openDetail(metric: String, title: String, value: String) {
         startActivity(

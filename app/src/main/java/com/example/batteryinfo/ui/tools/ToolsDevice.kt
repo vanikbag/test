@@ -20,6 +20,7 @@ import android.os.Vibrator
 import android.widget.LinearLayout
 import android.widget.TextView
 import com.example.batteryinfo.R
+import com.example.batteryinfo.ui.theme.dp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale

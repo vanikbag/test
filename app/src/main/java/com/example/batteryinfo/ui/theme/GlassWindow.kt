@@ -16,6 +16,12 @@ import android.view.WindowManager
  */
 object GlassWindow {
 
+    /**
+     * Fallback для API < 30: если на устройстве отступы задваиваются,
+     * выставить false — останутся только прозрачные бары без edge-to-edge.
+     */
+    private const val LEGACY_EDGE_TO_EDGE = true
+
     fun apply(activity: Activity, isDark: Boolean) {
         val window = activity.window
 
@@ -64,9 +70,11 @@ object GlassWindow {
 
     @Suppress("DEPRECATION")
     private fun applyLegacySystemUi(window: Window, isDark: Boolean) {
-        var flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        var flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+        if (LEGACY_EDGE_TO_EDGE) {
+            flags = flags or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
+        }
         if (!isDark) {
             flags = flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -88,16 +96,20 @@ object GlassWindow {
             } else {
                 @Suppress("DEPRECATION")
                 top = insets.systemWindowInsetTop
+                // stableInsetBottom не учитывает клавиатуру (IME), в отличие от systemWindowInsetBottom.
                 @Suppress("DEPRECATION")
-                bottom = insets.systemWindowInsetBottom
+                bottom = insets.stableInsetBottom
             }
-            actionBarContainer(activity)?.let { bar ->
-                bar.fitsSystemWindows = false
-                bar.setPadding(0, top, 0, 0)
-            }
-            activity.findViewById<View>(android.R.id.content)?.let { content ->
-                content.fitsSystemWindows = false
-                content.setPadding(0, 0, 0, bottom)
+            val applyInsets = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || LEGACY_EDGE_TO_EDGE
+            if (applyInsets) {
+                actionBarContainer(activity)?.let { bar ->
+                    bar.fitsSystemWindows = false
+                    bar.setPadding(0, top, 0, 0)
+                }
+                activity.findViewById<View>(android.R.id.content)?.let { content ->
+                    content.fitsSystemWindows = false
+                    content.setPadding(0, 0, 0, bottom)
+                }
             }
             insets
         }

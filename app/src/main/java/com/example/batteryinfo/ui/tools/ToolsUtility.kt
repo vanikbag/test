@@ -25,6 +25,8 @@ import com.example.batteryinfo.R
 import com.example.batteryinfo.data.ArmeniaPlaces
 import com.example.batteryinfo.data.SecureStore
 import com.example.batteryinfo.ui.theme.LanguagePrefs
+import com.example.batteryinfo.ui.theme.dp
+import com.example.batteryinfo.ui.theme.matchWrap
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.HttpURLConnection

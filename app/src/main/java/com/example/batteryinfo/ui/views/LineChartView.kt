@@ -35,14 +35,14 @@ class LineChartView @JvmOverloads constructor(
 
     init {
         linePaint.style = Paint.Style.STROKE
-        linePaint.strokeWidth = dp(2.5f)
+        linePaint.strokeWidth = toPx(2.5f)
         linePaint.strokeCap = Paint.Cap.ROUND
         linePaint.strokeJoin = Paint.Join.ROUND
 
         fillPaint.style = Paint.Style.FILL
 
         gridPaint.style = Paint.Style.STROKE
-        gridPaint.strokeWidth = dp(1f)
+        gridPaint.strokeWidth = toPx(1f)
 
         textPaint.textSize = sp(10f)
     }
@@ -65,10 +65,10 @@ class LineChartView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        val left = dp(8f)
-        val top = dp(12f)
-        val right = width - dp(44f)
-        val bottom = height - dp(22f)
+        val left = toPx(8f)
+        val top = toPx(12f)
+        val right = width - toPx(44f)
+        val bottom = height - toPx(22f)
 
         if (right <= left || bottom <= top) return
 
@@ -98,7 +98,7 @@ class LineChartView @JvmOverloads constructor(
             val y = top + (bottom - top) * i / 3f
             canvas.drawLine(left, y, right, y, gridPaint)
             val value = maxValue - valueRange * i / 3f
-            canvas.drawText(formatValue(value), right + dp(6f), y + dp(3f), textPaint)
+            canvas.drawText(formatValue(value), right + toPx(6f), y + toPx(3f), textPaint)
         }
 
         path.reset()
@@ -126,9 +126,9 @@ class LineChartView @JvmOverloads constructor(
         canvas.drawPath(path, linePaint)
 
         textPaint.textAlign = Paint.Align.LEFT
-        canvas.drawText(timeFormat.format(Date(minTime)), left, height - dp(6f), textPaint)
+        canvas.drawText(timeFormat.format(Date(minTime)), left, height - toPx(6f), textPaint)
         textPaint.textAlign = Paint.Align.RIGHT
-        canvas.drawText(timeFormat.format(Date(maxTime)), right, height - dp(6f), textPaint)
+        canvas.drawText(timeFormat.format(Date(maxTime)), right, height - toPx(6f), textPaint)
     }
 
     private fun formatValue(value: Float): String {
@@ -144,7 +144,7 @@ class LineChartView @JvmOverloads constructor(
     private fun withAlpha(color: Int, alpha: Int): Int =
         Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
-    private fun dp(value: Float): Float = value * resources.displayMetrics.density
+    private fun toPx(value: Float): Float = value * resources.displayMetrics.density
 
     private fun sp(value: Float): Float = value * resources.displayMetrics.scaledDensity
 }

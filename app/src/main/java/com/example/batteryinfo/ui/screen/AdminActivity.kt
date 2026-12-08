@@ -3,10 +3,8 @@ package com.example.batteryinfo.ui.screen
 import android.app.AlertDialog
 import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.InputType
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.MenuItem
 import android.widget.Button
@@ -23,8 +21,11 @@ import com.example.batteryinfo.data.RemoteConfig
 import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
+import com.example.batteryinfo.ui.theme.Glass
+import com.example.batteryinfo.ui.theme.GlassRadius
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
+import com.example.batteryinfo.ui.theme.dp
 
 class AdminActivity : BaseActivity() {
 
@@ -329,6 +330,7 @@ class AdminActivity : BaseActivity() {
             text = label
             isChecked = checked
             setTextColor(palette.textPrimary)
+            buttonTintList = ColorStateList.valueOf(palette.accent)
             setPadding(dp(12), dp(4), dp(12), dp(4))
         }
         parent.addView(box)
@@ -357,11 +359,7 @@ class AdminActivity : BaseActivity() {
             gravity = if (multiline) Gravity.TOP else Gravity.CENTER_VERTICAL
             setTextColor(palette.textPrimary)
             setHintTextColor(palette.textSecondary)
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(12).toFloat()
-                setColor(palette.surface)
-            }
+            background = Glass.background(this@AdminActivity, palette, radius = GlassRadius.FIELD)
             setPadding(dp(12), dp(10), dp(12), dp(10))
             inputType = if (multiline) {
                 InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
@@ -380,10 +378,4 @@ class AdminActivity : BaseActivity() {
         AskAi.install(field)
         return field
     }
-
-    private fun dp(value: Int): Int = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP,
-        value.toFloat(),
-        resources.displayMetrics
-    ).toInt()
 }

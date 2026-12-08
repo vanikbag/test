@@ -11,6 +11,7 @@ import android.widget.SeekBar
 import android.widget.TextView
 import android.widget.Toast
 import com.example.batteryinfo.R
+import com.example.batteryinfo.ui.theme.dp
 import kotlin.math.abs
 
 // ---------------------------------------------------------------- фонарик

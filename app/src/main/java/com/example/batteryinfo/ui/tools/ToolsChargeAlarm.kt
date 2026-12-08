@@ -6,6 +6,7 @@ import android.widget.TextView
 import android.widget.Toast
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.ui.theme.dp
 
 // ---------------------------------------------------------------- будильник заряда
 

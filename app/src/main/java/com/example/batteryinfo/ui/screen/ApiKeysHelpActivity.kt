@@ -2,14 +2,10 @@ package com.example.batteryinfo.ui.screen
 
 import android.content.ActivityNotFoundException
 import android.content.Intent
-import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
 import android.net.Uri
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.MenuItem
-import android.widget.Button
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -21,8 +17,11 @@ import com.example.batteryinfo.ai.ApiKeyGuides
 import com.example.batteryinfo.ui.AskAi
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
+import com.example.batteryinfo.ui.theme.Glass
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
+import com.example.batteryinfo.ui.theme.dp
+import com.example.batteryinfo.ui.theme.matchWrap
 
 class ApiKeysHelpActivity : BaseActivity() {
 
@@ -68,14 +67,7 @@ class ApiKeysHelpActivity : BaseActivity() {
 
     private fun buildProviderCard(provider: AiProviders.Provider): LinearLayout {
         val guide = ApiKeyGuides.byProvider(provider.id)
-        val card = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(16).toFloat()
-                setColor(palette.surface)
-            }
-            elevation = dp(2).toFloat()
+        val card = Glass.card(this, palette).apply {
             setPadding(dp(16), dp(16), dp(16), dp(16))
         }
 
@@ -97,7 +89,13 @@ class ApiKeysHelpActivity : BaseActivity() {
                 adjustViewBounds = true
                 scaleType = ImageView.ScaleType.FIT_CENTER
                 contentDescription = getString(R.string.api_help_image_desc, provider.title)
-            }, matchWrap(top = 12, bottom = 8))
+            }, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT
+            ).apply {
+                topMargin = dp(12)
+                bottomMargin = dp(8)
+            })
         }
 
         guide.stepsRes.let { stepsRes ->
@@ -122,13 +120,11 @@ class ApiKeysHelpActivity : BaseActivity() {
             })
         }
 
-        card.addView(Button(this).apply {
-            text = getString(R.string.open_site)
-            textSize = 14f
-            setTextColor(0xFFFFFFFF.toInt())
-            backgroundTintList = ColorStateList.valueOf(palette.accent)
-            setOnClickListener { openUrl(guide.url) }
-        }, matchWrap(top = 12))
+        card.addView(Glass.accentButton(
+            this,
+            palette,
+            getString(R.string.open_site)
+        ) { openUrl(guide.url) }, matchWrap(bottom = 0).apply { topMargin = dp(12) })
 
         return card
     }
@@ -140,19 +136,4 @@ class ApiKeysHelpActivity : BaseActivity() {
             Toast.makeText(this, getString(R.string.link_open_failed), Toast.LENGTH_SHORT).show()
         }
     }
-
-    private fun matchWrap(top: Int = 0, bottom: Int = 0): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            topMargin = dp(top)
-            bottomMargin = dp(bottom)
-        }
-
-    private fun dp(value: Int): Int = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP,
-        value.toFloat(),
-        resources.displayMetrics
-    ).toInt()
 }

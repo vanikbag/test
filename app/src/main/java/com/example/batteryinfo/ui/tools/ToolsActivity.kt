@@ -1,11 +1,7 @@
 package com.example.batteryinfo.ui.tools
 
-import android.content.res.ColorStateList
 import android.graphics.Typeface
-import android.graphics.drawable.GradientDrawable
-import android.graphics.drawable.RippleDrawable
 import android.os.Bundle
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.MenuItem
 import android.view.View
@@ -17,8 +13,11 @@ import android.widget.Toast
 import com.example.batteryinfo.R
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.theme.AppPalette
+import com.example.batteryinfo.ui.theme.Glass
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
+import com.example.batteryinfo.ui.theme.dp
+import com.example.batteryinfo.ui.theme.matchWrap
 
 /**
  * Хаб дополнительных инструментов. Каждый инструмент открывается
@@ -234,16 +233,7 @@ class ToolsActivity : BaseActivity() {
         setPadding(dp(16), dp(8), dp(16), dp(24))
     }
 
-    fun card(): LinearLayout = LinearLayout(this).apply {
-        orientation = LinearLayout.VERTICAL
-        background = GradientDrawable().apply {
-            shape = GradientDrawable.RECTANGLE
-            cornerRadius = dp(16).toFloat()
-            setColor(palette.surface)
-        }
-        elevation = dp(2).toFloat()
-        clipToOutline = true
-    }
+    fun card(): LinearLayout = Glass.card(this, palette)
 
     fun sectionTitle(text: String): TextView = TextView(this).apply {
         this.text = text
@@ -258,7 +248,7 @@ class ToolsActivity : BaseActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
-            background = RippleDrawable(ColorStateList.valueOf(palette.divider), null, null)
+            background = Glass.ripple(palette, null)
             isClickable = true
             setOnClickListener { onClick() }
         }
@@ -277,13 +267,7 @@ class ToolsActivity : BaseActivity() {
         return row
     }
 
-    fun divider(): View = View(this).apply {
-        layoutParams = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            dp(1)
-        )
-        setBackgroundColor(palette.divider)
-    }
+    fun divider(): View = Glass.divider(this, palette)
 
     fun body(text: String): TextView = TextView(this).apply {
         this.text = text
@@ -310,27 +294,8 @@ class ToolsActivity : BaseActivity() {
         })
     }
 
-    fun actionButton(text: String, onClick: () -> Unit): Button = Button(this).apply {
-        this.text = text
-        textSize = 14f
-        setTextColor(0xFFFFFFFF.toInt())
-        backgroundTintList = ColorStateList.valueOf(palette.accent)
-        setOnClickListener { onClick() }
-    }
-
-    fun matchWrap(bottom: Int = 0): LinearLayout.LayoutParams =
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT
-        ).apply {
-            bottomMargin = dp(bottom)
-        }
-
-    fun dp(value: Int): Int = TypedValue.applyDimension(
-        TypedValue.COMPLEX_UNIT_DIP,
-        value.toFloat(),
-        resources.displayMetrics
-    ).toInt()
+    fun actionButton(text: String, onClick: () -> Unit): Button =
+        Glass.accentButton(this, palette, text, onClick)
 
     companion object {
         const val EXTRA_GROUP = "group"
