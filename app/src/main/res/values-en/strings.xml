@@ -446,7 +446,6 @@
     <string name="value_celsius">%1$s °C</string>
     <string name="admin_enter_password">Enter password</string>
     <string name="admin_password_hint">Password</string>
-    <string name="admin_password_default_hint">Default password: admin</string>
     <string name="admin_wrong_password">Wrong password</string>
     <string name="admin_field_new_password">New password (empty — do not change)</string>
     <string name="admin_field_greeting">Chat greeting (empty — default)</string>

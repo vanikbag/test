@@ -446,7 +446,6 @@
     <string name="value_celsius">%1$s °C</string>
     <string name="admin_enter_password">Մուտքագրե՛ք գաղտնաբառը</string>
     <string name="admin_password_hint">Գաղտնաբառ</string>
-    <string name="admin_password_default_hint">Լռելյայն գաղտնաբառը՝ admin</string>
     <string name="admin_wrong_password">Սխալ գաղտնաբառ</string>
     <string name="admin_field_new_password">Նոր գաղտնաբառ (դատարկ՝ չփոխել)</string>
     <string name="admin_field_greeting">Զրույցի ողջույնը (դատարկ՝ լռելյայն)</string>

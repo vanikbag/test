@@ -446,7 +446,6 @@
     <string name="value_celsius">%1$s °C</string>
     <string name="admin_enter_password">Введите пароль</string>
     <string name="admin_password_hint">Пароль</string>
-    <string name="admin_password_default_hint">Пароль по умолчанию: admin</string>
     <string name="admin_wrong_password">Неверный пароль</string>
     <string name="admin_field_new_password">Новый пароль (пусто — не менять)</string>
     <string name="admin_field_greeting">Приветствие чата (пусто — по умолчанию)</string>

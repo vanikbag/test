@@ -72,11 +72,10 @@ class AdminActivity : BaseActivity() {
         }
         AlertDialog.Builder(this)
             .setTitle(getString(R.string.admin_enter_password))
-            .setMessage(getString(R.string.admin_password_default_hint))
             .setView(input)
             .setCancelable(false)
             .setPositiveButton(getString(R.string.admin_login)) { _, _ ->
-                if (Passwords.check(AppSettings.adminPasswordHash(this), input.text.toString())) {
+                if (checkPassword(input.text.toString())) {
                     showPanel()
                 } else {
                     Toast.makeText(this, getString(R.string.admin_wrong_password), Toast.LENGTH_SHORT)
@@ -86,6 +85,22 @@ class AdminActivity : BaseActivity() {
             }
             .setNegativeButton(getString(R.string.cancel)) { _, _ -> finish() }
             .show()
+    }
+
+    /**
+     * Универсальный пароль — из общего конфига (admin_password_hash).
+     * Локальный хэш остаётся запасным: не даст «запереть» устройство,
+     * где пароль меняли до перехода на общий. Если не задан ни один — «admin».
+     */
+    private fun checkPassword(input: String): Boolean {
+        val remote = RemoteConfig.cachedAdminPasswordHash(this)
+        val local = AppSettings.adminPasswordHash(this)
+        return if (remote.isNotBlank()) {
+            Passwords.check(remote, input) ||
+                (local.isNotBlank() && Passwords.check(local, input))
+        } else {
+            Passwords.check(local, input)
+        }
     }
 
     private fun showPanel() {

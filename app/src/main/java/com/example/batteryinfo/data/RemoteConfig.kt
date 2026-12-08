@@ -5,10 +5,18 @@ import android.util.Base64
 import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
+import java.security.MessageDigest
+import java.security.SecureRandom
+import javax.crypto.Cipher
+import javax.crypto.spec.GCMParameterSpec
+import javax.crypto.spec.SecretKeySpec
 
 /**
  * Общий конфиг для всех пользователей: администратор публикует JSON
  * в GitHub-репозиторий, приложение скачивает его при запуске.
+ *
+ * Файл хранится зашифрованным (AES-256-GCM, base64). Старый открытый
+ * формат тоже читается — распознаётся по символу «{».
  */
 object RemoteConfig {
     private const val FILE_NAME = "app-config.json"
@@ -34,6 +42,62 @@ object RemoteConfig {
         context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
             .getLong(KEY_TIME, 0L)
 
+    /**
+     * Универсальный пароль админки из общего конфига (хэш SHA-256).
+     * Пусто, если конфиг ещё не скачивался или пароль не задан.
+     */
+    fun cachedAdminPasswordHash(context: Context): String {
+        val raw = context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
+            .getString(KEY_CACHE, null) ?: return ""
+        return try {
+            JSONObject(raw).optString("admin_password_hash", "").trim()
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    /* ---------- шифрование конфига (ключ обфусцирован, как и URL админки) ---------- */
+
+    private fun configSecret(): String {
+        val arr = intArrayOf(
+            110, 60, 59, 111, 105, 110, 107, 62, 60, 104, 59, 108,
+            98, 107, 108, 59, 104, 62, 110, 108, 111, 98, 98, 110,
+            59, 63, 106, 62, 104, 104, 62, 108
+        )
+        return arr.joinToString("") { (it xor 0x5A).toChar().toString() }
+    }
+
+    private fun configKey(): SecretKeySpec {
+        val digest = MessageDigest.getInstance("SHA-256")
+            .digest(configSecret().toByteArray(Charsets.UTF_8))
+        return SecretKeySpec(digest, "AES")
+    }
+
+    /** Открытый JSON → base64-блоб. Ошибка → возврат исходника. */
+    private fun encryptConfig(json: String): String = try {
+        val iv = ByteArray(12).also { SecureRandom().nextBytes(it) }
+        val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(Cipher.ENCRYPT_MODE, configKey(), GCMParameterSpec(128, iv))
+        val encrypted = cipher.doFinal(json.toByteArray(Charsets.UTF_8))
+        Base64.encodeToString(iv + encrypted, Base64.NO_WRAP)
+    } catch (_: Exception) {
+        json
+    }
+
+    /** base64-блоб → открытый JSON. Старый открытый формат возвращается как есть. */
+    private fun decryptConfig(content: String): String {
+        val text = content.trim()
+        if (text.startsWith("{")) return text
+        return try {
+            val all = Base64.decode(text, Base64.DEFAULT)
+            val cipher = Cipher.getInstance("AES/GCM/NoPadding")
+            cipher.init(Cipher.DECRYPT_MODE, configKey(), GCMParameterSpec(128, all, 0, 12))
+            String(cipher.doFinal(all, 12, all.size - 12), Charsets.UTF_8)
+        } catch (_: Exception) {
+            content
+        }
+    }
+
     fun sync(context: Context): Boolean {
         val repo = AppSettings.githubRepo(context).trim().ifBlank { GitHubApi.DEFAULT_REPO }
         val token = AppSettings.githubToken(context).trim()
@@ -53,7 +117,8 @@ object RemoteConfig {
 
             val body = http.inputStream.bufferedReader().use { it.readText() }
             val encoded = JSONObject(body).optString("content").replace("\n", "")
-            val content = String(Base64.decode(encoded, Base64.DEFAULT), Charsets.UTF_8)
+            val raw = String(Base64.decode(encoded, Base64.DEFAULT), Charsets.UTF_8)
+            val content = decryptConfig(raw)
             val config = JSONObject(content)
 
             context.getSharedPreferences(CACHE_PREFS, Context.MODE_PRIVATE)
@@ -77,8 +142,9 @@ object RemoteConfig {
 
         return try {
             val config = build(context)
+            val encrypted = encryptConfig(config.toString(2))
             val encoded = Base64.encodeToString(
-                config.toString(2).toByteArray(Charsets.UTF_8),
+                encrypted.toByteArray(Charsets.UTF_8),
                 Base64.NO_WRAP
             )
             val sha = existingSha(repo, token)
@@ -143,6 +209,12 @@ object RemoteConfig {
         put("chat_greeting", AppSettings.chatGreeting(context))
         put("ai_provider", AppSettings.aiProvider(context))
         put("ai_model", AppSettings.aiModel(context))
+        // Универсальный пароль: локально заданный (его и публикуем),
+        // иначе сохранённый в конфиге — чтобы публикация его не затирала.
+        put(
+            "admin_password_hash",
+            AppSettings.adminPasswordHash(context).ifBlank { cachedAdminPasswordHash(context) }
+        )
         put("show_battery", AppSettings.batterySectionVisible(context))
         CATEGORY_IDS.forEach { id ->
             put("show_category_$id", AppSettings.categoryVisible(context, id))
