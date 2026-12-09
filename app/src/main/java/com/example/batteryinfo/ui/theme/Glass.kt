@@ -32,6 +32,12 @@ fun Context.dp(value: Int): Int = TypedValue.applyDimension(
     resources.displayMetrics
 ).toInt()
 
+/** Максимальная ширина контента на планшетах: 94% от ширины экрана, но не более 640dp. */
+fun Context.maxContentWidth(): Int = min(
+    (resources.displayMetrics.widthPixels * 0.94f).toInt(),
+    dp(640)
+)
+
 fun Context.matchWrap(bottom: Int = 0): LinearLayout.LayoutParams =
     LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,

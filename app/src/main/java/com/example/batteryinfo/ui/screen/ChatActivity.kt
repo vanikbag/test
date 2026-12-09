@@ -14,8 +14,10 @@ import android.view.Gravity
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -37,6 +39,7 @@ import com.example.batteryinfo.ui.theme.LanguagePrefs
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.ui.theme.dp
+import com.example.batteryinfo.ui.theme.maxContentWidth
 import com.example.batteryinfo.update.UpdateChecker
 import java.util.Locale
 import java.util.concurrent.ExecutorService
@@ -136,7 +139,15 @@ class ChatActivity : BaseActivity() {
 
         root.addView(inputRow)
 
-        setContentView(root)
+        val rootFrame = FrameLayout(this).apply {
+            addView(root, FrameLayout.LayoutParams(
+                maxContentWidth(),
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.CENTER_HORIZONTAL
+            ))
+        }
+
+        setContentView(rootFrame)
 
         tts = TextToSpeech(this) { status ->
             if (status == TextToSpeech.SUCCESS) {

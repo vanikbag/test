@@ -7,9 +7,11 @@ import android.os.Bundle
 import android.text.InputType
 import android.view.Gravity
 import android.view.MenuItem
+import android.view.ViewGroup
 import android.widget.Button
 import android.widget.CheckBox
 import android.widget.EditText
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -26,6 +28,7 @@ import com.example.batteryinfo.ui.theme.GlassRadius
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.ui.theme.dp
+import com.example.batteryinfo.ui.theme.maxContentWidth
 
 class AdminActivity : BaseActivity() {
 
@@ -307,8 +310,18 @@ class AdminActivity : BaseActivity() {
             LinearLayout.LayoutParams.WRAP_CONTENT
         ).apply { topMargin = dp(8) })
 
+        val contentFrame = FrameLayout(this).apply {
+            addView(
+                content,
+                FrameLayout.LayoutParams(
+                    maxContentWidth(),
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER_HORIZONTAL
+                )
+            )
+        }
         setContentView(ScrollView(this).apply {
-            addView(content)
+            addView(contentFrame)
         })
     }
 

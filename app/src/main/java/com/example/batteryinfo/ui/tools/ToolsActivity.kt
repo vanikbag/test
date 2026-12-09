@@ -6,7 +6,9 @@ import android.text.TextUtils
 import android.view.Gravity
 import android.view.MenuItem
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -21,6 +23,7 @@ import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.ui.theme.dp
 import com.example.batteryinfo.ui.theme.matchWrap
+import com.example.batteryinfo.ui.theme.maxContentWidth
 
 /**
  * Хаб дополнительных инструментов. Каждый инструмент открывается
@@ -276,8 +279,20 @@ class ToolsActivity : BaseActivity() {
         setContentView(view)
     }
 
-    private fun scroll(view: View): ScrollView = ScrollView(this).apply {
-        addView(view)
+    private fun scroll(view: View): ScrollView {
+        val container = FrameLayout(this).apply {
+            addView(
+                view,
+                FrameLayout.LayoutParams(
+                    maxContentWidth(),
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER_HORIZONTAL
+                )
+            )
+        }
+        return ScrollView(this).apply {
+            addView(container)
+        }
     }
 
     fun content(): LinearLayout = LinearLayout(this).apply {

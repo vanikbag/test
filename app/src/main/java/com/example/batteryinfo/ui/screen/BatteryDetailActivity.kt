@@ -3,7 +3,10 @@ package com.example.batteryinfo.ui.screen
 import android.content.Context
 import android.graphics.Typeface
 import android.os.Bundle
+import android.view.Gravity
 import android.view.MenuItem
+import android.view.ViewGroup
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -23,6 +26,7 @@ import com.example.batteryinfo.ui.theme.Glass
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.ui.theme.dp
+import com.example.batteryinfo.ui.theme.maxContentWidth
 import com.example.batteryinfo.ui.views.LineChartView
 import java.util.Locale
 
@@ -175,8 +179,18 @@ class BatteryDetailActivity : BaseActivity() {
             ).apply { topMargin = dp(8) })
         }
 
+        val contentFrame = FrameLayout(this).apply {
+            addView(
+                content,
+                FrameLayout.LayoutParams(
+                    maxContentWidth(),
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER_HORIZONTAL
+                )
+            )
+        }
         setContentView(ScrollView(this).apply {
-            addView(content)
+            addView(contentFrame)
         })
     }
 

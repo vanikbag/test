@@ -7,7 +7,9 @@ import android.os.BatteryManager
 import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
+import android.view.ViewGroup
 import android.widget.Button
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -29,6 +31,7 @@ import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.ui.theme.chargeAccentColor
 import com.example.batteryinfo.ui.theme.dp
 import com.example.batteryinfo.ui.theme.matchWrap
+import com.example.batteryinfo.ui.theme.maxContentWidth
 import com.example.batteryinfo.ui.theme.withAlpha
 import com.example.batteryinfo.ui.tools.ToolsActivity
 import com.example.batteryinfo.ui.views.BatteryGaugeView
@@ -80,9 +83,20 @@ class BatteryScreen(
         }
         content.addView(createVersionText())
 
+        val contentFrame = FrameLayout(context).apply {
+            addView(
+                content,
+                FrameLayout.LayoutParams(
+                    context.maxContentWidth(),
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER_HORIZONTAL
+                )
+            )
+        }
+
         rootView = ScrollView(context).apply {
             isFillViewport = true
-            addView(content)
+            addView(contentFrame)
         }
     }
 

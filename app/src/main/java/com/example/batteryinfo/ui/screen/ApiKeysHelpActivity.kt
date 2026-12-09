@@ -5,8 +5,11 @@ import android.content.Intent
 import android.graphics.Typeface
 import android.net.Uri
 import android.os.Bundle
+import android.view.Gravity
 import android.view.MenuItem
+import android.view.ViewGroup
 import android.widget.ImageView
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
@@ -22,6 +25,7 @@ import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.ui.theme.dp
 import com.example.batteryinfo.ui.theme.matchWrap
+import com.example.batteryinfo.ui.theme.maxContentWidth
 
 class ApiKeysHelpActivity : BaseActivity() {
 
@@ -52,8 +56,18 @@ class ApiKeysHelpActivity : BaseActivity() {
             content.addView(buildProviderCard(provider), matchWrap(bottom = 12))
         }
 
+        val contentFrame = FrameLayout(this).apply {
+            addView(
+                content,
+                FrameLayout.LayoutParams(
+                    maxContentWidth(),
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    Gravity.CENTER_HORIZONTAL
+                )
+            )
+        }
         setContentView(ScrollView(this).apply {
-            addView(content)
+            addView(contentFrame)
         })
     }
 

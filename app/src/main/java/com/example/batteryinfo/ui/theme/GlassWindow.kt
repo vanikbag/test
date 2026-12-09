@@ -50,7 +50,7 @@ object GlassWindow {
     fun applyInsetsAppearance(activity: Activity, isDark: Boolean) {
         val window = activity.window
 
-        // setDecorFitsSystemWindows(false) (edge-to-edge) убран: контент позиционирует
+        // Полный edge-to-edge отключён: контент позиционирует
         // система, бары остаются прозрачными, аврора продолжает рисоваться под ними.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.insetsController?.let { controller ->
@@ -62,7 +62,7 @@ object GlassWindow {
             applyLegacySystemUi(window, isDark)
         }
 
-        // Ручной padding android.R.id.content (content.setPadding) удалён вместе с
+        // Ручной padding контента (android.R.id.content) удалён вместе с
         // listener'ом инсетов: он задавал контенту отступ меньше высоты ActionBar,
         // из-за чего шапка налезала на первый пункт списка. ActionBarOverlayLayout
         // сам ставит margin по реальной высоте ActionBar.
@@ -95,7 +95,7 @@ object GlassWindow {
 
     /**
      * Legacy (API < 30): только светлые иконки баров.
-     * SYSTEM_UI_FLAG_LAYOUT_STABLE / LAYOUT_FULLSCREEN / LAYOUT_HIDE_NAVIGATION
+     * Ручные системные флаги раскладки (с полным экраном/стабильностью) убраны —
      * убраны — без edge-to-edge контент сам позиционируется под барами.
      */
     @Suppress("DEPRECATION")
