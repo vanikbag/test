@@ -33,7 +33,7 @@ fun Context.dp(value: Int): Int = TypedValue.applyDimension(
 ).toInt()
 
 /** Максимальная ширина контента на планшетах: 94% от ширины экрана, но не более 640dp. */
-fun Context.maxContentWidth(): Int = min(
+fun Context.maxContentWidth(): Int = minOf(
     (resources.displayMetrics.widthPixels * 0.94f).toInt(),
     dp(640)
 )
