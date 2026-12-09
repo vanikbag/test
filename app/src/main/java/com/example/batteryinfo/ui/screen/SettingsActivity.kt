@@ -784,7 +784,7 @@ class SettingsActivity : BaseActivity() {
 
     private fun openBatterySettings() {
         try {
-            startActivity(Intent(Settings.ACTION_POWER_USAGE_SUMMARY))
+            startActivity(Intent(ACTION_POWER_USAGE_SUMMARY))
         } catch (_: Exception) {
             try {
                 startActivity(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
@@ -906,5 +906,6 @@ class SettingsActivity : BaseActivity() {
     private companion object {
         const val REQUEST_NOTIFICATIONS = 11
         const val XOS_CHARGE_ACTION = "com.transsion.batterylab.AI_CHARGING"
+        const val ACTION_POWER_USAGE_SUMMARY = "android.intent.action.POWER_USAGE_SUMMARY"
     }
 }

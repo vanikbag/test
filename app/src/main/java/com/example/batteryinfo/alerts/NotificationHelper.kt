@@ -12,7 +12,6 @@ import android.content.pm.PackageManager
 import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.SystemClock
-import android.provider.Settings
 import android.util.Log
 import com.example.batteryinfo.MainActivity
 import com.example.batteryinfo.R
@@ -57,6 +56,8 @@ object NotificationHelper {
     private const val ID_RULE_CHARGE = 1012
     private const val ID_CHARGE_LIMIT = 1013
     private const val REQUEST_BATTERY_SETTINGS = 21
+    // Не публичная константа SDK: строка действия системной страницы батареи.
+    private const val ACTION_POWER_USAGE_SUMMARY = "android.intent.action.POWER_USAGE_SUMMARY"
     private const val KEY_RULE_TEMP = "rule_temp"
     private const val KEY_RULE_LOW = "rule_low"
     private const val KEY_RULE_CHARGE = "rule_charge"
@@ -526,7 +527,7 @@ object NotificationHelper {
                     PendingIntent.getActivity(
                         context,
                         REQUEST_BATTERY_SETTINGS,
-                        Intent(Settings.ACTION_POWER_USAGE_SUMMARY),
+                        Intent(ACTION_POWER_USAGE_SUMMARY),
                         PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
                     )
                 ).build()
