@@ -214,6 +214,23 @@ class SettingsActivity : BaseActivity() {
         addDivider(updateCard)
         addRow(
             updateCard,
+            getString(R.string.update_auto_open),
+            onOff(AppSettings.autoOpenAfterUpdate(this)),
+            HelpTopic.AUTO_OPEN_AFTER_UPDATE
+        ) {
+            val enabling = !AppSettings.autoOpenAfterUpdate(this)
+            AppSettings.setAutoOpenAfterUpdate(this, enabling)
+            if (enabling &&
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M &&
+                !Settings.canDrawOverlays(this)
+            ) {
+                requestOverlayPermission()
+            }
+            recreate()
+        }
+        addDivider(updateCard)
+        addRow(
+            updateCard,
             getString(R.string.settings_whats_new),
             getString(R.string.settings_latest_updates),
             HelpTopic.WHATS_NEW
@@ -804,6 +821,19 @@ class SettingsActivity : BaseActivity() {
             )
         } else {
             openNotificationSettings()
+        }
+    }
+
+    private fun requestOverlayPermission() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.M) return
+        val intent = Intent(
+            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+            Uri.parse("package:$packageName")
+        )
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.link_open_failed), Toast.LENGTH_SHORT).show()
         }
     }
 

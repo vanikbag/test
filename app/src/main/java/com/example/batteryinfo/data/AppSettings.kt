@@ -23,6 +23,7 @@ object AppSettings {
     private const val KEY_ADMIN_PASSWORD = "admin_password"
     private const val KEY_CHAT_GREETING = "chat_greeting"
     private const val KEY_BETA_UPDATES = "beta_updates"
+    private const val KEY_AUTO_OPEN_AFTER_UPDATE = "auto_open_after_update"
 
     private const val KEY_HISTORY_DAYS = "history_days"
     private const val KEY_THEME_BY_CHARGE = "theme_by_charge"
@@ -201,6 +202,12 @@ object AppSettings {
         write(context, KEY_BETA_UPDATES, value)
     fun betaUpdatesEnabled(context: Context): Boolean =
         read(context, KEY_BETA_UPDATES) == "on"
+
+    /** Открывать приложение само после обновления; по умолчанию включено. */
+    fun autoOpenAfterUpdate(context: Context): Boolean =
+        readBool(context, KEY_AUTO_OPEN_AFTER_UPDATE, true)
+    fun setAutoOpenAfterUpdate(context: Context, value: Boolean) =
+        writeBool(context, KEY_AUTO_OPEN_AFTER_UPDATE, value)
 
     fun batterySectionVisible(context: Context): Boolean =
         readBool(context, "show_battery_section", true)

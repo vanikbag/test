@@ -23,6 +23,7 @@ enum class HelpTopic(val descriptionRes: Int) {
     THEME_BY_CHARGE(R.string.help_theme_by_charge),
     LANGUAGE(R.string.help_language),
     UPDATES(R.string.help_updates),
+    AUTO_OPEN_AFTER_UPDATE(R.string.help_update_auto_open),
     BETA_UPDATES(R.string.help_beta_updates),
     WHATS_NEW(R.string.help_whats_new),
     NOTIFICATIONS(R.string.help_notifications),
