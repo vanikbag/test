@@ -22,6 +22,10 @@ object GlassWindow {
      */
     private const val LEGACY_EDGE_TO_EDGE = true
 
+    /**
+     * Фаза 1: безопасно вызывать до super.onCreate().
+     * Только то, что не требует созданного DecorView.
+     */
     fun apply(activity: Activity, isDark: Boolean) {
         val window = activity.window
 
@@ -38,6 +42,16 @@ object GlassWindow {
             window.isNavigationBarContrastEnforced = false
             window.isStatusBarContrastEnforced = false
         }
+    }
+
+    /**
+     * Фаза 2: требует уже созданный DecorView.
+     * Вызывать после super.onCreate() и setContentView(), например из
+     * BaseActivity.onPostCreate(). До этого момента window.insetsController
+     * бросает NPE внутри PhoneWindow.getInsetsController().
+     */
+    fun applyInsetsAppearance(activity: Activity, isDark: Boolean) {
+        val window = activity.window
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             window.setDecorFitsSystemWindows(false)
@@ -52,12 +66,9 @@ object GlassWindow {
 
         installInsetsListener(activity)
 
-        // ActionBar появляется после super.onCreate(), поэтому оформляем его позже.
-        window.decorView.post {
-            activity.actionBar?.let { bar ->
-                bar.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
-                bar.elevation = 0f
-            }
+        activity.actionBar?.let { bar ->
+            bar.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            bar.elevation = 0f
         }
     }
 

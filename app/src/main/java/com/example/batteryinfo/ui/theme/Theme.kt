@@ -18,6 +18,8 @@ object ThemeHelper {
     /**
      * Вызывается до super.onCreate(): сначала тема оформления,
      * затем прозрачные системные бары и фон авроры.
+     * Настройка insets/внешнего вида применяется позже, в
+     * GlassWindow.applyInsetsAppearance() из BaseActivity.onPostCreate().
      */
     fun applyTheme(activity: Activity): Boolean {
         val isDark = resolveDark(activity)
