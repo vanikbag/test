@@ -8,7 +8,6 @@ import android.widget.Toast
 import com.example.batteryinfo.BuildConfig
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.Changelog
-import com.example.batteryinfo.ui.WhatsNew
 import java.util.concurrent.Executors
 
 object UpdateChecker {
@@ -71,6 +70,13 @@ object UpdateChecker {
                             )
                         )
                     }
+                } else if (
+                    silent &&
+                    UpdateStateStore.skippedVersion(activity) == result.release.version
+                ) {
+                    // Пропущенную версию не показываем при фоновой проверке;
+                    // ручная проверка (silent=false) диалог покажет всегда.
+                    Log.d(TAG, "Версия ${result.release.version} пропущена пользователем")
                 } else {
                     showUpdateDialog(activity, result.release)
                 }
@@ -131,8 +137,13 @@ object UpdateChecker {
             .setPositiveButton(activity.getString(R.string.update_button)) { _, _ ->
                 downloadAndInstall(activity, release)
             }
-            .setNeutralButton(activity.getString(R.string.update_all_button)) { _, _ ->
-                WhatsNew.show(activity)
+            .setNeutralButton(activity.getString(R.string.update_skip_version)) { _, _ ->
+                UpdateStateStore.markSkipped(activity, release.version)
+                Toast.makeText(
+                    activity,
+                    activity.getString(R.string.update_skipped_version, release.version),
+                    Toast.LENGTH_SHORT
+                ).show()
             }
             .setNegativeButton(activity.getString(R.string.later), null)
             .show()

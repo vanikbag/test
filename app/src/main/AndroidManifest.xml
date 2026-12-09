@@ -115,6 +115,10 @@
         </receiver>
 
         <receiver
+            android:name=".update.InstallResultReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".widget.BatteryWidgetProvider"
             android:exported="false">
             <intent-filter>

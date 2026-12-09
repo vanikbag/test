@@ -1,6 +1,7 @@
 package com.example.batteryinfo.update
 
 import android.app.Notification
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
@@ -223,21 +224,106 @@ class UpdateService : Service() {
     }
 
     private fun handleInstall(startId: Int) {
-        // Установка скачанного APK выполняется следующим этапом (Installer);
-        // здесь только повторно показываем готовность, если файл на месте.
         val snap = UpdateStateStore.snapshot(this)
         val file = UpdateStateStore.apkFile(this)
-        if (snap.state == UpdateStateStore.STATE_READY && file.exists()) {
-            UpdateNotifier.ready(
-                this,
-                snap.version,
-                UpdateNotifier.installPendingIntent(this),
-                UpdateNotifier.cancelDownloadPendingIntent(this)
-            )
-        } else {
-            UpdateNotifier.cancelProgress(this)
+
+        if (snap.state == UpdateStateStore.STATE_DOWNLOADING) {
+            stopSelf(startId)
+            return
         }
-        stopSelf(startId)
+        if (snap.state == UpdateStateStore.STATE_INSTALLING) {
+            // Сессия PackageInstaller уже запущена, результат придёт в ресивер.
+            UpdateNotifier.installing(this, snap.version)
+            stopSelf(startId)
+            return
+        }
+        if (!file.exists() || file.length() <= 0L) {
+            failVerification(snap.version)
+            stopSelf(startId)
+            return
+        }
+
+        when (ApkVerifier.verify(this, file)) {
+            ApkVerifier.Result.Ok -> Unit
+            else -> {
+                failVerification(snap.version)
+                stopSelf(startId)
+                return
+            }
+        }
+
+        if (!Installer.canRequestPackageInstalls(this)) {
+            UpdateStateStore.releaseInfo(this)?.let {
+                UpdateStateStore.setReady(this, it, file)
+            }
+            val settingsPendingIntent = PendingIntent.getActivity(
+                this,
+                1201,
+                Installer.manageUnknownSourcesIntent(this),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
+            UpdateNotifier.cancelProgress(this)
+            UpdateNotifier.needInstallPermission(this, settingsPendingIntent)
+            stopSelf(startId)
+            return
+        }
+
+        UpdateStateStore.setInstalling(this)
+        UpdateNotifier.installing(this, snap.version)
+        executor.execute {
+            try {
+                when (val result = Installer.startInstall(this, file)) {
+                    is Installer.Result.Started -> {
+                        // Подтверждение и результат установки обрабатывает
+                        // InstallResultReceiver.
+                    }
+                    is Installer.Result.Failed -> {
+                        Log.w(TAG, "PackageInstaller: ${result.message}")
+                        if (Installer.startInstallWithView(this, file)) {
+                            // Системный установщик открыт; оставляем состояние
+                            // ready, чтобы установку можно было повторить.
+                            UpdateStateStore.releaseInfo(this)?.let {
+                                UpdateStateStore.setReady(this, it, file)
+                            }
+                            UpdateNotifier.cancelProgress(this)
+                        } else {
+                            val message = getString(R.string.update_installer_error)
+                            UpdateStateStore.setFailed(this, snap.version, message)
+                            UpdateNotifier.cancelProgress(this)
+                            UpdateNotifier.failed(
+                                this,
+                                message,
+                                UpdateNotifier.installPendingIntent(this)
+                            )
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                Log.w(TAG, "Ошибка запуска установки: ${e.message}", e)
+                val message = getString(R.string.update_installer_error)
+                UpdateStateStore.setFailed(this, snap.version, message)
+                UpdateNotifier.cancelProgress(this)
+                UpdateNotifier.failed(
+                    this,
+                    message,
+                    UpdateNotifier.installPendingIntent(this)
+                )
+            } finally {
+                stopSelf(startId)
+            }
+        }
+    }
+
+    private fun failVerification(version: String) {
+        val message = getString(R.string.update_verify_failed)
+        UpdateStateStore.setFailed(this, version, message)
+        UpdateStateStore.deleteDownloadedApk(this)
+        UpdateNotifier.cancelProgress(this)
+        UpdateNotifier.failed(
+            this,
+            message,
+            UpdateNotifier.retryPendingIntent(this)
+        )
     }
 
     private fun startForegroundCompat(notification: Notification) {
