@@ -205,6 +205,7 @@ class BatteryScreen(
         gaugeView.apply {
             layoutParams = LinearLayout.LayoutParams(context.dp(190), context.dp(190))
             trackColor = withAlpha(palette.divider, 0x66)
+            glowColor = palette.accent
             textColor = palette.textPrimary
             subtitleColor = palette.textSecondary
             accentColor = palette.accent

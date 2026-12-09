@@ -1,5 +1,7 @@
 package com.example.batteryinfo.ui.theme
 
+import android.graphics.Bitmap
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.ColorFilter
 import android.graphics.LinearGradient
@@ -10,21 +12,25 @@ import android.graphics.Rect
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.drawable.Drawable
+import java.util.Random
 
 /**
  * Стеклянная заливка: вертикальный градиент, диагональный блик и тонкая обводка.
  * Шейдеры пересоздаются только при изменении границ, а не в onDraw.
+ * Опционально добавляется лёгкий детерминированный шум (BitmapShader).
  */
 class GlassDrawable(
     private val palette: AppPalette,
     private val strong: Boolean = false,
     private val cornerRadius: Float = 0f,
     private val strokeWidth: Float = 0f,
-    private val borderColor: Int? = null
+    private val borderColor: Int? = null,
+    private val noiseEnabled: Boolean = false
 ) : Drawable() {
 
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val highlightPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val noisePaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val borderPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
     }
@@ -32,6 +38,7 @@ class GlassDrawable(
 
     private var fillShader: Shader? = null
     private var highlightShader: Shader? = null
+    private var noiseShader: Shader? = null
     private var drawableAlpha = 255
     private var drawableColorFilter: ColorFilter? = null
 
@@ -87,6 +94,17 @@ class GlassDrawable(
         highlightPaint.alpha = drawableAlpha
         canvas.drawRoundRect(rect, radius, radius, highlightPaint)
 
+        if (noiseEnabled) {
+            noisePaint.shader = noiseShader ?: BitmapShader(
+                noiseBitmap(),
+                Shader.TileMode.REPEAT,
+                Shader.TileMode.REPEAT
+            ).also { noiseShader = it }
+            noisePaint.alpha = palette.noiseAlpha
+            noisePaint.colorFilter = drawableColorFilter
+            canvas.drawRoundRect(rect, radius, radius, noisePaint)
+        }
+
         if (strokeWidth > 0f) {
             val inset = strokeWidth / 2f
             rect.inset(inset, inset)
@@ -121,6 +139,24 @@ class GlassDrawable(
         if (drawableColorFilter != colorFilter) {
             drawableColorFilter = colorFilter
             invalidateSelf()
+        }
+    }
+
+    private companion object {
+        private var cachedNoise: Bitmap? = null
+        private const val NOISE_SIZE = 128
+
+        /** Детерминированный шум 128×128: белые пиксели случайной прозрачности. */
+        fun noiseBitmap(): Bitmap {
+            cachedNoise?.let { return it }
+            val random = Random(42)
+            val pixels = IntArray(NOISE_SIZE * NOISE_SIZE)
+            for (i in pixels.indices) {
+                pixels[i] = (random.nextInt(256) shl 24) or 0x00FFFFFF
+            }
+            val bitmap = Bitmap.createBitmap(pixels, NOISE_SIZE, NOISE_SIZE, Bitmap.Config.ARGB_8888)
+            cachedNoise = bitmap
+            return bitmap
         }
     }
 }

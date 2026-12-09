@@ -38,6 +38,20 @@ class BatteryGaugeView @JvmOverloads constructor(
             invalidate()
         }
 
+    /** Ширина основной дуги в dp; свечение рисуется на 8dp толще. */
+    var trackWidthDp: Float = 14f
+        set(value) {
+            field = value
+            invalidate()
+        }
+
+    /** Цвет мягкого свечения под дугой уровня; прозрачный отключает свечение. */
+    var glowColor: Int = Color.TRANSPARENT
+        set(value) {
+            field = value
+            invalidate()
+        }
+
     var textColor: Int = Color.BLACK
         set(value) {
             field = value
@@ -67,7 +81,7 @@ class BatteryGaugeView @JvmOverloads constructor(
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
 
-        val stroke = toPx(14f)
+        val stroke = toPx(trackWidthDp)
         arcPaint.strokeWidth = stroke
 
         val inset = stroke / 2f + toPx(4f)
@@ -76,8 +90,16 @@ class BatteryGaugeView @JvmOverloads constructor(
         arcPaint.color = trackColor
         canvas.drawArc(rect, START_ANGLE, SWEEP_ANGLE, false, arcPaint)
 
+        val sweep = SWEEP_ANGLE * level / 100f
+        if (Color.alpha(glowColor) != 0) {
+            arcPaint.strokeWidth = stroke + toPx(8f)
+            arcPaint.color = withAlpha(glowColor, 60)
+            canvas.drawArc(rect, START_ANGLE, sweep, false, arcPaint)
+            arcPaint.strokeWidth = stroke
+        }
+
         arcPaint.color = accentColor
-        canvas.drawArc(rect, START_ANGLE, SWEEP_ANGLE * level / 100f, false, arcPaint)
+        canvas.drawArc(rect, START_ANGLE, sweep, false, arcPaint)
 
         val size = minOf(width, height).toFloat()
 
@@ -92,6 +114,9 @@ class BatteryGaugeView @JvmOverloads constructor(
     }
 
     private fun toPx(value: Float): Float = value * resources.displayMetrics.density
+
+    private fun withAlpha(color: Int, alpha: Int): Int =
+        Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color))
 
     companion object {
         private const val START_ANGLE = 135f

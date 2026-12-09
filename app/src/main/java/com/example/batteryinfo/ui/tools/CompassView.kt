@@ -2,14 +2,17 @@ package com.example.batteryinfo.ui.tools
 
 import android.content.Context
 import android.graphics.Canvas
-import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.Path
 import android.view.View
+import com.example.batteryinfo.ui.theme.AppPalette
 
 class CompassView(context: Context) : View(context) {
 
     private var azimuth = 0f
+    private var dimColor = 0xFF9CA3AF.toInt()
+    private var northColor = 0xFFEF4444.toInt()
+    private var southColor = 0xFF3B82F6.toInt()
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         textAlign = Paint.Align.CENTER
@@ -22,6 +25,14 @@ class CompassView(context: Context) : View(context) {
         invalidate()
     }
 
+    /** Цвета из палитры: север/стрелка — danger, юг — accentAlt, шкала — textSecondary. */
+    fun setPalette(palette: AppPalette) {
+        dimColor = palette.textSecondary
+        northColor = palette.danger
+        southColor = palette.accentAlt
+        invalidate()
+    }
+
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
         val cx = width / 2f
@@ -31,7 +42,7 @@ class CompassView(context: Context) : View(context) {
 
         paint.style = Paint.Style.STROKE
         paint.strokeWidth = 3f
-        paint.color = 0xFF9CA3AF.toInt()
+        paint.color = dimColor
         canvas.drawCircle(cx, cy, radius, paint)
 
         for (i in 0 until 24) {
@@ -53,7 +64,7 @@ class CompassView(context: Context) : View(context) {
             val x = cx + (labelRadius * Math.sin(angle)).toFloat()
             val y = cy - (labelRadius * Math.cos(angle)).toFloat() + 12f
             textPaint.textSize = 34f
-            textPaint.color = if (index == 0) 0xFFEF4444.toInt() else 0xFF9CA3AF.toInt()
+            textPaint.color = if (index == 0) northColor else dimColor
             canvas.drawText(label, x, y, textPaint)
         }
 
@@ -65,7 +76,7 @@ class CompassView(context: Context) : View(context) {
         needle.lineTo(cx + 16f, cy)
         needle.close()
         paint.style = Paint.Style.FILL
-        paint.color = 0xFFEF4444.toInt()
+        paint.color = northColor
         canvas.drawPath(needle, paint)
 
         needle.reset()
@@ -73,12 +84,12 @@ class CompassView(context: Context) : View(context) {
         needle.lineTo(cx - 16f, cy)
         needle.lineTo(cx + 16f, cy)
         needle.close()
-        paint.color = 0xFF3B82F6.toInt()
+        paint.color = southColor
         canvas.drawPath(needle, paint)
         canvas.restore()
 
         textPaint.textSize = 40f
-        textPaint.color = 0xFF9CA3AF.toInt()
+        textPaint.color = dimColor
         canvas.drawText("${azimuth.toInt()}°", cx, cy + 80f, textPaint)
     }
 }

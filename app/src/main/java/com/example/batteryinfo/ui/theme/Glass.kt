@@ -1,5 +1,6 @@
 package com.example.batteryinfo.ui.theme
 
+import android.app.ActivityManager
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
@@ -80,13 +81,17 @@ object Glass {
         strong: Boolean = false,
         radius: Int = GlassRadius.CARD,
         borderColor: Int? = null
-    ): Drawable = GlassDrawable(
-        palette = palette,
-        strong = strong,
-        cornerRadius = context.dp(radius).toFloat(),
-        strokeWidth = context.dp(1).toFloat(),
-        borderColor = borderColor
-    )
+    ): Drawable {
+        val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as? ActivityManager
+        return GlassDrawable(
+            palette = palette,
+            strong = strong,
+            cornerRadius = context.dp(radius).toFloat(),
+            strokeWidth = context.dp(1).toFloat(),
+            borderColor = borderColor,
+            noiseEnabled = activityManager?.isLowRamDevice != true
+        )
+    }
 
     fun ripple(palette: AppPalette, content: Drawable?): RippleDrawable =
         RippleDrawable(ColorStateList.valueOf(palette.glassRipple), content, null)

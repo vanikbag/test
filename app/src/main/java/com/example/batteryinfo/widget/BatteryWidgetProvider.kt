@@ -16,6 +16,8 @@ import com.example.batteryinfo.data.BatteryEstimator
 import com.example.batteryinfo.data.BatteryForecast
 import com.example.batteryinfo.data.BatteryStatus
 import com.example.batteryinfo.data.AppSettings
+import com.example.batteryinfo.ui.theme.ThemeHelper
+import com.example.batteryinfo.ui.theme.appPalette
 
 class BatteryWidgetProvider : AppWidgetProvider() {
 
@@ -71,6 +73,8 @@ class BatteryWidgetProvider : AppWidgetProvider() {
             val views = RemoteViews(context.packageName, R.layout.widget_battery)
             val info = BatteryStatus.read(context)
             val eta = BatteryEstimator.minutesToFull(context, info)
+
+            applyGlassPalette(context, views)
 
             // Show widget_enabled status
             if (!AppSettings.widgetEnabled(context)) {
@@ -136,11 +140,27 @@ class BatteryWidgetProvider : AppWidgetProvider() {
         /** Views for disabled widget state. */
         private fun disabledViews(context: Context): RemoteViews {
             val views = RemoteViews(context.packageName, R.layout.widget_battery)
+            applyGlassPalette(context, views)
             views.setTextViewText(R.id.widget_level, context.getString(R.string.widget_disabled))
             views.setViewVisibility(R.id.widget_status, View.GONE)
             views.setViewVisibility(R.id.widget_temperature, View.GONE)
             views.setViewVisibility(R.id.widget_eta, View.GONE)
             return views
+        }
+
+        /** Стеклянный фон виджета и цвета текста из текущей палитры темы. */
+        private fun applyGlassPalette(context: Context, views: RemoteViews) {
+            val isDark = ThemeHelper.resolveDark(context)
+            val palette = appPalette(isDark)
+            views.setInt(
+                R.id.widget_root,
+                "setBackgroundResource",
+                if (isDark) R.drawable.widget_background else R.drawable.widget_background_light
+            )
+            views.setTextColor(R.id.widget_level, palette.textPrimary)
+            views.setTextColor(R.id.widget_status, palette.textSecondary)
+            views.setTextColor(R.id.widget_temperature, palette.accent)
+            views.setTextColor(R.id.widget_eta, palette.textSecondary)
         }
 
         private fun scheduleRefresh(context: Context) {

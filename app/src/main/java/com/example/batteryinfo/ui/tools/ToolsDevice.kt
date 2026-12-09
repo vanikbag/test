@@ -173,6 +173,7 @@ private fun ToolsActivity.testScreen() {
 fun ToolsActivity.showCompass() {
     val root = content()
     val compass = CompassView(this)
+    compass.setPalette(palette)
     root.addView(compass, LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
         dp(360)
@@ -209,6 +210,7 @@ fun ToolsActivity.showCompass() {
 fun ToolsActivity.showLevel() {
     val root = content()
     val levelView = LevelView(this)
+    levelView.setPalette(palette)
     root.addView(levelView, LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
         dp(360)

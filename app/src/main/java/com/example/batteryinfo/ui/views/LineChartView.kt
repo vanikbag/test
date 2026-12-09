@@ -3,8 +3,10 @@ package com.example.batteryinfo.ui.views
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.Path
+import android.graphics.Shader
 import android.util.AttributeSet
 import android.view.View
 import com.example.batteryinfo.R
@@ -119,7 +121,15 @@ class LineChartView @JvmOverloads constructor(
         fillPath.lineTo(right, bottom)
         fillPath.close()
 
-        fillPaint.color = withAlpha(lineColor, 40)
+        fillPaint.shader = LinearGradient(
+            0f,
+            top,
+            0f,
+            bottom,
+            withAlpha(lineColor, 90),
+            Color.TRANSPARENT,
+            Shader.TileMode.CLAMP
+        )
         canvas.drawPath(fillPath, fillPaint)
 
         linePaint.color = lineColor
