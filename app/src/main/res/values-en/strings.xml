@@ -641,4 +641,10 @@
     <string name="help_charge_limit_level">Charge level at which the limiter reminder fires (80 % by default).</string>
     <string name="help_charge_limit_repeat">How often to repeat the notification until the phone is unplugged. Background checks run about every 15 minutes, so the repeat may arrive a little later.</string>
     <string name="help_charge_limit_info">Explains why charging can\'t be stopped without root and opens the system battery settings or XOS AI protection.</string>
+
+    <!-- Missing translations (0.0.2-beta.9) -->
+    <string name="no_data">no data</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="steps_count">%1$d steps</string>
+    <string name="admin_default_password_warning">The admin password is the default \"admin\". Change it in the Security section.</string>
 </resources>

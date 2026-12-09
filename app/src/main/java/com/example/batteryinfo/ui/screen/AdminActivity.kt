@@ -103,10 +103,29 @@ class AdminActivity : BaseActivity() {
         }
     }
 
+    /** Предупреждаем, если действует дефолтный пароль «admin». */
+    private fun usesDefaultPassword(): Boolean {
+        val defaultHash = Passwords.hash(Passwords.DEFAULT)
+        val remote = RemoteConfig.cachedAdminPasswordHash(this)
+        val local = AppSettings.adminPasswordHash(this)
+        val remoteDefault = remote.isBlank() || remote == defaultHash
+        val localDefault = local.isBlank() || local == defaultHash
+        return remoteDefault && localDefault
+    }
+
     private fun showPanel() {
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(16), dp(24))
+        }
+
+        if (usesDefaultPassword()) {
+            content.addView(TextView(this).apply {
+                text = getString(R.string.admin_default_password_warning)
+                textSize = 13f
+                setTextColor(0xFFE57373.toInt())
+                setPadding(dp(4), 0, dp(4), dp(12))
+            })
         }
 
         addSection(content, getString(R.string.admin_section_announcements))

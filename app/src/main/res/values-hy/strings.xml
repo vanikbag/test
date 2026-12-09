@@ -629,4 +629,14 @@
     <string name="help_charge_limit_level">Լիցքի մակարդակը, որի դեպքում գործարկվում է սահմանափակիչի հիշեցումը (լռելյայն 80 %)։</string>
     <string name="help_charge_limit_repeat">Ինչ հաճախականությամբ կրկնել ծանուցումը, մինչև հեռախոսն անջատեն ցանցից։ Ֆոնային ստուգումները կատարվում են մոտավորապես 15 րոպեն մեկ, ուստի կրկնությունը կարող է գալ մի փոքր ուշ։</string>
     <string name="help_charge_limit_info">Բացատրում է, թե ինչու առանց root հնարավոր չէ անջատել լիցքավորումը, և բացում է մարտկոցի համակարգային կարգավորումները կամ XOS AI-պաշտպանությունը։</string>
+
+    <!-- Բացակայող թարգմանություններ (0.0.2-beta.9) -->
+    <string name="no_data">տվյալներ չկան</string>
+    <string name="unit_kmh">կմ/ժ</string>
+    <string name="steps_count">%1$d քայլ</string>
+    <string name="dashboard_enabled">Ընդհանուր վահանակ</string>
+    <string name="dashboard_show_weather">Ցուցադրել եղանակը</string>
+    <string name="dashboard_show_steps">Ցուցադրել քայլերը</string>
+    <string name="dashboard_show_tools">Ցուցադրել գործիքները</string>
+    <string name="admin_default_password_warning">Ադմինի գաղտնաբառը լռելյայն «admin» է։ Փոխեք այն «Անվտանգություն» բաժնում։</string>
 </resources>

@@ -121,12 +121,17 @@ object AppSettings {
             return SecureStore.decrypt(stored).orEmpty()
         }
         // Миграция: старый ключ хранился в открытом виде.
-        write(context, KEY_API_KEY, SecureStore.encrypt(stored))
+        SecureStore.encryptOrNull(stored)?.let { write(context, KEY_API_KEY, it) }
         return stored
     }
 
     fun setApiKey(context: Context, value: String) {
-        write(context, KEY_API_KEY, if (value.isBlank()) "" else SecureStore.encrypt(value))
+        if (value.isBlank()) {
+            write(context, KEY_API_KEY, "")
+            return
+        }
+        // Если шифрование недоступно, не сохраняем секрет открытым текстом.
+        SecureStore.encryptOrNull(value)?.let { write(context, KEY_API_KEY, it) }
     }
 
     fun adminPin(context: Context): String = read(context, KEY_ADMIN_PIN)
@@ -150,8 +155,25 @@ object AppSettings {
     fun githubRepo(context: Context): String = read(context, KEY_GITHUB_REPO)
     fun setGithubRepo(context: Context, value: String) = write(context, KEY_GITHUB_REPO, value)
 
-    fun githubToken(context: Context): String = read(context, KEY_GITHUB_TOKEN)
-    fun setGithubToken(context: Context, value: String) = write(context, KEY_GITHUB_TOKEN, value)
+    fun githubToken(context: Context): String {
+        val stored = read(context, KEY_GITHUB_TOKEN)
+        if (stored.isBlank()) return ""
+        if (stored.startsWith(SecureStore.PREFIX)) {
+            return SecureStore.decrypt(stored).orEmpty()
+        }
+        // Миграция: раньше токен хранился открытым текстом.
+        SecureStore.encryptOrNull(stored)?.let { write(context, KEY_GITHUB_TOKEN, it) }
+        return stored
+    }
+
+    fun setGithubToken(context: Context, value: String) {
+        if (value.isBlank()) {
+            write(context, KEY_GITHUB_TOKEN, "")
+            return
+        }
+        // Если шифрование недоступно, не сохраняем токен открытым текстом.
+        SecureStore.encryptOrNull(value)?.let { write(context, KEY_GITHUB_TOKEN, it) }
+    }
 
     fun lastSeenVersion(context: Context): String = read(context, KEY_LAST_SEEN_VERSION)
     fun setLastSeenVersion(context: Context, value: String) =

@@ -23,7 +23,12 @@ object SecureStore {
     private const val IV_BYTES = 12
     private const val TAG_BITS = 128
 
-    fun encrypt(plain: String): String {
+    /**
+     * Возвращает зашифрованную строку или null, если шифрование недоступно.
+     * null нельзя записывать в настройки как есть — иначе секрет ляжет
+     * в preferences открытым текстом.
+     */
+    fun encryptOrNull(plain: String): String? {
         if (plain.isEmpty()) return ""
         return try {
             val cipher = Cipher.getInstance(TRANSFORMATION)
@@ -31,10 +36,13 @@ object SecureStore {
             val encrypted = cipher.doFinal(plain.toByteArray(Charsets.UTF_8))
             PREFIX + Base64.encodeToString(cipher.iv + encrypted, Base64.NO_WRAP)
         } catch (e: Exception) {
-            Log.w(TAG, "Не удалось зашифровать ключ: ${e.message}", e)
-            plain
+            Log.w(TAG, "Не удалось зашифровать данные: ${e.message}", e)
+            null
         }
     }
+
+    /** Совместимость: при ошибке возвращает исходную строку. */
+    fun encrypt(plain: String): String = encryptOrNull(plain) ?: plain
 
     fun decrypt(stored: String): String? {
         if (!stored.startsWith(PREFIX)) return stored

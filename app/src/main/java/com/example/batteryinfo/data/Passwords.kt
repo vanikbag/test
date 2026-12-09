@@ -13,5 +13,13 @@ object Passwords {
     }
 
     fun check(storedHash: String, input: String): Boolean =
-        if (storedHash.isBlank()) input == DEFAULT else storedHash == hash(input)
+        if (storedHash.isBlank()) {
+            input == DEFAULT
+        } else {
+            // Сравнение с постоянным временем, чтобы не утекал префикс хэша.
+            MessageDigest.isEqual(
+                storedHash.toByteArray(Charsets.UTF_8),
+                hash(input).toByteArray(Charsets.UTF_8)
+            )
+        }
 }
