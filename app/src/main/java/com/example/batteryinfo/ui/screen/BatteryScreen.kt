@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Typeface
 import android.os.BatteryManager
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.View
 import android.widget.Button
@@ -341,14 +342,16 @@ class BatteryScreen(
         val info = BatteryStatus.read(context)
         val forecast = BatteryForecast.get(context, info)
 
-        // Charge + forecast + temperature row
+        // Charge + forecast + temperature row: три равные колонки с зазором.
         val statsRow = LinearLayout(context).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
 
+        val stats = mutableListOf<LinearLayout>()
+
         // Charge
-        statsRow.addView(createDashboardStat(
+        stats.add(createDashboardStat(
             context.getString(R.string.metric_level),
             "${info.level}%",
             HelpTopic.LEVEL
@@ -368,25 +371,35 @@ class BatteryScreen(
             } else {
                 context.getString(R.string.widget_eta_full)
             }
-            statsRow.addView(createDashboardStat(
-                context.getString(R.string.forecast_time_remaining),
+            stats.add(createDashboardStat(
+                context.getString(R.string.metric_forecast),
                 forecastText,
                 HelpTopic.FORECAST
             ))
         } else {
-            statsRow.addView(createDashboardStat(
-                context.getString(R.string.forecast_time_remaining),
+            stats.add(createDashboardStat(
+                context.getString(R.string.metric_forecast),
                 context.getString(R.string.chart_no_data),
                 HelpTopic.FORECAST
             ))
         }
 
         // Temperature
-        statsRow.addView(createDashboardStat(
+        stats.add(createDashboardStat(
             context.getString(R.string.metric_temperature),
             "${info.temperature} °C",
             HelpTopic.TEMPERATURE
         ))
+
+        stats.forEachIndexed { index, stat ->
+            statsRow.addView(stat, LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            ).apply {
+                if (index < stats.lastIndex) marginEnd = context.dp(12)
+            })
+        }
 
         card.addView(statsRow)
 
@@ -431,7 +444,7 @@ class BatteryScreen(
                 setPadding(context.dp(8), context.dp(8), context.dp(8), context.dp(8))
             }
             stepsView.addView(createDashboardStat(
-                context.getString(R.string.steps_note),
+                context.getString(R.string.metric_steps),
                 context.getString(R.string.steps_count, steps),
                 HelpTopic.STEPS
             ))
@@ -491,12 +504,17 @@ class BatteryScreen(
             text = label
             textSize = 12f
             setTextColor(palette.textSecondary)
+            maxLines = 2
+            ellipsize = TextUtils.TruncateAt.END
+            includeFontPadding = false
         })
         row.addView(TextView(context).apply {
             text = value
             textSize = 18f
             setTextColor(palette.textPrimary)
-            gravity = Gravity.END
+            maxLines = 1
+            ellipsize = TextUtils.TruncateAt.END
+            gravity = Gravity.START
         })
         return row
     }

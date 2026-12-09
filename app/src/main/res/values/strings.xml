@@ -44,6 +44,8 @@
     <string name="metric_voltage">Напряжение</string>
     <string name="metric_health">Состояние</string>
     <string name="metric_source">Источник питания</string>
+    <string name="metric_forecast">Прогноз</string>
+    <string name="metric_steps">Шаги</string>
 
     <!-- Батарея -->
     <string name="battery_unknown">Неизвестно</string>

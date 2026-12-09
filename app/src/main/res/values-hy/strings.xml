@@ -41,6 +41,8 @@
     <string name="metric_voltage">Լարում</string>
     <string name="metric_health">Վիճակ</string>
     <string name="metric_source">Սնուցման աղբյուր</string>
+    <string name="metric_forecast">Կանխատեսում</string>
+    <string name="metric_steps">Քայլեր</string>
 
     <!-- Battery -->
     <string name="battery_unknown">Անհայտ</string>
