@@ -114,8 +114,8 @@
       /* download */
       dl_title: "Установка",
       dl_sub: "BatteryInfo распространяется как APK через GitHub Releases. Приложение само проверяет обновления и устанавливает их.",
-      dl_arch: "ARM64 / armv7", dl_size: "≈ 5 МБ", dl_free: "Бесплатно",
-      dl_s1: "Откройте страницу релизов на GitHub и скачайте последний <code>BatteryInfo-&lt;версия&gt;.apk</code>.",
+      dl_arch: "ARM64 / armv7", dl_size: "≈ 1 МБ", dl_free: "Бесплатно",
+      dl_s1: "Нажмите «Скачать APK» — файл последнего стабильного релиза <code>BatteryInfo-&lt;версия&gt;.apk</code> скачается сразу.",
       dl_s2: "Разрешите установку из неизвестных источников для BatteryInfo в настройках Android.",
       dl_s3: "Установите APK и откройте приложение — данные батареи появятся сразу.",
       dl_s4: "Play Защита может предупредить об установке APK не из Play Маркета — это нормально.",
@@ -228,8 +228,8 @@
       cl_sub: "Every version comes with notable changes. The full list is available in the app: Settings → What's new.",
       dl_title: "Installation",
       dl_sub: "BatteryInfo is distributed as an APK via GitHub Releases. The app checks for updates and installs them itself.",
-      dl_arch: "ARM64 / armv7", dl_size: "≈ 5 MB", dl_free: "Free",
-      dl_s1: "Open the releases page on GitHub and download the latest <code>BatteryInfo-&lt;version&gt;.apk</code>.",
+      dl_arch: "ARM64 / armv7", dl_size: "≈ 1 MB", dl_free: "Free",
+      dl_s1: "Click “Download APK” — the latest stable release <code>BatteryInfo-&lt;version&gt;.apk</code> downloads immediately.",
       dl_s2: "Allow installing from unknown sources for BatteryInfo in Android settings.",
       dl_s3: "Install the APK and open the app — battery data appears right away.",
       dl_s4: "Play Protect may warn about installing an APK outside the Play Store — this is normal.",
@@ -339,8 +339,8 @@
       cl_sub: "Յուրաքանչյուր տարբերակ՝ նշանավոր փոփոխություններով։ Ամբողջական ցանկը հասանելի է հավելվածում՝ Կարգավորումներ → Ինչ նոր է։",
       dl_title: "Տեղադրում",
       dl_sub: "BatteryInfo-ն տարածվում է APK-ով GitHub Releases-ի միջոցով։ Հավելվածը ինքն է ստուգում թարմացումները և տեղադրում դրանք։",
-      dl_arch: "ARM64 / armv7", dl_size: "≈ 5 ՄԲ", dl_free: "Անվճար",
-      dl_s1: "Բացե՛ք թողարկումների էջը GitHub-ում և ներբեռնե՛ք վերջին <code>BatteryInfo-&lt;տարբերակ&gt;.apk</code>-ն։",
+      dl_arch: "ARM64 / armv7", dl_size: "≈ 1 ՄԲ", dl_free: "Անվճար",
+      dl_s1: "Սեղմեք «Ներբեռնել APK» — վերջին կայուն թողարկման <code>BatteryInfo-&lt;տարբերակ&gt;.apk</code> ֆայլը կներբեռնվի անմիջապես։",
       dl_s2: "Թույլատրե՛ք անհայտ աղբյուրներից տեղադրումը BatteryInfo-ի համար Android-ի կարգավորումներում։",
       dl_s3: "Տեղադրե՛ք APK-ն և բացե՛ք հավելվածը՝ մարտկոցի տվյալները անմիջապես հայտնվում են։",
       dl_s4: "Play Protect-ը կարող է զգուշացնել Play Market-ից դուրս APK տեղադրելու մասին՝ դա նորմալ է։",
@@ -539,6 +539,76 @@
       tilt.style.transition = "transform .6s cubic-bezier(.2,.8,.3,1)";
       tilt.style.transform = "perspective(900px) rotateY(0) rotateX(0)";
     });
+  }
+
+  /* -------------------------------------------------------
+     DIRECT APK DOWNLOAD (latest stable release)
+  ------------------------------------------------------- */
+  const RELEASES_PAGE = "https://github.com/vanikbag/test/releases";
+  const LATEST_RELEASE_API =
+    "https://api.github.com/repos/vanikbag/test/releases/latest";
+  const APK_CACHE_KEY = "batteryinfo_latest_apk";
+  const APK_CACHE_TTL = 60 * 60 * 1000;
+
+  const downloadLinks = document.querySelectorAll("[data-download-apk]");
+
+  function setDownloadLinks(url, name) {
+    downloadLinks.forEach((link) => {
+      link.href = url;
+      if (name) {
+        link.setAttribute("download", name);
+        link.removeAttribute("target");
+        link.removeAttribute("rel");
+      } else {
+        link.removeAttribute("download");
+        link.setAttribute("target", "_blank");
+        link.setAttribute("rel", "noopener");
+      }
+    });
+  }
+
+  function loadLatestApk() {
+    fetch(LATEST_RELEASE_API, {
+      headers: { Accept: "application/vnd.github+json" }
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        return response.json();
+      })
+      .then((release) => {
+        const asset = (release.assets || []).find((item) =>
+          /\.apk$/i.test(item.name)
+        );
+        if (!asset) throw new Error("APK asset not found");
+        setDownloadLinks(asset.browser_download_url, asset.name);
+        try {
+          sessionStorage.setItem(
+            APK_CACHE_KEY,
+            JSON.stringify({
+              url: asset.browser_download_url,
+              name: asset.name,
+              time: Date.now()
+            })
+          );
+        } catch (ignore) {
+          /* приватный режим — работаем без кэша */
+        }
+      })
+      .catch(() => setDownloadLinks(RELEASES_PAGE, null));
+  }
+
+  if (downloadLinks.length) {
+    let cached = null;
+    try {
+      cached = JSON.parse(sessionStorage.getItem(APK_CACHE_KEY) || "null");
+    } catch (ignore) {
+      cached = null;
+    }
+    if (cached && cached.url && Date.now() - cached.time < APK_CACHE_TTL) {
+      setDownloadLinks(cached.url, cached.name);
+    } else {
+      loadLatestApk();
+    }
   }
 
   /* -------------------------------------------------------
