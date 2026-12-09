@@ -542,32 +542,25 @@
   }
 
   /* -------------------------------------------------------
-     DIRECT APK DOWNLOAD (latest stable release)
+     APK DOWNLOAD (same-origin mirror prepared by CI)
   ------------------------------------------------------- */
-  const RELEASES_PAGE = "https://github.com/vanikbag/test/releases";
+  const APK_MIRROR = "download/BatteryInfo-latest.apk";
   const LATEST_RELEASE_API =
     "https://api.github.com/repos/vanikbag/test/releases/latest";
-  const APK_CACHE_KEY = "batteryinfo_latest_apk";
-  const APK_CACHE_TTL = 60 * 60 * 1000;
 
   const downloadLinks = document.querySelectorAll("[data-download-apk]");
 
-  function setDownloadLinks(url, name) {
+  function setDownloadName(name) {
     downloadLinks.forEach((link) => {
-      link.href = url;
-      if (name) {
-        link.setAttribute("download", name);
-        link.removeAttribute("target");
-        link.removeAttribute("rel");
-      } else {
-        link.removeAttribute("download");
-        link.setAttribute("target", "_blank");
-        link.setAttribute("rel", "noopener");
-      }
+      link.href = APK_MIRROR;
+      link.setAttribute("download", name || "BatteryInfo.apk");
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
     });
   }
 
-  function loadLatestApk() {
+  if (downloadLinks.length) {
+    setDownloadName(null);
     fetch(LATEST_RELEASE_API, {
       headers: { Accept: "application/vnd.github+json" }
     })
@@ -576,39 +569,12 @@
         return response.json();
       })
       .then((release) => {
-        const asset = (release.assets || []).find((item) =>
-          /\.apk$/i.test(item.name)
-        );
-        if (!asset) throw new Error("APK asset not found");
-        setDownloadLinks(asset.browser_download_url, asset.name);
-        try {
-          sessionStorage.setItem(
-            APK_CACHE_KEY,
-            JSON.stringify({
-              url: asset.browser_download_url,
-              name: asset.name,
-              time: Date.now()
-            })
-          );
-        } catch (ignore) {
-          /* приватный режим — работаем без кэша */
-        }
+        const version = String(release.tag_name || "").replace(/^v/, "");
+        if (version) setDownloadName("BatteryInfo-" + version + ".apk");
       })
-      .catch(() => setDownloadLinks(RELEASES_PAGE, null));
-  }
-
-  if (downloadLinks.length) {
-    let cached = null;
-    try {
-      cached = JSON.parse(sessionStorage.getItem(APK_CACHE_KEY) || "null");
-    } catch (ignore) {
-      cached = null;
-    }
-    if (cached && cached.url && Date.now() - cached.time < APK_CACHE_TTL) {
-      setDownloadLinks(cached.url, cached.name);
-    } else {
-      loadLatestApk();
-    }
+      .catch(() => {
+        /* имя файла не критично — ссылка уже ведёт на зеркало */
+      });
   }
 
   /* -------------------------------------------------------

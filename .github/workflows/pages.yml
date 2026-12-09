@@ -30,6 +30,25 @@ jobs:
       - name: Setup Pages
         uses: actions/configure-pages@v5
 
+      - name: Mirror latest stable APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          mkdir -p website/download
+          tag=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          asset=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" \
+            --json assets \
+            --jq '.assets[] | select(.name | endswith(".apk")) | .name' | head -n 1)
+          if [ -z "$asset" ]; then
+            echo "No APK asset found in release $tag"
+            exit 1
+          fi
+          gh release download "$tag" --repo "$GITHUB_REPOSITORY" \
+            --pattern "$asset" --dir website/download
+          cp "website/download/$asset" "website/download/BatteryInfo-latest.apk"
+          echo "Mirrored $asset as website/download/BatteryInfo-latest.apk"
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:

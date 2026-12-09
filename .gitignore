@@ -24,6 +24,9 @@ captures/
 .vscode/
 *.hprof
 
+# Скачанный на этапе деплоя APK (кладётся в artifact, не в git)
+website/download/
+
 # ОС и логи
 .DS_Store
 Thumbs.db
