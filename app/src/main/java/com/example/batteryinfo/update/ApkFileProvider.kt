@@ -13,11 +13,34 @@ class ApkFileProvider : ContentProvider() {
     override fun onCreate(): Boolean = true
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor? {
-        val fileName = uri.lastPathSegment ?: throw FileNotFoundException("No file name")
         val ctx = context ?: throw FileNotFoundException("No context")
-        val file = File(ctx.cacheDir, fileName)
-        if (!file.exists()) throw FileNotFoundException(fileName)
-        return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+        val fileName = uri.lastPathSegment?.let { File(it).name }
+            ?: throw FileNotFoundException("No file name")
+        if (fileName.isBlank()) throw FileNotFoundException("No file name")
+
+        // APK обновлений живёт в filesDir/updates, а CSV/JSON-шаринг из
+        // ToolsData — в cacheDir. Разрешаем apk только из updates (и legacy
+        // cache как запасной вариант), остальные типы — только из cacheDir.
+        val allowedDirs = if (fileName.endsWith(".apk", ignoreCase = true)) {
+            listOf(File(ctx.filesDir, "updates"), ctx.cacheDir)
+        } else {
+            listOf(ctx.cacheDir)
+        }
+        for (dir in allowedDirs) {
+            val candidate = File(dir, fileName)
+            val canonicalDir = dir.canonicalFile
+            val canonicalFile = candidate.canonicalFile
+            if (!canonicalFile.path.startsWith(canonicalDir.path + File.separator)) {
+                continue
+            }
+            if (canonicalFile.exists()) {
+                return ParcelFileDescriptor.open(
+                    canonicalFile,
+                    ParcelFileDescriptor.MODE_READ_ONLY
+                )
+            }
+        }
+        throw FileNotFoundException(fileName)
     }
 
     override fun getType(uri: Uri): String = when {

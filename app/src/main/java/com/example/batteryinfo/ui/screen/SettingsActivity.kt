@@ -25,6 +25,9 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.example.batteryinfo.BuildConfig
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 import com.example.batteryinfo.R
 import com.example.batteryinfo.ai.AiProviders
 import com.example.batteryinfo.ai.ApiKeyGuides
@@ -47,6 +50,8 @@ import com.example.batteryinfo.ui.theme.dp
 import com.example.batteryinfo.ui.theme.maxContentWidth
 import com.example.batteryinfo.ui.theme.matchWrap
 import com.example.batteryinfo.update.UpdateChecker
+import com.example.batteryinfo.update.UpdateService
+import com.example.batteryinfo.update.UpdateStateStore
 
 class SettingsActivity : BaseActivity() {
 
@@ -58,6 +63,7 @@ class SettingsActivity : BaseActivity() {
     private lateinit var apiKeyField: EditText
     private lateinit var notifPermissionValue: TextView
     private lateinit var batteryOptValue: TextView
+    private lateinit var updateStatusValue: TextView
     private var fetchedModels: List<String> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -92,6 +98,9 @@ class SettingsActivity : BaseActivity() {
         if (::notifPermissionValue.isInitialized) {
             notifPermissionValue.text = notificationPermissionStatus()
             batteryOptValue.text = batteryOptimizationStatus()
+        }
+        if (::updateStatusValue.isInitialized) {
+            updateStatusValue.text = updateStatusText()
         }
     }
 
@@ -166,6 +175,28 @@ class SettingsActivity : BaseActivity() {
             HelpTopic.UPDATES
         ) {
             UpdateChecker.check(this, silentIfUpToDate = false, force = true)
+        }
+        addDivider(updateCard)
+        val updateSnap = UpdateStateStore.snapshot(this)
+        updateStatusValue = addRow(
+            updateCard,
+            getString(R.string.update_title),
+            updateStatusText(),
+            HelpTopic.UPDATES
+        ) {
+            onUpdateStatusClick()
+        }
+        if (updateSnap.state == UpdateStateStore.STATE_DOWNLOADING) {
+            addDivider(updateCard)
+            addRow(
+                updateCard,
+                getString(R.string.update_notif_cancel_action),
+                getString(R.string.update_in_progress, updateSnap.percent),
+                null
+            ) {
+                UpdateService.cancel(this)
+                recreate()
+            }
         }
         addDivider(updateCard)
         addRow(
@@ -517,6 +548,50 @@ class SettingsActivity : BaseActivity() {
         setContentView(ScrollView(this).apply {
             addView(contentFrame)
         })
+    }
+
+    private fun updateStatusText(): String {
+        val snap = UpdateStateStore.snapshot(this)
+        return when (snap.state) {
+            UpdateStateStore.STATE_DOWNLOADING ->
+                getString(R.string.update_in_progress, snap.percent)
+            UpdateStateStore.STATE_READY ->
+                listOf(snap.version, getString(R.string.update_state_ready))
+                    .filter { it.isNotBlank() }
+                    .joinToString(" · ")
+            UpdateStateStore.STATE_INSTALLING ->
+                getString(R.string.update_notif_installing)
+            UpdateStateStore.STATE_FAILED ->
+                snap.error.ifBlank { getString(R.string.update_notif_failed_title) }
+            UpdateStateStore.STATE_CANCELLED ->
+                getString(R.string.update_download_cancelled)
+            else ->
+                if (snap.lastCheck > 0L) {
+                    val formatted = SimpleDateFormat("dd.MM.yyyy HH:mm", Locale.getDefault())
+                        .format(Date(snap.lastCheck))
+                    getString(R.string.update_last_checked, formatted)
+                } else {
+                    getString(R.string.version_label, BuildConfig.VERSION_NAME)
+                }
+        }
+    }
+
+    private fun onUpdateStatusClick() {
+        val snap = UpdateStateStore.snapshot(this)
+        when (snap.state) {
+            UpdateStateStore.STATE_READY -> UpdateService.install(this)
+            UpdateStateStore.STATE_DOWNLOADING -> Toast.makeText(
+                this,
+                getString(R.string.update_in_progress, snap.percent),
+                Toast.LENGTH_SHORT
+            ).show()
+            UpdateStateStore.STATE_INSTALLING -> Toast.makeText(
+                this,
+                getString(R.string.update_notif_installing),
+                Toast.LENGTH_SHORT
+            ).show()
+            else -> UpdateChecker.check(this, silentIfUpToDate = false, force = true)
+        }
     }
 
     private fun themeLabel(mode: String): String = when (mode) {

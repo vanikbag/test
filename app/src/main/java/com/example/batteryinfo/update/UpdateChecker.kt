@@ -3,27 +3,18 @@ package com.example.batteryinfo.update
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Context
-import android.content.Intent
-import android.net.Uri
 import android.util.Log
 import android.widget.Toast
 import com.example.batteryinfo.BuildConfig
 import com.example.batteryinfo.R
-import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.data.Changelog
-import com.example.batteryinfo.data.GitHubApi
 import com.example.batteryinfo.ui.WhatsNew
-import java.io.File
-import java.io.FileOutputStream
-import java.net.HttpURLConnection
-import java.net.URL
 import java.util.concurrent.Executors
 
 object UpdateChecker {
     private const val TAG = "UpdateChecker"
     private const val PREFS_NAME = "update_prefs"
     private const val KEY_LAST_CHECK = "last_check"
-    private const val APK_FILE_NAME = "update.apk"
     private const val CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000L
 
     private val executor = Executors.newSingleThreadExecutor()
@@ -164,108 +155,28 @@ object UpdateChecker {
         }
     }
 
-    private sealed class DownloadResult {
-        data class Ok(val file: File) : DownloadResult()
-        data class Failure(val message: String) : DownloadResult()
-    }
-
     private fun downloadAndInstall(activity: Activity, release: ReleaseInfo) {
-        Toast.makeText(activity, activity.getString(R.string.update_downloading), Toast.LENGTH_SHORT).show()
-        executor.execute {
-            val result = downloadApk(activity, release)
-            activity.runOnUiThread {
-                when (result) {
-                    is DownloadResult.Ok -> installApk(activity, result.file)
-                    is DownloadResult.Failure ->
-                        showMessage(activity, activity.getString(R.string.update_title), result.message)
-                }
-            }
+        val snap = UpdateStateStore.snapshot(activity)
+        if (snap.state == UpdateStateStore.STATE_DOWNLOADING) {
+            Toast.makeText(
+                activity,
+                activity.getString(R.string.update_in_progress, snap.percent),
+                Toast.LENGTH_SHORT
+            ).show()
+            return
         }
-    }
-
-    private fun downloadApk(activity: Activity, release: ReleaseInfo): DownloadResult {
-        var connection: HttpURLConnection? = null
-        return try {
-            // Для приватного репозитория скачиваем APK через API с токеном,
-            // иначе достаточно прямой ссылки из релиза.
-            val token = AppSettings.githubToken(activity).trim()
-            val useApi = token.isNotEmpty() && release.assetApiUrl.isNotBlank()
-            val url = if (useApi) release.assetApiUrl else release.apkUrl
-
-            var http = openDownloadConnection(url, if (useApi) token else null, useApi)
-            connection = http
-            var code = http.responseCode
-
-            // GitHub перенаправляет на подписанный URL хранилища. Токен туда
-            // передавать нельзя, поэтому переход обрабатываем вручную.
-            if (code in 300..399) {
-                val location = http.getHeaderField("Location")
-                http.disconnect()
-                if (location.isNullOrBlank()) {
-                    return DownloadResult.Failure(
-                        activity.getString(R.string.update_no_download_url)
-                    )
-                }
-                http = openDownloadConnection(location, token = null, apiAsset = false)
-                connection = http
-                code = http.responseCode
-            }
-
-            if (code != 200) {
-                Log.w(TAG, "Скачивание APK завершилось кодом $code")
-                return DownloadResult.Failure(
-                    activity.getString(R.string.update_download_code, code)
-                )
-            }
-
-            val apkFile = File(activity.cacheDir, APK_FILE_NAME)
-            http.inputStream.use { input ->
-                FileOutputStream(apkFile).use { output ->
-                    input.copyTo(output)
-                }
-            }
-            DownloadResult.Ok(apkFile)
-        } catch (e: Exception) {
-            Log.w(TAG, "Ошибка при скачивании APK: ${e.message}", e)
-            DownloadResult.Failure(GitHubApi.networkErrorMessage(activity, e))
-        } finally {
-            connection?.disconnect()
-        }
-    }
-
-    private fun openDownloadConnection(
-        url: String,
-        token: String?,
-        apiAsset: Boolean
-    ): HttpURLConnection {
-        val http = URL(url).openConnection() as HttpURLConnection
-        http.connectTimeout = 20000
-        http.readTimeout = 60000
-        http.instanceFollowRedirects = false
-        http.setRequestProperty("User-Agent", "BatteryInfo")
-        if (token != null) {
-            http.setRequestProperty("Authorization", "Bearer $token")
-        }
-        if (apiAsset) {
-            http.setRequestProperty("Accept", "application/octet-stream")
-        }
-        return http
-    }
-
-    private fun installApk(activity: Activity, apkFile: File) {
-        val uri = Uri.parse("content://${ApkFileProvider.AUTHORITY}/${apkFile.name}")
-        val intent = Intent(Intent.ACTION_VIEW)
-            .setDataAndType(uri, "application/vnd.android.package-archive")
-            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-        try {
-            activity.startActivity(intent)
-        } catch (e: Exception) {
-            Log.w(TAG, "Не удалось открыть установщик APK", e)
+        if (!UpdateService.start(activity, release)) {
             showMessage(
                 activity,
                 activity.getString(R.string.update_title),
-                activity.getString(R.string.update_installer_error)
+                activity.getString(R.string.update_notif_failed_title)
             )
+            return
         }
+        Toast.makeText(
+            activity,
+            activity.getString(R.string.update_downloading),
+            Toast.LENGTH_SHORT
+        ).show()
     }
 }
