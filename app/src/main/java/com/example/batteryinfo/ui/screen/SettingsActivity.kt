@@ -105,7 +105,7 @@ class SettingsActivity : BaseActivity() {
     private fun buildUi() {
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(8), dp(16), dp(24))
+            setPadding(dp(16), dp(12), dp(16), dp(24))
         }
 
         addSection(content, getString(R.string.section_appearance))

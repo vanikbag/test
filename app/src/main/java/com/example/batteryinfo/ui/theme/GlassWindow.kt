@@ -6,21 +6,15 @@ import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.view.View
 import android.view.Window
-import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 
 /**
- * Прозрачные системные бары + фон авроры + ручные отступы под статус-бар и навбар.
+ * Прозрачные системные бары + фон авроры.
+ * Позиционирование контента и ActionBar отдано системе (см. [applyInsetsAppearance]).
  * Все вызовы новее minSdk (24) закрыты проверками Build.VERSION.SDK_INT.
  */
 object GlassWindow {
-
-    /**
-     * Fallback для API < 30: если на устройстве отступы задваиваются,
-     * выставить false — останутся только прозрачные бары без edge-to-edge.
-     */
-    private const val LEGACY_EDGE_TO_EDGE = true
 
     /**
      * Фаза 1: безопасно вызывать до super.onCreate().
@@ -53,8 +47,9 @@ object GlassWindow {
     fun applyInsetsAppearance(activity: Activity, isDark: Boolean) {
         val window = activity.window
 
+        // setDecorFitsSystemWindows(false) (edge-to-edge) убран: контент позиционирует
+        // система, бары остаются прозрачными, аврора продолжает рисоваться под ними.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            window.setDecorFitsSystemWindows(false)
             window.insetsController?.let { controller ->
                 controller.systemBarsBehavior =
                     WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -64,7 +59,11 @@ object GlassWindow {
             applyLegacySystemUi(window, isDark)
         }
 
-        installInsetsListener(activity)
+        // Ручной padding android.R.id.content (content.setPadding) удалён вместе с
+        // listener'ом инсетов: он задавал контенту отступ меньше высоты ActionBar,
+        // из-за чего шапка налезала на первый пункт списка. ActionBarOverlayLayout
+        // сам ставит margin по реальной высоте ActionBar.
+        actionBarContainer(activity)?.fitsSystemWindows = false
 
         activity.actionBar?.let { bar ->
             bar.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
@@ -79,13 +78,14 @@ object GlassWindow {
         controller.setSystemBarsAppearance(if (isDark) 0 else light, light)
     }
 
+    /**
+     * Legacy (API < 30): только светлые иконки баров.
+     * SYSTEM_UI_FLAG_LAYOUT_STABLE / LAYOUT_FULLSCREEN / LAYOUT_HIDE_NAVIGATION
+     * убраны — без edge-to-edge контент сам позиционируется под барами.
+     */
     @Suppress("DEPRECATION")
     private fun applyLegacySystemUi(window: Window, isDark: Boolean) {
-        var flags = View.SYSTEM_UI_FLAG_LAYOUT_STABLE
-        if (LEGACY_EDGE_TO_EDGE) {
-            flags = flags or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                    View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        }
+        var flags = 0
         if (!isDark) {
             flags = flags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -93,60 +93,6 @@ object GlassWindow {
             }
         }
         window.decorView.systemUiVisibility = flags
-    }
-
-    private fun installInsetsListener(activity: Activity) {
-        val decor = activity.window.decorView
-        // Ищем views один раз, а не на каждый вызов listener.
-        val actionBar = actionBarContainer(activity)
-        val content = activity.findViewById<View>(android.R.id.content)
-        val actionBarHeight = if (actionBar == null) {
-            0
-        } else {
-            val attrs = activity.obtainStyledAttributes(intArrayOf(android.R.attr.actionBarSize))
-            val height = attrs.getDimensionPixelSize(0, 0)
-            attrs.recycle()
-            height
-        }
-        var lastTop = -1
-        var lastBottom = -1
-
-        actionBar?.fitsSystemWindows = false
-        content?.fitsSystemWindows = false
-
-        decor.setOnApplyWindowInsetsListener { _, insets ->
-            val top: Int
-            val bottom: Int
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                val bars = insets.getInsets(WindowInsets.Type.systemBars())
-                top = bars.top
-                bottom = bars.bottom
-            } else {
-                @Suppress("DEPRECATION")
-                top = insets.systemWindowInsetTop
-                // stableInsetBottom не учитывает клавиатуру (IME), в отличие от systemWindowInsetBottom.
-                @Suppress("DEPRECATION")
-                bottom = insets.stableInsetBottom
-            }
-            val applyInsets = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || LEGACY_EDGE_TO_EDGE
-            if (applyInsets && (top != lastTop || bottom != lastBottom)) {
-                lastTop = top
-                lastBottom = bottom
-                // ActionBarOverlayLayout сам сдвигает ActionBar вниз на top (topMargin),
-                // а content остаётся на высоте ActionBar. На API 30+ повторяем top для
-                // content; на старых версиях (если insets дошли до decor) content не
-                // сдвинут вовсе, поэтому добавляем ещё высоту ActionBar.
-                val contentTop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || top == 0) {
-                    top
-                } else {
-                    top + actionBarHeight
-                }
-                content?.setPadding(0, contentTop, 0, bottom)
-            }
-            insets
-        }
-        // Listener поставлен после возможной первой раздачи insets — просим повторить.
-        decor.requestApplyInsets()
     }
 
     /** action_bar_container — внутренний id платформы, ищем его динамически. */
