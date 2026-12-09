@@ -123,7 +123,7 @@
       plans_ann_title: "Объявление",
       plans_ann: "Спасибо всем, кто пользуется нашими приложениями.",
       plans_road_title: "Планы",
-      plans_road: "Идёт разработка. Сделано: liquid glass-редизайн (стеклянные карточки и панели, aurora-фон, edge-to-edge), виджет, графики, палитры инструментов; исправлены краши запуска (GlassWindow/insets); верхняя панель больше не накладывается на статус-бар; починен счётчик шагов; локализация RU/EN/HY; кэширование инсетов; починен ночной контроль заряда (надёжные фоновые проверки, напоминание раз за ночь); объяснения по долгому нажатию с кнопкой «Спросить ИИ»; ограничитель зарядки: важное напоминание выше лимита с повтором и переходом в настройки батареи (без root остановить зарядку нельзя — в XOS есть системная AI-защита зарядки). В планах — объединить всё в одно приложение.",
+      plans_road: "Идёт разработка. Сделано: liquid glass-редизайн (стеклянные карточки и панели, aurora-фон, edge-to-edge), виджет, графики, палитры инструментов; исправлены краши запуска (GlassWindow/insets); верхняя панель больше не накладывается на статус-бар; починен счётчик шагов; локализация RU/EN/HY; кэширование инсетов; починен ночной контроль заряда (надёжные фоновые проверки, напоминание раз за ночь); объяснения по долгому нажатию с кнопкой «Спросить ИИ». В планах — объединить всё в одно приложение.",
       plans_contact_title: "Связаться",
       /* footer */
       footer_note: "Сделано на Kotlin без зависимостей · Android 7.0+ · RU / EN / HY",
@@ -236,7 +236,7 @@
       plans_ann_title: "Announcement",
       plans_ann: "Thanks to everyone who uses our apps.",
       plans_road_title: "Plans",
-      plans_road: "Development is ongoing. Done: liquid glass redesign (glass cards and panels, aurora background, edge-to-edge), widget, charts, tool palettes; startup crash fixes (GlassWindow/insets); the top bar no longer overlaps the status bar; step counter fixed; RU/EN/HY localization; inset caching; night charge control fixed (reliable background checks, one reminder per night); long-press explanations with an Ask AI button; charge limiter: a high-priority reminder above the limit with repeats and a shortcut to battery settings (charging can't be stopped without root — XOS has a system AI charging protection). Planned: merge everything into one app.",
+      plans_road: "Development is ongoing. Done: liquid glass redesign (glass cards and panels, aurora background, edge-to-edge), widget, charts, tool palettes; startup crash fixes (GlassWindow/insets); the top bar no longer overlaps the status bar; step counter fixed; RU/EN/HY localization; inset caching; night charge control fixed (reliable background checks, one reminder per night); long-press explanations with an Ask AI button. Planned: merge everything into one app.",
       plans_contact_title: "Contact",
       footer_note: "Made in Kotlin with no dependencies · Android 7.0+ · RU / EN / HY",
       footer_top: "Back to top ↑",
@@ -347,7 +347,7 @@
       plans_ann_title: "Հայտարարություն",
       plans_ann: "Շնորհակալություն բոլոր նրանց, ովքեր օգտվում են մեր հավելվածներից։",
       plans_road_title: "Պլաններ",
-      plans_road: "Մշակումն ընթացքի մեջ է։ Արված է՝ liquid glass վերափոխում (ապակե քարտեր և պանելներ, aurora ֆոն, edge-to-edge), վիջեթ, գրաֆիկներ, գործիքների պալիտրաներ; շտկված են գործարկման խափանումները (GlassWindow/insets); վերին պանելն այլևս չի համընկնում կարգավիճակի տողի հետ; ուղղված է քայլերի հաշվիչը; RU/EN/HY լոկալիզացիա; insets-ների քեշավորում; շտկված է գիշերային լիցքի հսկողությունը (հուսալի ֆոնային ստուգումներ, մեկ հիշեցում մեկ գիշերվա համար); բացատրություններ երկար սեղմումով՝ «Հարցնել AI-ին» կոճակով; լիցքավորման սահմանափակիչ՝ կարևոր հիշեցում սահմանաչափից բարձր լիցքի դեպքում՝ կրկնությամբ և մարտկոցի կարգավորումներ անցումով (առանց root լիցքավորումը դադարեցնել հնարավոր չէ․ XOS-ում կա համակարգային AI-պաշտպանություն լիցքավորման ժամանակ)։ Պլանում է՝ ամեն ինչ միավորել մեկ հավելվածում։",
+      plans_road: "Մշակումն ընթացքի մեջ է։ Արված է՝ liquid glass վերափոխում (ապակե քարտեր և պանելներ, aurora ֆոն, edge-to-edge), վիջեթ, գրաֆիկներ, գործիքների պալիտրաներ; շտկված են գործարկման խափանումները (GlassWindow/insets); վերին պանելն այլևս չի համընկնում կարգավիճակի տողի հետ; ուղղված է քայլերի հաշվիչը; RU/EN/HY լոկալիզացիա; insets-ների քեշավորում; շտկված է գիշերային լիցքի հսկողությունը (հուսալի ֆոնային ստուգումներ, մեկ հիշեցում մեկ գիշերվա համար); բացատրություններ երկար սեղմումով՝ «Հարցնել AI-ին» կոճակով։ Պլանում է՝ ամեն ինչ միավորել մեկ հավելվածում։",
       plans_contact_title: "Կապ",
       footer_note: "Ստեղծված է Kotlin-ով առանց կախույթների · Android 7.0+ · RU / EN / HY",
       footer_top: "Վերև ↑",
@@ -542,32 +542,25 @@
   }
 
   /* -------------------------------------------------------
-     DIRECT APK DOWNLOAD (latest stable release)
+     APK DOWNLOAD (same-origin mirror prepared by CI)
   ------------------------------------------------------- */
-  const RELEASES_PAGE = "https://github.com/vanikbag/test/releases";
+  const APK_MIRROR = "download/BatteryInfo-latest.apk";
   const LATEST_RELEASE_API =
     "https://api.github.com/repos/vanikbag/test/releases/latest";
-  const APK_CACHE_KEY = "batteryinfo_latest_apk";
-  const APK_CACHE_TTL = 60 * 60 * 1000;
 
   const downloadLinks = document.querySelectorAll("[data-download-apk]");
 
-  function setDownloadLinks(url, name) {
+  function setDownloadName(name) {
     downloadLinks.forEach((link) => {
-      link.href = url;
-      if (name) {
-        link.setAttribute("download", name);
-        link.removeAttribute("target");
-        link.removeAttribute("rel");
-      } else {
-        link.removeAttribute("download");
-        link.setAttribute("target", "_blank");
-        link.setAttribute("rel", "noopener");
-      }
+      link.href = APK_MIRROR;
+      link.setAttribute("download", name || "BatteryInfo.apk");
+      link.removeAttribute("target");
+      link.removeAttribute("rel");
     });
   }
 
-  function loadLatestApk() {
+  if (downloadLinks.length) {
+    setDownloadName(null);
     fetch(LATEST_RELEASE_API, {
       headers: { Accept: "application/vnd.github+json" }
     })
@@ -576,39 +569,12 @@
         return response.json();
       })
       .then((release) => {
-        const asset = (release.assets || []).find((item) =>
-          /\.apk$/i.test(item.name)
-        );
-        if (!asset) throw new Error("APK asset not found");
-        setDownloadLinks(asset.browser_download_url, asset.name);
-        try {
-          sessionStorage.setItem(
-            APK_CACHE_KEY,
-            JSON.stringify({
-              url: asset.browser_download_url,
-              name: asset.name,
-              time: Date.now()
-            })
-          );
-        } catch (ignore) {
-          /* приватный режим — работаем без кэша */
-        }
+        const version = String(release.tag_name || "").replace(/^v/, "");
+        if (version) setDownloadName("BatteryInfo-" + version + ".apk");
       })
-      .catch(() => setDownloadLinks(RELEASES_PAGE, null));
-  }
-
-  if (downloadLinks.length) {
-    let cached = null;
-    try {
-      cached = JSON.parse(sessionStorage.getItem(APK_CACHE_KEY) || "null");
-    } catch (ignore) {
-      cached = null;
-    }
-    if (cached && cached.url && Date.now() - cached.time < APK_CACHE_TTL) {
-      setDownloadLinks(cached.url, cached.name);
-    } else {
-      loadLatestApk();
-    }
+      .catch(() => {
+        /* имя файла не критично — ссылка уже ведёт на зеркало */
+      });
   }
 
   /* -------------------------------------------------------
