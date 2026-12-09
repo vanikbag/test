@@ -70,7 +70,7 @@ object ApkVerifier {
     ): PackageInfo? {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             packageManager.getPackageArchiveInfo(
-                file,
+                file.absolutePath,
                 PackageManager.PackageInfoFlags.of(flags.toLong())
             )
         } else {

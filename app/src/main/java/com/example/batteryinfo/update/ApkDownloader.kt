@@ -205,7 +205,7 @@ object ApkDownloader {
                 if (targetFile.exists()) targetFile.delete()
                 val moved = partFile.renameTo(targetFile)
                 if (!moved) {
-                    partFile.inputStream.use { input ->
+                    partFile.inputStream().use { input ->
                         FileOutputStream(targetFile).use { output ->
                             val buffer = ByteArray(8 * 1024)
                             while (true) {
@@ -277,7 +277,7 @@ object ApkDownloader {
 
     private fun sha256Hex(file: File): String {
         val digest = MessageDigest.getInstance("SHA-256")
-        file.inputStream.use { input ->
+        file.inputStream().use { input ->
             val buffer = ByteArray(8 * 1024)
             while (true) {
                 val read = input.read(buffer)

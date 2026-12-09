@@ -46,7 +46,7 @@ object Installer {
             sessionId = installer.createSession(params)
             installer.openSession(sessionId).use { session ->
                 session.openWrite(file.name, 0L, file.length()).use { out ->
-                    file.inputStream.use { input -> input.copyTo(out) }
+                    file.inputStream().use { input -> input.copyTo(out) }
                     session.fsync(out)
                 }
                 val intent = Intent(context, InstallResultReceiver::class.java)
