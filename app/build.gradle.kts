@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.batteryinfo"
         minSdk = 24
         targetSdk = 34
-        versionCode = 30
-        versionName = "0.0.2-beta.3"
+        versionCode = 32
+        versionName = "0.0.2-beta.5"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

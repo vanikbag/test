@@ -29,6 +29,14 @@
 
 ## Лог изменений (новые сверху)
 
+### 0.0.2-beta.5 — бета (09.12.2026)
+
+- versionCode 31 → 32, versionName 0.0.2-beta.4 → 0.0.2-beta.5.
+- Фикс краша при запуске: GlassWindow.apply() вызывал window.insetsController
+  до создания DecorView (NPE в PhoneWindow.getInsetsController на Infinix X6710).
+  Настройка insets/внешнего вида вынесена в GlassWindow.applyInsetsAppearance()
+  и вызывается из BaseActivity.onPostCreate().
+
 ### 0.0.2-beta.3 — бета (10.12.2026)
 
 - versionCode 29 → 30, versionName 0.0.2-beta.2 → 0.0.2-beta.3.
