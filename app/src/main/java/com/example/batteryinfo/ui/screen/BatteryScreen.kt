@@ -390,34 +390,34 @@ class BatteryScreen(
 
         card.addView(statsRow)
 
-        // Weather row
-        val weatherEnabled = AppSettings.dashboardShowWeather(context)
-        if (weatherEnabled) {
-            // Try to get weather from the tool_weather source
+        // Weather row — берём последние реальные данные из инструмента «Погода».
+        if (AppSettings.dashboardShowWeather(context)) {
             val weatherView = LinearLayout(context).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
                 setPadding(context.dp(8), context.dp(8), context.dp(8), context.dp(8))
             }
-
-            // Check if we have weather data - simplify: show "нет данных" if no API key
-            val hasWeatherApi = !AppSettings.apiKey(context).isBlank()
-            if (hasWeatherApi) {
-                // In a real implementation, we would call the weather API here
-                // For now, show placeholder
-                weatherView.addView(createDashboardWeatherRow(
-                    context.getString(R.string.weather_sunny),
-                    "25° C",
-                    "30%",
-                    context.getString(R.string.unit_kmh)
-                ))
+            val weather = getCachedWeather(context)
+            if (weather != null) {
+                weatherView.addView(
+                    createDashboardWeatherRow(
+                        weather.emoji,
+                        weather.temperature,
+                        weather.city,
+                        listOf(weather.description, weather.details)
+                            .filter { it.isNotBlank() }
+                            .joinToString(" · ")
+                    )
+                )
             } else {
-                weatherView.addView(createDashboardWeatherRow(
-                    context.getString(R.string.weather_unknown),
-                    context.getString(R.string.no_data),
-                    "",
-                    ""
-                ))
+                weatherView.addView(
+                    createDashboardWeatherRow(
+                        "🌡",
+                        context.getString(R.string.no_data),
+                        context.getString(R.string.weather_unknown),
+                        ""
+                    )
+                )
             }
             card.addView(weatherView)
         }
@@ -439,37 +439,39 @@ class BatteryScreen(
         }
 
         // Quick buttons row
-        val buttonsRow = LinearLayout(context).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(context.dp(8), context.dp(8), context.dp(8), context.dp(8))
-        }
-
-        val quickButtons = listOf(
-            Triple(R.string.tool_compass, HelpTopic.COMPASS) {
-                onOpenTool("device", ToolsActivity.TOOL_COMPASS)
-            },
-            Triple(R.string.tool_flashlight, HelpTopic.FLASHLIGHT) {
-                onOpenTool("utility", ToolsActivity.TOOL_FLASHLIGHT)
-            },
-            Triple(R.string.tool_charge_alarm, HelpTopic.CHARGE_ALARM) {
-                onOpenTool("utility", ToolsActivity.TOOL_CHARGE_ALARM)
+        if (AppSettings.dashboardShowTools(context)) {
+            val buttonsRow = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(context.dp(8), context.dp(8), context.dp(8), context.dp(8))
             }
-        )
 
-        quickButtons.forEachIndexed { index, (label, help, action) ->
-            buttonsRow.addView(
-                createQuickButton(context.getString(label), help, action),
-                LinearLayout.LayoutParams(
-                    0,
-                    LinearLayout.LayoutParams.WRAP_CONTENT,
-                    1f
-                ).apply {
-                    if (index > 0) marginStart = context.dp(6)
+            val quickButtons = listOf(
+                Triple(R.string.tool_compass, HelpTopic.COMPASS) {
+                    onOpenTool("device", ToolsActivity.TOOL_COMPASS)
+                },
+                Triple(R.string.tool_flashlight, HelpTopic.FLASHLIGHT) {
+                    onOpenTool("utility", ToolsActivity.TOOL_FLASHLIGHT)
+                },
+                Triple(R.string.tool_charge_alarm, HelpTopic.CHARGE_ALARM) {
+                    onOpenTool("utility", ToolsActivity.TOOL_CHARGE_ALARM)
                 }
             )
+
+            quickButtons.forEachIndexed { index, (label, help, action) ->
+                buttonsRow.addView(
+                    createQuickButton(context.getString(label), help, action),
+                    LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1f
+                    ).apply {
+                        if (index > 0) marginStart = context.dp(6)
+                    }
+                )
+            }
+            card.addView(buttonsRow)
         }
-        card.addView(buttonsRow)
 
         return card
     }
@@ -499,7 +501,12 @@ class BatteryScreen(
         return row
     }
 
-    private fun createDashboardWeatherRow(icon: String, temp: String, humidity: String, wind: String): LinearLayout {
+    private fun createDashboardWeatherRow(
+        icon: String,
+        temperature: String,
+        description: String,
+        details: String
+    ): LinearLayout {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, context.dp(4), 0, context.dp(4))
@@ -510,21 +517,49 @@ class BatteryScreen(
             setTextColor(palette.textPrimary)
         })
         row.addView(TextView(context).apply {
-            text = temp
+            text = temperature
             textSize = 16f
             setTextColor(palette.textPrimary)
         })
         row.addView(TextView(context).apply {
-            text = humidity
+            text = description
             textSize = 12f
             setTextColor(palette.textSecondary)
         })
-        row.addView(TextView(context).apply {
-            text = wind
-            textSize = 12f
-            setTextColor(palette.textSecondary)
-        })
+        if (details.isNotBlank()) {
+            row.addView(TextView(context).apply {
+                text = details
+                textSize = 12f
+                setTextColor(palette.textSecondary)
+            })
+        }
         return row
+    }
+
+    /** Последние данные, которые сохранил инструмент «Погода». */
+    private data class CachedWeather(
+        val city: String,
+        val temperature: String,
+        val emoji: String,
+        val description: String,
+        val details: String
+    )
+
+    private fun getCachedWeather(context: Context): CachedWeather? {
+        val prefs = context.getSharedPreferences("tools_memory", Context.MODE_PRIVATE)
+        val city = prefs.getString("weather_city", null) ?: return null
+        val temperature = prefs.getString("weather_temp", "") ?: ""
+        if (temperature.isBlank()) return null
+        val savedAt = prefs.getLong("weather_time", 0L)
+        val maxAge = 12 * 60 * 60 * 1000L
+        if (savedAt > 0L && System.currentTimeMillis() - savedAt > maxAge) return null
+        return CachedWeather(
+            city = city,
+            temperature = temperature,
+            emoji = prefs.getString("weather_emoji", "") ?: "",
+            description = prefs.getString("weather_desc", "") ?: "",
+            details = prefs.getString("weather_details", "") ?: ""
+        )
     }
 
     private fun createQuickButton(
@@ -550,8 +585,11 @@ class BatteryScreen(
     }
 
     private fun getStepCount(context: Context): Int {
-        // Try to get steps from the step counter sensor (reuse tool_steps)
+        // Шаги пишет инструмент «Шагомер»; данные прошлого дня не показываем.
         val prefs = context.getSharedPreferences("steps", Context.MODE_PRIVATE)
+        val today = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.US)
+            .format(java.util.Date())
+        if (prefs.getString("day", "") != today) return 0
         return prefs.getInt("step_count_today", 0)
     }
 

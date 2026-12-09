@@ -685,6 +685,7 @@ private fun saveWeatherCache(activity: ToolsActivity, cache: WeatherCache) {
         .putString("weather_emoji", cache.emoji)
         .putString("weather_desc", cache.description)
         .putString("weather_details", cache.details)
+        .putLong("weather_time", System.currentTimeMillis())
         .apply()
 }
 
