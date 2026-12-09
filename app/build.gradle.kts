@@ -11,8 +11,8 @@ android {
         applicationId = "com.example.batteryinfo"
         minSdk = 24
         targetSdk = 34
-        versionCode = 37
-        versionName = "0.0.2-beta.10"
+        versionCode = 38
+        versionName = "0.0.2-beta.11"
     }
 
     signingConfigs {
