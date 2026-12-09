@@ -18,7 +18,9 @@ object GitHubApi {
     const val DEFAULT_REPO = "vanikbag/test"
 
     sealed class Result {
-        data class Ok(val body: String) : Result()
+        data class Ok(val body: String, val etag: String? = null) : Result()
+        /** 304 Not Modified: контент не изменился с прошлого запроса (If-None-Match). */
+        object NotModified : Result()
         data class HttpError(val code: Int, val rateLimited: Boolean) : Result()
         data class NetworkError(val exception: Exception) : Result()
     }
@@ -26,7 +28,7 @@ object GitHubApi {
     fun repo(context: Context): String =
         AppSettings.githubRepo(context).trim().ifBlank { DEFAULT_REPO }
 
-    fun get(context: Context, path: String): Result {
+    fun get(context: Context, path: String, etag: String? = null): Result {
         var connection: HttpURLConnection? = null
         return try {
             val http = URL("https://api.github.com/repos/${repo(context)}$path")
@@ -42,11 +44,16 @@ object GitHubApi {
             if (token.isNotEmpty()) {
                 http.setRequestProperty("Authorization", "Bearer $token")
             }
+            if (!etag.isNullOrBlank()) {
+                http.setRequestProperty("If-None-Match", etag)
+            }
 
             val code = http.responseCode
-            if (code in 200..299) {
+            if (code == HttpURLConnection.HTTP_NOT_MODIFIED) {
+                Result.NotModified
+            } else if (code in 200..299) {
                 val body = http.inputStream.bufferedReader().use { it.readText() }
-                Result.Ok(body)
+                Result.Ok(body, http.getHeaderField("ETag"))
             } else {
                 val rateLimited = (code == 403 || code == 429) &&
                         http.getHeaderField("X-RateLimit-Remaining") == "0"

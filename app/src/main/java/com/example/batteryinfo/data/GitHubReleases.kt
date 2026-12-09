@@ -24,6 +24,9 @@ object GitHubReleases {
                 Result.Error(
                     GitHubApi.httpErrorMessage(context, response.code, response.rateLimited)
                 )
+            // GitHubReleases не передаёт ETag, поэтому NotModified здесь не ожидается.
+            is GitHubApi.Result.NotModified ->
+                Result.Error(context.getString(R.string.github_bad_response))
             is GitHubApi.Result.Ok -> parse(context, response.body)
         }
 
