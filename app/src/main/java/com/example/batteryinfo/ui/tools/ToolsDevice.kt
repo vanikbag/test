@@ -270,7 +270,11 @@ fun ToolsActivity.showSteps() {
     val prefs = getSharedPreferences("steps", Context.MODE_PRIVATE)
     val today = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
     if (prefs.getString("day", "") != today) {
-        prefs.edit().putString("day", today).putFloat("base", -1f).apply()
+        prefs.edit()
+            .putString("day", today)
+            .putFloat("base", -1f)
+            .putInt("step_count_today", 0)
+            .apply()
     }
 
     val listener = object : SensorEventListener {
@@ -281,7 +285,10 @@ fun ToolsActivity.showSteps() {
                 base = total
                 prefs.edit().putFloat("base", base).apply()
             }
-            valueView.text = (total - base).toInt().toString()
+            val steps = (total - base).toInt()
+            // Тем же ключом пользуется дашборд (BatteryScreen.getStepCount).
+            prefs.edit().putInt("step_count_today", steps).apply()
+            valueView.text = steps.toString()
         }
 
         override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) {}

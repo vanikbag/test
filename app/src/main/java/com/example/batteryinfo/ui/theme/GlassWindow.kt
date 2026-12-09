@@ -97,6 +97,23 @@ object GlassWindow {
 
     private fun installInsetsListener(activity: Activity) {
         val decor = activity.window.decorView
+        // Ищем views один раз, а не на каждый вызов listener.
+        val actionBar = actionBarContainer(activity)
+        val content = activity.findViewById<View>(android.R.id.content)
+        val actionBarHeight = if (actionBar == null) {
+            0
+        } else {
+            val attrs = activity.obtainStyledAttributes(intArrayOf(android.R.attr.actionBarSize))
+            val height = attrs.getDimensionPixelSize(0, 0)
+            attrs.recycle()
+            height
+        }
+        var lastTop = -1
+        var lastBottom = -1
+
+        actionBar?.fitsSystemWindows = false
+        content?.fitsSystemWindows = false
+
         decor.setOnApplyWindowInsetsListener { _, insets ->
             val top: Int
             val bottom: Int
@@ -112,18 +129,24 @@ object GlassWindow {
                 bottom = insets.stableInsetBottom
             }
             val applyInsets = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || LEGACY_EDGE_TO_EDGE
-            if (applyInsets) {
-                actionBarContainer(activity)?.let { bar ->
-                    bar.fitsSystemWindows = false
-                    bar.setPadding(0, top, 0, 0)
+            if (applyInsets && (top != lastTop || bottom != lastBottom)) {
+                lastTop = top
+                lastBottom = bottom
+                // ActionBarOverlayLayout сам сдвигает ActionBar вниз на top (topMargin),
+                // а content остаётся на высоте ActionBar. На API 30+ повторяем top для
+                // content; на старых версиях (если insets дошли до decor) content не
+                // сдвинут вовсе, поэтому добавляем ещё высоту ActionBar.
+                val contentTop = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R || top == 0) {
+                    top
+                } else {
+                    top + actionBarHeight
                 }
-                activity.findViewById<View>(android.R.id.content)?.let { content ->
-                    content.fitsSystemWindows = false
-                    content.setPadding(0, 0, 0, bottom)
-                }
+                content?.setPadding(0, contentTop, 0, bottom)
             }
             insets
         }
+        // Listener поставлен после возможной первой раздачи insets — просим повторить.
+        decor.requestApplyInsets()
     }
 
     /** action_bar_container — внутренний id платформы, ищем его динамически. */

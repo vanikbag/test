@@ -399,12 +399,12 @@ class BatteryScreen(
                     context.getString(R.string.weather_sunny),
                     "25° C",
                     "30%",
-                    "10 км/ч"
+                    context.getString(R.string.unit_kmh)
                 ))
             } else {
                 weatherView.addView(createDashboardWeatherRow(
                     context.getString(R.string.weather_unknown),
-                    "нет данных",
+                    context.getString(R.string.no_data),
                     "",
                     ""
                 ))
@@ -422,7 +422,7 @@ class BatteryScreen(
             }
             stepsView.addView(createDashboardStat(
                 context.getString(R.string.steps_note),
-                "${steps} шагов"
+                context.getString(R.string.steps_count, steps)
             ))
             card.addView(stepsView)
         }

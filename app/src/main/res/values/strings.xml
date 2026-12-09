@@ -21,7 +21,9 @@
     <string name="open_site">Открыть сайт</string>
     <string name="link_open_failed">Не удалось открыть ссылку</string>
     <string name="version_label">Версия %1$s</string>
+    <string name="no_data">нет данных</string>
     <string name="unit_mv">мВ</string>
+    <string name="unit_kmh">км/ч</string>
     <string name="value_millivolt">%1$d мВ</string>
     <string name="time_hours_minutes">%1$d ч %2$d мин</string>
     <string name="time_hours">%1$d ч</string>
@@ -378,6 +380,7 @@
     <string name="sensors_unavailable">Датчики недоступны.</string>
     <string name="sensor_unavailable">Датчик недоступен на этом устройстве.</string>
     <string name="steps_note">Шаги за сегодня. Счётчик работает, пока приложение открыто.</string>
+    <string name="steps_count">%1$d шагов</string>
     <string name="steps_unavailable">Шагомер недоступен на этом устройстве.</string>
     <string name="test_vibration">Тест вибрации</string>
     <string name="test_sound">Тест звука</string>

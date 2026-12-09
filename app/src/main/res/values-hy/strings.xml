@@ -543,10 +543,6 @@
     <string name="profile_night">Գիշեր</string>
     <string name="profile_screen">Էկրան</string>
 
-    <string name="dashboard_enabled">Դաշբորդի involuci</string>
-    <string name="dashboard_show_weather">Ցպտիւղու pogov?</string>
-    <string name="dashboard_show_steps">Ցպտիւղու steps</string>
-    <string name="dashboard_show_tools">Ցպտիւղու tools</string>
     <string name="ai_diag_enabled">ԱԻ ախտորոշումը միացված է</string>
     <string name="ai_diag_days">Օրեր ախտորոշման համար</string>
     <string name="ai_context_samples">Նմուշների քանակը հուշման մեջ</string>
