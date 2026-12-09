@@ -619,4 +619,26 @@
     <string name="help_tools_network">Network and weather: connection state and forecast.</string>
     <string name="help_tools_media">Media: voice recorder, stopwatch, breathing exercise.</string>
     <string name="help_tools_data">Data: history export, backup and restore.</string>
+
+    <!-- Charging limiter -->
+    <string name="section_charge_limiter">Charging limiter</string>
+    <string name="settings_charge_limiter">Charging limiter</string>
+    <string name="settings_charge_limit_level">Charge limit, %</string>
+    <string name="settings_charge_limit_repeat">Repeat notification</string>
+    <string name="settings_charge_limit_info">Why can\'t charging be stopped?</string>
+    <string name="settings_charge_limit_info_short">Explanation</string>
+    <string name="settings_charge_limit_note">Without root the app can\'t stop charging. The notification reminds you to unplug the phone.</string>
+    <string name="value_minutes">%1$d min</string>
+    <string name="charge_limit_explanation">Charging can\'t be physically stopped without root: the system doesn\'t let ordinary apps control the charger, and without root both the charge system files and the power controller settings are closed. That\'s why the limiter is soft: when the level rises above the limit, BatteryInfo shows a high-priority notification with sound and vibration and repeats it until the phone is unplugged.\n\nXOS (Infinix) has a system AI charging protection that pauses charging at 80 % during long sessions. You can enable it separately.</string>
+    <string name="charge_limit_open_battery_settings">Battery settings</string>
+    <string name="charge_limit_open_xos">XOS AI protection</string>
+    <string name="notif_limit_channel_name">Charging limiter</string>
+    <string name="notif_limit_channel_description">Important reminder to unplug the charger above the set limit.</string>
+    <string name="notif_limit_title">Charge %1$d%% — above the limit</string>
+    <string name="notif_limit_text">Limit %1$d%%. Unplug the charger to protect the battery.</string>
+    <string name="notif_limit_action_settings">Battery settings</string>
+    <string name="help_charge_limiter">Soft limiter: an important notification when the charge goes above the limit. The app cannot physically stop charging without root.</string>
+    <string name="help_charge_limit_level">Charge level at which the limiter reminder fires (80 % by default).</string>
+    <string name="help_charge_limit_repeat">How often to repeat the notification until the phone is unplugged. Background checks run about every 15 minutes, so the repeat may arrive a little later.</string>
+    <string name="help_charge_limit_info">Explains why charging can\'t be stopped without root and opens the system battery settings or XOS AI protection.</string>
 </resources>

@@ -45,6 +45,9 @@ object AppSettings {
     private const val KEY_NIGHT_CHARGE_LIMIT = "night_charge_limit"
     private const val KEY_NIGHT_START = "night_start"
     private const val KEY_NIGHT_END = "night_end"
+    private const val KEY_CHARGE_LIMIT_ENABLED = "charge_limit_enabled"
+    private const val KEY_CHARGE_LIMIT_LEVEL = "charge_limit_level"
+    private const val KEY_CHARGE_LIMIT_REPEAT = "charge_limit_repeat_min"
     private const val KEY_SOH_ENABLED = "soh_enabled"
     private const val KEY_AI_DIAG_ENABLED = "ai_diag_enabled"
     private const val KEY_AI_DIAG_DAYS = "ai_diag_days"
@@ -319,6 +322,28 @@ object AppSettings {
 
     fun nightEnd(context: Context): String = read(context, KEY_NIGHT_END, "07:00")
     fun setNightEnd(context: Context, value: String) = write(context, KEY_NIGHT_END, value)
+
+    /* ---------- ограничитель зарядки ---------- */
+
+    /**
+     * Мягкий ограничитель: приложение не может физически остановить зарядку
+     * без root, поэтому напоминает важным уведомлением.
+     */
+    fun chargeLimitEnabled(context: Context): Boolean =
+        readBool(context, KEY_CHARGE_LIMIT_ENABLED, false)
+    fun setChargeLimitEnabled(context: Context, value: Boolean) =
+        writeBool(context, KEY_CHARGE_LIMIT_ENABLED, value)
+
+    fun chargeLimitLevel(context: Context): Int =
+        readInt(context, KEY_CHARGE_LIMIT_LEVEL, 80).coerceIn(50, 100)
+    fun setChargeLimitLevel(context: Context, value: Int) =
+        writeInt(context, KEY_CHARGE_LIMIT_LEVEL, value.coerceIn(50, 100))
+
+    /** Как часто повторять уведомление, пока телефон не отключат от сети. */
+    fun chargeLimitRepeatMin(context: Context): Int =
+        readInt(context, KEY_CHARGE_LIMIT_REPEAT, 10).coerceIn(1, 120)
+    fun setChargeLimitRepeatMin(context: Context, value: Int) =
+        writeInt(context, KEY_CHARGE_LIMIT_REPEAT, value.coerceIn(1, 120))
 
     /* ---------- тест здоровья батареи (SOH) ---------- */
 

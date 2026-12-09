@@ -9,8 +9,10 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.drawable.Icon
 import android.os.Build
 import android.os.SystemClock
+import android.provider.Settings
 import android.util.Log
 import com.example.batteryinfo.MainActivity
 import com.example.batteryinfo.R
@@ -22,6 +24,7 @@ object NotificationHelper {
     const val CHANNEL_ALARM_ID = "charge_alarm"
     const val CHANNEL_WIFI_ID = "wifi_monitor"
     const val CHANNEL_NIGHT_ID = "night_charge"
+    const val CHANNEL_LIMIT_ID = "charge_limiter"
     const val ACTION_CHECK_ALERTS = "com.example.batteryinfo.action.CHECK_ALERTS"
     const val LOW_LEVEL = 15
     const val HIGH_TEMPERATURE = 45f
@@ -37,6 +40,7 @@ object NotificationHelper {
     // старая булева запись осталась под своим именем и просто удаляется.
     private const val KEY_NIGHT_SESSION = "night_charge_session"
     private const val KEY_NIGHT_DONE_LEGACY = "night_charge_done"
+    private const val KEY_LIMIT_LAST = "charge_limit_last"
     private const val COOLDOWN_MS = 30 * 60 * 1000L
     private const val INTERVAL_MS = 15 * 60 * 1000L
     private const val ID_LOW = 1001
@@ -51,6 +55,8 @@ object NotificationHelper {
     private const val ID_RULE_TEMP = 1010
     private const val ID_RULE_LOW = 1011
     private const val ID_RULE_CHARGE = 1012
+    private const val ID_CHARGE_LIMIT = 1013
+    private const val REQUEST_BATTERY_SETTINGS = 21
     private const val KEY_RULE_TEMP = "rule_temp"
     private const val KEY_RULE_LOW = "rule_low"
     private const val KEY_RULE_CHARGE = "rule_charge"
@@ -94,6 +100,17 @@ object NotificationHelper {
                 description = context.getString(R.string.notif_night_channel_description)
             }
             manager?.createNotificationChannel(nightChannel)
+
+            // Ограничитель заряда: важное напоминание со звуком и вибрацией.
+            val limitChannel = NotificationChannel(
+                CHANNEL_LIMIT_ID,
+                context.getString(R.string.notif_limit_channel_name),
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = context.getString(R.string.notif_limit_channel_description)
+                enableVibration(true)
+            }
+            manager?.createNotificationChannel(limitChannel)
         }
     }
 
@@ -181,6 +198,7 @@ object NotificationHelper {
         if (AppSettings.chargeRemindersEnabled(context)) {
             checkChargingReminder(context, info)
         }
+        checkChargeLimit(context, info)
         checkNightCharge(context, info)
         checkChargeAlarm(context, info)
         if (AppSettings.rulesEnabled(context)) checkRules(context, info)
@@ -292,6 +310,53 @@ object NotificationHelper {
             )
             if (posted) prefs.edit().putBoolean(KEY_NOTIFIED_100, true).apply()
         }
+    }
+
+    /**
+     * Мягкий ограничитель заряда. Приложение без root не может отключить
+     * зарядку физически, поэтому при заряде выше лимита показывает важное
+     * уведомление и повторяет его, пока телефон не отключат от сети.
+     */
+    private fun checkChargeLimit(context: Context, info: BatteryInfo) {
+        val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+        val enabled = AppSettings.chargeLimitEnabled(context)
+        val limit = AppSettings.chargeLimitLevel(context)
+        if (!enabled || !info.isCharging || info.level < limit) {
+            // Зарядка прекращена, лимит поднят или функция выключена —
+            // снимаем напоминание и сбрасываем таймер повтора.
+            prefs.edit().remove(KEY_LIMIT_LAST).apply()
+            context.getSystemService(NotificationManager::class.java)?.cancel(ID_CHARGE_LIMIT)
+            Log.d(
+                TAG,
+                "limit enabled=$enabled charging=${info.isCharging} level=${info.level} " +
+                        "limit=$limit posted=false"
+            )
+            return
+        }
+        val repeatMs = AppSettings.chargeLimitRepeatMin(context) * 60_000L
+        val now = System.currentTimeMillis()
+        if (now - prefs.getLong(KEY_LIMIT_LAST, 0L) < repeatMs) return
+        val posted = post(
+            context,
+            ID_CHARGE_LIMIT,
+            context.getString(R.string.notif_limit_title, info.level),
+            context.getString(R.string.notif_limit_text, limit),
+            CHANNEL_LIMIT_ID,
+            showBatterySettings = true
+        )
+        if (posted) prefs.edit().putLong(KEY_LIMIT_LAST, now).apply()
+        Log.d(
+            TAG,
+            "limit enabled=$enabled charging=${info.isCharging} level=${info.level} " +
+                    "limit=$limit posted=$posted"
+        )
+    }
+
+    /** Снять напоминание ограничителя (например, когда его выключили в настройках). */
+    fun cancelChargeLimit(context: Context) {
+        context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+            .edit().remove(KEY_LIMIT_LAST).apply()
+        context.getSystemService(NotificationManager::class.java)?.cancel(ID_CHARGE_LIMIT)
     }
 
     /** Ночной контроль: один раз за ночь при достижении лимита заряда. */
@@ -406,11 +471,15 @@ object NotificationHelper {
         id: Int,
         title: String,
         text: String,
-        channelId: String = CHANNEL_ID
+        channelId: String = CHANNEL_ID,
+        showBatterySettings: Boolean = false
     ): Boolean {
         if (!canNotify(context)) return false
         val manager = context.getSystemService(NotificationManager::class.java) ?: return false
-        manager.notify(id, buildNotification(context, title, text, channelId))
+        manager.notify(
+            id,
+            buildNotification(context, title, text, channelId, showBatterySettings)
+        )
         return true
     }
 
@@ -424,7 +493,8 @@ object NotificationHelper {
         context: Context,
         title: String,
         text: String,
-        channelId: String = CHANNEL_ID
+        channelId: String = CHANNEL_ID,
+        showBatterySettings: Boolean = false
     ): Notification {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(context, channelId)
@@ -435,6 +505,12 @@ object NotificationHelper {
             builder.setPriority(Notification.PRIORITY_HIGH)
                 .setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE)
                 .setCategory(Notification.CATEGORY_ALARM)
+        } else if (channelId == CHANNEL_LIMIT_ID) {
+            builder.setPriority(Notification.PRIORITY_HIGH)
+                .setDefaults(Notification.DEFAULT_SOUND or Notification.DEFAULT_VIBRATE)
+                .setCategory(Notification.CATEGORY_REMINDER)
+                .setOnlyAlertOnce(false)
+                .setWhen(System.currentTimeMillis())
         }
         val openApp = PendingIntent.getActivity(
             context,
@@ -442,6 +518,20 @@ object NotificationHelper {
             Intent(context, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        if (showBatterySettings) {
+            builder.addAction(
+                Notification.Action.Builder(
+                    Icon.createWithResource(context, R.drawable.ic_settings),
+                    context.getString(R.string.notif_limit_action_settings),
+                    PendingIntent.getActivity(
+                        context,
+                        REQUEST_BATTERY_SETTINGS,
+                        Intent(Settings.ACTION_POWER_USAGE_SUMMARY),
+                        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+                    )
+                ).build()
+            )
+        }
         return builder
             .setSmallIcon(R.drawable.ic_stat_battery)
             .setContentTitle(title)

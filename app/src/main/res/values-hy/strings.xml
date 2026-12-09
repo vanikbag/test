@@ -607,4 +607,26 @@
     <string name="help_tools_network">Ցանց և եղանակ՝ կապի վիճակ և կանխատեսում։</string>
     <string name="help_tools_media">Մեդիա՝ ձայնագրիչ, վայրկյանաչափ, շնչառության վարժություն։</string>
     <string name="help_tools_data">Տվյալներ՝ պատմության արտահանում, պահուստային պատճեն և վերականգնում։</string>
+
+    <!-- Լիցքավորման սահմանափակիչ -->
+    <string name="section_charge_limiter">Լիցքավորման սահմանափակիչ</string>
+    <string name="settings_charge_limiter">Լիցքավորման սահմանափակիչ</string>
+    <string name="settings_charge_limit_level">Լիցքի սահմանաչափ, %</string>
+    <string name="settings_charge_limit_repeat">Ծանուցման կրկնություն</string>
+    <string name="settings_charge_limit_info">Ինչո՞ւ չի կարելի դադարեցնել լիցքավորումը</string>
+    <string name="settings_charge_limit_info_short">Բացատրություն</string>
+    <string name="settings_charge_limit_note">Առանց root հավելվածը չի կարող անջատել լիցքավորումը։ Ծանուցումը կհիշեցնի անջատել հեռախոսը ցանցից։</string>
+    <string name="value_minutes">%1$d ր</string>
+    <string name="charge_limit_explanation">Առանց root անհնար է ֆիզիկապես դադարեցնել լիցքավորումը․ համակարգը սովորական հավելվածներին թույլ չի տալիս կառավարել լիցքավորիչը, իսկ առանց root փակ են և՛ լիցքի համակարգային ֆայլերը, և՛ սնուցման կարգավորիչի պարամետրերը։ Այդ պատճառով սահմանափակիչը «փափուկ» է․ երբ լիցքը գերազանցի սահմանաչափը, BatteryInfo-ն կցուցադրի կարևոր ծանուցում ձայնով և թրթռումով և կկրկնի այն, մինչև հեռախոսն անջատեն ցանցից։\n\nXOS-ում (Infinix) կա համակարգային «AI-պաշտպանություն լիցքավորման ժամանակ»․ երկար լիցքավորման ընթացքում այն դադարեցնում է լիցքը 80 %-ի վրա։ Այն կարելի է միացնել առանձին։</string>
+    <string name="charge_limit_open_battery_settings">Մարտկոցի կարգավորումներ</string>
+    <string name="charge_limit_open_xos">XOS AI-պաշտպանություն</string>
+    <string name="notif_limit_channel_name">Լիցքավորման սահմանափակիչ</string>
+    <string name="notif_limit_channel_description">Կարևոր հիշեցում անջատել լիցքավորումը սահմանաչափից բարձր լիցքի դեպքում։</string>
+    <string name="notif_limit_title">Լիցք %1$d%% — սահմանաչափից բարձր</string>
+    <string name="notif_limit_text">Սահմանաչափը %1$d%% է։ Անջատեք լիցքավորումը մարտկոցը պահպանելու համար։</string>
+    <string name="notif_limit_action_settings">Մարտկոցի կարգավորումներ</string>
+    <string name="help_charge_limiter">Փափուկ սահմանափակիչ․ կարևոր ծանուցում սահմանաչափից բարձր լիցքի դեպքում։ Առանց root հավելվածը չի կարող ֆիզիկապես դադարեցնել լիցքավորումը։</string>
+    <string name="help_charge_limit_level">Լիցքի մակարդակը, որի դեպքում գործարկվում է սահմանափակիչի հիշեցումը (լռելյայն 80 %)։</string>
+    <string name="help_charge_limit_repeat">Ինչ հաճախականությամբ կրկնել ծանուցումը, մինչև հեռախոսն անջատեն ցանցից։ Ֆոնային ստուգումները կատարվում են մոտավորապես 15 րոպեն մեկ, ուստի կրկնությունը կարող է գալ մի փոքր ուշ։</string>
+    <string name="help_charge_limit_info">Բացատրում է, թե ինչու առանց root հնարավոր չէ անջատել լիցքավորումը, և բացում է մարտկոցի համակարգային կարգավորումները կամ XOS AI-պաշտպանությունը։</string>
 </resources>

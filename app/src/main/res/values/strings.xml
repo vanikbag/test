@@ -621,4 +621,26 @@
     <string name="help_tools_network">Сеть и погода: состояние соединения и прогноз.</string>
     <string name="help_tools_media">Мультимедиа: диктофон, секундомер, дыхательное упражнение.</string>
     <string name="help_tools_data">Данные: экспорт истории, резервная копия и восстановление.</string>
+
+    <!-- Ограничитель зарядки -->
+    <string name="section_charge_limiter">Ограничитель зарядки</string>
+    <string name="settings_charge_limiter">Ограничитель зарядки</string>
+    <string name="settings_charge_limit_level">Лимит заряда, %</string>
+    <string name="settings_charge_limit_repeat">Повтор уведомления</string>
+    <string name="settings_charge_limit_info">Почему нельзя остановить зарядку?</string>
+    <string name="settings_charge_limit_info_short">Объяснение</string>
+    <string name="settings_charge_limit_note">Без root приложение не может отключить зарядку. Уведомление напомнит снять телефон с сети.</string>
+    <string name="value_minutes">%1$d мин</string>
+    <string name="charge_limit_explanation">Физически остановить зарядку без root нельзя: обычным приложениям система не даёт управлять зарядным устройством, а без root закрыты и системные файлы заряда, и настройки контроллера питания. Поэтому ограничитель «мягкий»: когда заряд поднимется выше лимита, BatteryInfo покажет важное уведомление со звуком и вибрацией и будет повторять его, пока телефон не отключат от сети.\n\nВ XOS (Infinix) есть системная «AI-защита во время зарядки»: при долгой зарядке она приостанавливает заряд на 80 %. Её можно включить отдельно.</string>
+    <string name="charge_limit_open_battery_settings">Настройки батареи</string>
+    <string name="charge_limit_open_xos">AI-защита XOS</string>
+    <string name="notif_limit_channel_name">Ограничитель зарядки</string>
+    <string name="notif_limit_channel_description">Важное напоминание отключить зарядку выше заданного лимита.</string>
+    <string name="notif_limit_title">Заряд %1$d%% — выше лимита</string>
+    <string name="notif_limit_text">Лимит %1$d%%. Отключите зарядку, чтобы сохранить батарею.</string>
+    <string name="notif_limit_action_settings">Настройки батареи</string>
+    <string name="help_charge_limiter">Мягкий ограничитель: важное уведомление при заряде выше лимита. Физически остановить зарядку без root приложение не может.</string>
+    <string name="help_charge_limit_level">Уровень заряда, при котором срабатывает напоминание ограничителя (по умолчанию 80 %).</string>
+    <string name="help_charge_limit_repeat">Как часто повторять уведомление, пока телефон не отключат от сети. Фоновые проверки идут примерно каждые 15 минут, поэтому повтор может прийти чуть позже.</string>
+    <string name="help_charge_limit_info">Объясняет, почему без root нельзя отключить зарядку, и открывает системные настройки батареи или AI-защиты XOS.</string>
 </resources>

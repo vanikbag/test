@@ -26,6 +26,7 @@ import com.example.batteryinfo.R
 import com.example.batteryinfo.ai.AiProviders
 import com.example.batteryinfo.ai.ApiKeyGuides
 import com.example.batteryinfo.ai.ChatClient
+import com.example.batteryinfo.alerts.NotificationHelper
 import com.example.batteryinfo.alerts.WifiMonitor
 import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.BaseActivity
@@ -341,6 +342,70 @@ class SettingsActivity : BaseActivity() {
             showXosDialog()
         }
         content.addView(notificationsCard, matchWrap(bottom = 8))
+
+        addSection(content, getString(R.string.section_charge_limiter))
+        val limitCard = createCard()
+        addRow(
+            limitCard,
+            getString(R.string.settings_charge_limiter),
+            onOff(AppSettings.chargeLimitEnabled(this)),
+            HelpTopic.CHARGE_LIMITER
+        ) {
+            val enabled = !AppSettings.chargeLimitEnabled(this)
+            AppSettings.setChargeLimitEnabled(this, enabled)
+            if (!enabled) NotificationHelper.cancelChargeLimit(this)
+            recreate()
+        }
+        addDivider(limitCard)
+        addRow(
+            limitCard,
+            getString(R.string.settings_charge_limit_level),
+            getString(R.string.value_percent, AppSettings.chargeLimitLevel(this)),
+            HelpTopic.CHARGE_LIMIT_LEVEL
+        ) {
+            showNumberDialog(
+                getString(R.string.settings_charge_limit_level),
+                AppSettings.chargeLimitLevel(this).toString()
+            ) { value ->
+                value.toDoubleOrNull()?.let {
+                    AppSettings.setChargeLimitLevel(this, it.toInt())
+                    recreate()
+                }
+            }
+        }
+        addDivider(limitCard)
+        addRow(
+            limitCard,
+            getString(R.string.settings_charge_limit_repeat),
+            getString(R.string.value_minutes, AppSettings.chargeLimitRepeatMin(this)),
+            HelpTopic.CHARGE_LIMIT_REPEAT
+        ) {
+            showNumberDialog(
+                getString(R.string.settings_charge_limit_repeat),
+                AppSettings.chargeLimitRepeatMin(this).toString()
+            ) { value ->
+                value.toDoubleOrNull()?.let {
+                    AppSettings.setChargeLimitRepeatMin(this, it.toInt())
+                    recreate()
+                }
+            }
+        }
+        addDivider(limitCard)
+        addRow(
+            limitCard,
+            getString(R.string.settings_charge_limit_info),
+            getString(R.string.settings_charge_limit_info_short),
+            HelpTopic.CHARGE_LIMIT_INFO
+        ) {
+            showChargeLimitInfoDialog()
+        }
+        content.addView(limitCard, matchWrap(bottom = 8))
+        content.addView(TextView(this).apply {
+            text = getString(R.string.settings_charge_limit_note)
+            textSize = 12f
+            setTextColor(palette.textSecondary)
+            setPadding(dp(4), dp(4), dp(4), 0)
+        })
 
         addSection(content, getString(R.string.section_ai))
         val aiCard = createCard()
@@ -700,6 +765,47 @@ class SettingsActivity : BaseActivity() {
             .show()
     }
 
+    /** Честное объяснение: без root зарядку не остановить, плюс ссылки на системные страницы. */
+    private fun showChargeLimitInfoDialog() {
+        val builder = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.settings_charge_limit_info))
+            .setMessage(getString(R.string.charge_limit_explanation))
+            .setPositiveButton(getString(R.string.charge_limit_open_battery_settings)) { _, _ ->
+                openBatterySettings()
+            }
+            .setNegativeButton(getString(R.string.close), null)
+        if (xosChargePageAvailable()) {
+            builder.setNeutralButton(getString(R.string.charge_limit_open_xos)) { _, _ ->
+                openXosChargeSettings()
+            }
+        }
+        builder.show()
+    }
+
+    private fun openBatterySettings() {
+        try {
+            startActivity(Intent(Settings.ACTION_POWER_USAGE_SUMMARY))
+        } catch (_: Exception) {
+            try {
+                startActivity(Intent(Settings.ACTION_BATTERY_SAVER_SETTINGS))
+            } catch (_: Exception) {
+                Toast.makeText(this, getString(R.string.link_open_failed), Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
+
+    /** В XOS (Infinix) есть системная AI-защита зарядки с паузой на 80 %. */
+    private fun xosChargePageAvailable(): Boolean =
+        packageManager.resolveActivity(Intent(XOS_CHARGE_ACTION), 0) != null
+
+    private fun openXosChargeSettings() {
+        try {
+            startActivity(Intent(XOS_CHARGE_ACTION))
+        } catch (_: Exception) {
+            openBatterySettings()
+        }
+    }
+
     private fun showApiKeyGuideDialog() {
         val provider = currentProvider()
         val guide = ApiKeyGuides.byProvider(provider.id)
@@ -799,5 +905,6 @@ class SettingsActivity : BaseActivity() {
 
     private companion object {
         const val REQUEST_NOTIFICATIONS = 11
+        const val XOS_CHARGE_ACTION = "com.transsion.batterylab.AI_CHARGING"
     }
 }
