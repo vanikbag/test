@@ -36,11 +36,12 @@ object UpdateChecker {
     }
 
     /**
-     * Проверка при каждом запуске приложения.
-     * Если обновление есть — показываем диалог, если нет или ошибка — ничего не делаем.
+     * Проверка при запуске приложения: не чаще раза в сутки (троттлинг в
+     * [check]) и с ETag-кэшем, чтобы не тратить лимит GitHub.
+     * Ручная проверка из настроек всегда принудительная.
      */
     fun checkOnStartup(activity: Activity) {
-        check(activity, silentIfUpToDate = true, force = true)
+        check(activity, silentIfUpToDate = true, force = false)
     }
 
     private sealed class CheckResult {

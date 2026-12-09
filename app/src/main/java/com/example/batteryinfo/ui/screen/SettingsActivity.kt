@@ -9,6 +9,8 @@ import android.graphics.Typeface
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.PowerManager
 import android.provider.Settings
 import android.text.Editable
@@ -64,6 +66,14 @@ class SettingsActivity : BaseActivity() {
     private lateinit var notifPermissionValue: TextView
     private lateinit var batteryOptValue: TextView
     private lateinit var updateStatusValue: TextView
+    private lateinit var updateCancelValue: TextView
+    private var lastUpdateState: String? = null
+    private val updateStatusHandler = Handler(Looper.getMainLooper())
+    private val updateStatusRefresher = object : Runnable {
+        override fun run() {
+            refreshUpdateStatus()
+        }
+    }
     private var fetchedModels: List<String> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -86,6 +96,7 @@ class SettingsActivity : BaseActivity() {
     }
 
     override fun onPause() {
+        updateStatusHandler.removeCallbacks(updateStatusRefresher)
         if (::apiKeyField.isInitialized) {
             AppSettings.setApiKey(this, apiKeyField.text.toString().trim())
         }
@@ -102,6 +113,8 @@ class SettingsActivity : BaseActivity() {
         if (::updateStatusValue.isInitialized) {
             updateStatusValue.text = updateStatusText()
         }
+        updateStatusHandler.removeCallbacks(updateStatusRefresher)
+        updateStatusHandler.postDelayed(updateStatusRefresher, UPDATE_STATUS_INTERVAL_MS)
     }
 
     override fun onRequestPermissionsResult(
@@ -178,6 +191,7 @@ class SettingsActivity : BaseActivity() {
         }
         addDivider(updateCard)
         val updateSnap = UpdateStateStore.snapshot(this)
+        lastUpdateState = updateSnap.state
         updateStatusValue = addRow(
             updateCard,
             getString(R.string.update_title),
@@ -188,13 +202,42 @@ class SettingsActivity : BaseActivity() {
         }
         if (updateSnap.state == UpdateStateStore.STATE_DOWNLOADING) {
             addDivider(updateCard)
-            addRow(
+            updateCancelValue = addRow(
                 updateCard,
                 getString(R.string.update_notif_cancel_action),
                 getString(R.string.update_in_progress, updateSnap.percent),
                 null
             ) {
                 UpdateService.cancel(this)
+                recreate()
+            }
+        }
+        if (updateSnap.state == UpdateStateStore.STATE_FAILED) {
+            addDivider(updateCard)
+            addRow(
+                updateCard,
+                getString(R.string.update_notif_retry_action),
+                updateSnap.error.ifBlank { getString(R.string.update_notif_failed_title) },
+                HelpTopic.UPDATES
+            ) {
+                UpdateChecker.check(this, silentIfUpToDate = false, force = true)
+            }
+        }
+        if (updateSnap.version.isNotBlank()) {
+            addDivider(updateCard)
+            addRow(
+                updateCard,
+                getString(R.string.update_skip_version),
+                updateSnap.version,
+                HelpTopic.UPDATES
+            ) {
+                UpdateService.cancel(this)
+                UpdateStateStore.markSkipped(this, updateSnap.version)
+                Toast.makeText(
+                    this,
+                    getString(R.string.update_skipped_version, updateSnap.version),
+                    Toast.LENGTH_SHORT
+                ).show()
                 recreate()
             }
         }
@@ -565,6 +608,21 @@ class SettingsActivity : BaseActivity() {
         setContentView(ScrollView(this).apply {
             addView(contentFrame)
         })
+    }
+
+    private fun refreshUpdateStatus() {
+        if (!::updateStatusValue.isInitialized) return
+        val snap = UpdateStateStore.snapshot(this)
+        updateStatusValue.text = updateStatusText()
+        if (snap.state != lastUpdateState) {
+            lastUpdateState = snap.state
+            recreate()
+            return
+        }
+        if (::updateCancelValue.isInitialized) {
+            updateCancelValue.text = getString(R.string.update_in_progress, snap.percent)
+        }
+        updateStatusHandler.postDelayed(updateStatusRefresher, UPDATE_STATUS_INTERVAL_MS)
     }
 
     private fun updateStatusText(): String {
@@ -1038,6 +1096,7 @@ class SettingsActivity : BaseActivity() {
 
     private companion object {
         const val REQUEST_NOTIFICATIONS = 11
+        const val UPDATE_STATUS_INTERVAL_MS = 1_000L
         const val XOS_CHARGE_ACTION = "com.transsion.batterylab.AI_CHARGING"
         const val ACTION_POWER_USAGE_SUMMARY = "android.intent.action.POWER_USAGE_SUMMARY"
     }
