@@ -199,6 +199,37 @@
     <string name="update_no_download_url">Սերվերը չվերադարձրեց ներբեռնման հասցե։</string>
     <string name="update_download_code">Չհաջողվեց ներբեռնել թարմացումը՝ սերվերը պատասխանեց %1$d կոդով։</string>
     <string name="update_installer_error">Չհաջողվեց բացել տեղադրիչը։ Թույլատրե՛ք BatteryInfo-ի համար անհայտ աղբյուրներից տեղադրումը Android-ի կարգավորումներում։</string>
+    <string name="notif_update_channel_name">Հավելվածի թարմացումներ</string>
+    <string name="notif_update_channel_description">Նոր տարբերակների ներբեռնում և տեղադրում</string>
+    <string name="update_notif_downloading_title">Ներբեռնվում է %1$s թարմացումը</string>
+    <string name="update_notif_progress">%1$d%%</string>
+    <string name="update_notif_installing">Տեղադրվում է թարմացումը…</string>
+    <string name="update_notif_ready_title">Թարմացումը պատրաստ է</string>
+    <string name="update_notif_ready_text">%1$s տարբերակը ներբեռնվել է։ Սեղմե՛ք տեղադրելու համար։</string>
+    <string name="update_notif_install_action">Տեղադրել</string>
+    <string name="update_notif_cancel_action">Չեղարկել</string>
+    <string name="update_notif_failed_title">Թարմացումը չհաջողվեց</string>
+    <string name="update_notif_failed_text">%1$s</string>
+    <string name="update_notif_retry_action">Կրկնել</string>
+    <string name="update_notif_updated_title">BatteryInfo-ն թարմացվել է</string>
+    <string name="update_notif_updated_text">Տեղադրվել է %1$s տարբերակը։ Բացե՛ք հավելվածը։</string>
+    <string name="update_notif_open_action">Բացել</string>
+    <string name="update_need_install_permission">Թարմացումը տեղադրելու համար թույլատրե՛ք BatteryInfo-ին տեղադրել հավելվածներ անհայտ աղբյուրներից։</string>
+    <string name="update_open_install_settings">Բացել կարգավորումները</string>
+    <string name="update_need_notifications">Թարմացման ընթացքի ծանուցումների համար միացրե՛ք BatteryInfo-ի ծանուցումները։</string>
+    <string name="update_open_notification_settings">Բացել ծանուցումները</string>
+    <string name="update_no_space">Չկա բավարար ազատ տեղ թարմացումը ներբեռնելու համար։</string>
+    <string name="update_verify_failed">Ներբեռնված APK-ն չի անցել ստուգումը և չի տեղադրվի։</string>
+    <string name="update_download_cancelled">Ներբեռնումը չեղարկվել է։</string>
+    <string name="update_install_cancelled">Տեղադրումը չեղարկվել է։</string>
+    <string name="update_skip_version">Բաց թողնել այս տարբերակը</string>
+    <string name="update_skipped_version">%1$s տարբերակը բաց է թողնվել</string>
+    <string name="update_last_checked">Ստուգվել է՝ %1$s</string>
+    <string name="update_in_progress">Ներբեռնվում է… %1$d%%</string>
+    <string name="update_state_ready">Պատրաստ է տեղադրման</string>
+    <string name="update_auto_open">Բացել թարմացումից հետո</string>
+    <string name="update_auto_open_note">Թարմացումից հետո հավելվածը կբացվի ինքնաբերաբար, եթե թույլատրված է «Այլ հավելվածների վերևում» ցուցադրումը, հակառակ դեպքում կհայտնվի ծանուցում։</string>
+    <string name="help_update_auto_open">Թարմացումից հետո հավելվածը կբացվի ինքնաբերաբար «Այլ հավելվածների վերևում» թույլտվությամբ։ Թույլտվության բացակայության դեպքում կհայտնվի «Թարմացվել է՝ բացել» ծանուցումը։</string>
 
     <!-- GitHub -->
     <string name="github_no_internet">Ինտերնետ կապ չկա կամ GitHub սերվերը չի գտնվել։</string>
@@ -566,7 +597,7 @@
     <string name="help_theme_schedule">Ժամերը, երբ միանում է մուգ թեման։ Աշխատում է միայն «Ըստ ժամանակացույցի» տեսքի դեպքում։</string>
     <string name="help_theme_by_charge">Ակցենտի գույնը հետևում է լիցքի մակարդակին՝ կանաչ՝ բարձր, դեղին՝ միջին, կարմիր՝ ցածր։</string>
     <string name="help_language">Հավելվածի ինտերֆեյսի լեզուն։ Փոփոխությունն անմիջապես է կիրառվում։</string>
-    <string name="help_updates">Ստուգում է GitHub-ում BatteryInfo-ի նոր տարբերակները։ Տողում ցուցադրված է ընթացիկ տարբերակը։</string>
+    <string name="help_updates">Ստուգում է GitHub-ում BatteryInfo-ի նոր տարբերակները։ «Թարմացնել»-ը սեղմելուց հետո հավելվածը APK-ն կներբեռնի ֆոնին, կստուգի և կսկսի տեղադրումը, իսկ ընթացքը կցուցադրվի ծանուցման մեջ և կարգավորումներում։</string>
     <string name="help_beta_updates">Բետա տարբերակները դուրս են գալիս ավելի շուտ, բայց կարող են սխալներ պարունակել։ Միացրեք, եթե պատրաստ եք փորձարկել։</string>
     <string name="help_whats_new">Ինչ է փոխվել հավելվածի այս տարբերակում։</string>
     <string name="help_notifications">Բոլոր ծանուցումների գլխավոր անջատիչը՝ ցածր լիցք, գերտաքացում, լիցքավորում և գիշերային հսկողություն։</string>

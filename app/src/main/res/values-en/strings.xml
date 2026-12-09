@@ -199,6 +199,37 @@
     <string name="update_no_download_url">The server did not return a download address.</string>
     <string name="update_download_code">Could not download the update: the server responded with code %1$d.</string>
     <string name="update_installer_error">Could not open the installer. Allow installing from unknown sources for BatteryInfo in Android settings.</string>
+    <string name="notif_update_channel_name">App updates</string>
+    <string name="notif_update_channel_description">Downloading and installing new versions</string>
+    <string name="update_notif_downloading_title">Downloading update %1$s</string>
+    <string name="update_notif_progress">%1$d%%</string>
+    <string name="update_notif_installing">Installing update…</string>
+    <string name="update_notif_ready_title">Update ready</string>
+    <string name="update_notif_ready_text">Version %1$s downloaded. Tap to install.</string>
+    <string name="update_notif_install_action">Install</string>
+    <string name="update_notif_cancel_action">Cancel</string>
+    <string name="update_notif_failed_title">Update failed</string>
+    <string name="update_notif_failed_text">%1$s</string>
+    <string name="update_notif_retry_action">Retry</string>
+    <string name="update_notif_updated_title">BatteryInfo updated</string>
+    <string name="update_notif_updated_text">Version %1$s is installed. Open the app.</string>
+    <string name="update_notif_open_action">Open</string>
+    <string name="update_need_install_permission">Allow BatteryInfo to install apps from unknown sources to install the update.</string>
+    <string name="update_open_install_settings">Open settings</string>
+    <string name="update_need_notifications">Enable notifications for BatteryInfo to see update progress.</string>
+    <string name="update_open_notification_settings">Open notifications</string>
+    <string name="update_no_space">Not enough free space to download the update.</string>
+    <string name="update_verify_failed">The downloaded APK failed verification and will not be installed.</string>
+    <string name="update_download_cancelled">Download cancelled.</string>
+    <string name="update_install_cancelled">Installation cancelled.</string>
+    <string name="update_skip_version">Skip this version</string>
+    <string name="update_skipped_version">Version %1$s skipped</string>
+    <string name="update_last_checked">Last checked: %1$s</string>
+    <string name="update_in_progress">Downloading… %1$d%%</string>
+    <string name="update_state_ready">Ready to install</string>
+    <string name="update_auto_open">Open after update</string>
+    <string name="update_auto_open_note">After updating, the app will open automatically when overlay permission is granted; otherwise, a notification will appear.</string>
+    <string name="help_update_auto_open">After an update, the app opens by itself when the “Display over other apps” permission is granted. Without permission, an “Updated — open” notification appears.</string>
 
     <!-- GitHub -->
     <string name="github_no_internet">No internet connection or the GitHub server could not be found.</string>
@@ -578,7 +609,7 @@
     <string name="help_theme_schedule">Hours when the dark theme turns on. Works only with the scheduled appearance.</string>
     <string name="help_theme_by_charge">Accent colors follow the charge level: green when high, yellow in the middle, red when low.</string>
     <string name="help_language">Interface language. The change applies immediately.</string>
-    <string name="help_updates">Checks GitHub for new BatteryInfo versions. The current version is shown on the row.</string>
+    <string name="help_updates">Checks GitHub for new BatteryInfo versions. After tapping Update, the app downloads the APK in the background, verifies it and starts installation; progress is shown in the notification and in settings.</string>
     <string name="help_beta_updates">Beta versions arrive sooner but may contain bugs. Enable only if you are ready to test them.</string>
     <string name="help_whats_new">What changed in this version of the app.</string>
     <string name="help_notifications">Master switch for all BatteryInfo notifications: low battery, overheating, charging and night control.</string>

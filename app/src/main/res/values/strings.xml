@@ -187,7 +187,7 @@
     <string name="update_button">Обновить</string>
     <string name="update_all_button">Все обновления</string>
     <string name="beta_updates_title">Бета-обновления</string>
-    <string name="beta_updates_message">Получавать ли новые бета-версии? Они выходят раньше обычных обновлений, но могут содержать ошибки. Выбор можно изменить в настройках.</string>
+    <string name="beta_updates_message">Получать ли новые бета-версии? Они выходят раньше обычных обновлений, но могут содержать ошибки. Выбор можно изменить в настройках.</string>
     <string name="beta_updates_yes">Включить</string>
     <string name="beta_updates_no">Не сейчас</string>
     <string name="settings_beta_updates">Бета-обновления</string>
@@ -202,6 +202,37 @@
     <string name="update_no_download_url">Сервер не вернул адрес для скачивания.</string>
     <string name="update_download_code">Не удалось скачать обновление: сервер ответил кодом %1$d.</string>
     <string name="update_installer_error">Не удалось открыть установщик. Разрешите установку из неизвестных источников для BatteryInfo в настройках Android.</string>
+    <string name="notif_update_channel_name">Обновления BatteryInfo</string>
+    <string name="notif_update_channel_description">Скачивание и установка новых версий</string>
+    <string name="update_notif_downloading_title">Скачивание обновления %1$s</string>
+    <string name="update_notif_progress">%1$d%%</string>
+    <string name="update_notif_installing">Установка обновления…</string>
+    <string name="update_notif_ready_title">Обновление готово</string>
+    <string name="update_notif_ready_text">Версия %1$s скачана. Нажмите, чтобы установить.</string>
+    <string name="update_notif_install_action">Установить</string>
+    <string name="update_notif_cancel_action">Отменить</string>
+    <string name="update_notif_failed_title">Не удалось обновить</string>
+    <string name="update_notif_failed_text">%1$s</string>
+    <string name="update_notif_retry_action">Повторить</string>
+    <string name="update_notif_updated_title">BatteryInfo обновлён</string>
+    <string name="update_notif_updated_text">Установлена версия %1$s. Откройте приложение.</string>
+    <string name="update_notif_open_action">Открыть</string>
+    <string name="update_need_install_permission">Чтобы установить обновление, разрешите BatteryInfo устанавливать приложения из неизвестных источников.</string>
+    <string name="update_open_install_settings">Открыть настройки</string>
+    <string name="update_need_notifications">Чтобы видеть ход обновления, включите уведомления для BatteryInfo.</string>
+    <string name="update_open_notification_settings">Открыть уведомления</string>
+    <string name="update_no_space">Не хватает свободного места для скачивания обновления.</string>
+    <string name="update_verify_failed">Скачанный APK не прошёл проверку и не будет установлен.</string>
+    <string name="update_download_cancelled">Скачивание отменено.</string>
+    <string name="update_install_cancelled">Установка отменена.</string>
+    <string name="update_skip_version">Пропустить версию</string>
+    <string name="update_skipped_version">Версия %1$s пропущена</string>
+    <string name="update_last_checked">Проверено: %1$s</string>
+    <string name="update_in_progress">Скачивается… %1$d%%</string>
+    <string name="update_state_ready">Готово к установке</string>
+    <string name="update_auto_open">Открывать после обновления</string>
+    <string name="update_auto_open_note">После обновления приложение откроется автоматически, если разрешено отображение поверх других приложений; иначе появится уведомление.</string>
+    <string name="help_update_auto_open">После обновления приложение открывается само при разрешении «Поверх других приложений». Без разрешения появляется уведомление «Обновлено — открыть».</string>
 
     <!-- GitHub -->
     <string name="github_no_internet">Нет подключения к интернету или не удалось найти сервер GitHub.</string>
@@ -580,7 +611,7 @@
     <string name="help_theme_schedule">Часы, когда включается тёмная тема. Работает только при оформлении «По расписанию».</string>
     <string name="help_theme_by_charge">Цвет акцентов подстраивается под уровень заряда: зелёный при высоком, жёлтый в середине, красный при низком.</string>
     <string name="help_language">Язык интерфейса приложения. Переключение применяется сразу.</string>
-    <string name="help_updates">Проверка новых версий BatteryInfo на GitHub. В строке показана текущая версия.</string>
+    <string name="help_updates">Проверка новых версий BatteryInfo на GitHub. После нажатия «Обновить» приложение скачает APK в фоне, проверит его и запустит установку; ход загрузки виден в уведомлении и в настройках.</string>
     <string name="help_beta_updates">Бета-версии выходят раньше стабильных, но могут содержать ошибки. Включайте, только если готовы их тестировать.</string>
     <string name="help_whats_new">Что изменилось в этой версии приложения.</string>
     <string name="help_notifications">Главный выключатель всех уведомлений BatteryInfo: низкий заряд, перегрев, зарядка и ночной контроль.</string>

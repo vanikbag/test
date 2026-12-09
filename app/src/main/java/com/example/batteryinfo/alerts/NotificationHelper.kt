@@ -24,6 +24,7 @@ object NotificationHelper {
     const val CHANNEL_WIFI_ID = "wifi_monitor"
     const val CHANNEL_NIGHT_ID = "night_charge"
     const val CHANNEL_LIMIT_ID = "charge_limiter"
+    const val CHANNEL_UPDATE_ID = "updates"
     const val ACTION_CHECK_ALERTS = "com.example.batteryinfo.action.CHECK_ALERTS"
     const val LOW_LEVEL = 15
     const val HIGH_TEMPERATURE = 45f
@@ -112,6 +113,15 @@ object NotificationHelper {
                 enableVibration(true)
             }
             manager?.createNotificationChannel(limitChannel)
+
+            val updateChannel = NotificationChannel(
+                CHANNEL_UPDATE_ID,
+                context.getString(R.string.notif_update_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = context.getString(R.string.notif_update_channel_description)
+            }
+            manager?.createNotificationChannel(updateChannel)
         }
     }
 
