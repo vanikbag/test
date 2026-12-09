@@ -123,9 +123,17 @@ fun ToolsActivity.showSensors() {
 
 fun ToolsActivity.showHardwareTest() {
     val root = content()
-    root.addView(actionButton(getString(R.string.test_vibration)) { testVibration() })
-    root.addView(actionButton(getString(R.string.test_sound)) { testSound() })
-    root.addView(actionButton(getString(R.string.test_screen)) { testScreen() })
+    root.addView(sectionTitle(getString(R.string.tool_hardware)))
+
+    // Карточка в стиле остальных экранов: строки с шевроном вместо широких кнопок.
+    val card = card()
+    card.addView(row(getString(R.string.test_vibration), onClick = { testVibration() }))
+    card.addView(divider())
+    card.addView(row(getString(R.string.test_sound), onClick = { testSound() }))
+    card.addView(divider())
+    card.addView(row(getString(R.string.test_screen), onClick = { testScreen() }))
+    root.addView(card)
+
     open(getString(R.string.tool_hardware), root)
 }
 
