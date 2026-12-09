@@ -2,8 +2,11 @@ package com.example.batteryinfo.ui.theme
 
 import android.app.Activity
 import android.graphics.Color
-import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import android.os.Build
+import android.view.Gravity
 import android.view.View
 import android.view.Window
 import android.view.WindowInsetsController
@@ -66,7 +69,19 @@ object GlassWindow {
         actionBarContainer(activity)?.fitsSystemWindows = false
 
         activity.actionBar?.let { bar ->
-            bar.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            // Непрозрачная стеклянная подложка (95% тона фона): текст шапки читается
+            // поверх любого контента, при этом стиль «жидкого стекла» сохраняется.
+            val palette = appPalette(isDark)
+            val base = GradientDrawable().apply {
+                setColor(withAlpha(palette.background, 0xF2))
+            }
+            val separator = GradientDrawable().apply {
+                setColor(withAlpha(palette.divider, 0x66))
+            }
+            bar.setBackgroundDrawable(LayerDrawable(arrayOf<Drawable>(base, separator)).apply {
+                setLayerGravity(1, Gravity.BOTTOM)
+                setLayerHeight(1, activity.dp(1))
+            })
             bar.elevation = 0f
         }
     }
