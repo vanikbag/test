@@ -2,6 +2,7 @@ package com.example.batteryinfo.ui.tools
 
 import android.graphics.Typeface
 import android.os.Bundle
+import android.text.TextUtils
 import android.view.Gravity
 import android.view.MenuItem
 import android.view.View
@@ -299,6 +300,7 @@ class ToolsActivity : BaseActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
+            minimumHeight = dp(48)
             background = Glass.ripple(palette, null)
             isClickable = true
             setOnClickListener { onClick() }
@@ -308,6 +310,10 @@ class ToolsActivity : BaseActivity() {
             text = label
             textSize = 15f
             setTextColor(palette.textPrimary)
+            ellipsize = TextUtils.TruncateAt.END
+            maxLines = 2
+            maxWidth = (resources.displayMetrics.widthPixels * 0.45f).toInt()
+            includeFontPadding = false
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         row.addView(TextView(this).apply {
@@ -332,10 +338,15 @@ class ToolsActivity : BaseActivity() {
         orientation = LinearLayout.HORIZONTAL
         gravity = Gravity.CENTER_VERTICAL
         setPadding(dp(16), dp(12), dp(16), dp(12))
+        minimumHeight = dp(48)
         addView(TextView(context).apply {
             text = label
             textSize = 14f
             setTextColor(palette.textSecondary)
+            ellipsize = TextUtils.TruncateAt.END
+            maxLines = 2
+            maxWidth = (resources.displayMetrics.widthPixels * 0.45f).toInt()
+            includeFontPadding = false
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         })
         addView(TextView(context).apply {
@@ -343,6 +354,10 @@ class ToolsActivity : BaseActivity() {
             textSize = 14f
             setTextColor(palette.textPrimary)
             gravity = Gravity.END
+            ellipsize = TextUtils.TruncateAt.END
+            maxLines = 2
+            maxWidth = (resources.displayMetrics.widthPixels * 0.45f).toInt()
+            includeFontPadding = false
         })
     }
 

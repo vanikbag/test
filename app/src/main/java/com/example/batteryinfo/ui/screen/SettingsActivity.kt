@@ -13,6 +13,7 @@ import android.os.PowerManager
 import android.provider.Settings
 import android.text.Editable
 import android.text.InputType
+import android.text.TextUtils
 import android.text.TextWatcher
 import android.view.Gravity
 import android.view.MenuItem
@@ -846,6 +847,11 @@ class SettingsActivity : BaseActivity() {
             setTextColor(palette.textSecondary)
             typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
             setPadding(dp(4), dp(16), dp(4), dp(8))
+            // Защита от наложения на узких экранах: одна строка с многоточием.
+            ellipsize = TextUtils.TruncateAt.END
+            maxLines = 1
+            maxWidth = (resources.displayMetrics.widthPixels * 0.9f).toInt()
+            includeFontPadding = false
         })
     }
 
@@ -862,6 +868,7 @@ class SettingsActivity : BaseActivity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(16), dp(14), dp(16), dp(14))
+            minimumHeight = dp(48)
             background = Glass.ripple(palette, null)
             isClickable = true
             setOnClickListener { onClick() }
@@ -872,6 +879,10 @@ class SettingsActivity : BaseActivity() {
             text = label
             textSize = 15f
             setTextColor(palette.textPrimary)
+            ellipsize = TextUtils.TruncateAt.END
+            maxLines = 2
+            maxWidth = (resources.displayMetrics.widthPixels * 0.45f).toInt()
+            includeFontPadding = false
         }
 
         val valueView = TextView(this).apply {
@@ -879,6 +890,10 @@ class SettingsActivity : BaseActivity() {
             textSize = 15f
             setTextColor(palette.textSecondary)
             gravity = Gravity.END
+            ellipsize = TextUtils.TruncateAt.END
+            maxLines = 2
+            maxWidth = (resources.displayMetrics.widthPixels * 0.45f).toInt()
+            includeFontPadding = false
         }
 
         val chevron = TextView(this).apply {

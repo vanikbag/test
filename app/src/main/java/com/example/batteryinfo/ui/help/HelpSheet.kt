@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.ColorDrawable
+import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
 import android.view.Window
 import android.view.WindowManager
@@ -19,6 +20,7 @@ import com.example.batteryinfo.ui.theme.GlassRadius
 import com.example.batteryinfo.ui.theme.ThemeHelper
 import com.example.batteryinfo.ui.theme.appPalette
 import com.example.batteryinfo.ui.theme.dp
+import com.example.batteryinfo.ui.theme.withAlpha
 
 /**
  * Стеклянный bottom sheet со встроенной справкой по [HelpTopic]:
@@ -36,12 +38,16 @@ object HelpSheet {
         val sheet = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(context.dp(20), context.dp(18), context.dp(20), context.dp(12))
-            background = Glass.background(
-                context,
-                palette,
-                strong = true,
-                radius = GlassRadius.CARD
-            )
+            // Непрозрачная стеклянная подложка (95% тона фона): текст справки читается
+            // поверх любого фона — списка и дашборда — в обеих темах.
+            background = GradientDrawable().apply {
+                cornerRadius = context.dp(GlassRadius.CARD).toFloat()
+                setColor(withAlpha(palette.background, 0xF2))
+                // Разделитель-обводка 1dp.
+                setStroke(context.dp(1), withAlpha(palette.divider, 0x66))
+            }
+            // Тень над скримом (FLAG_DIM_BEHIND ниже), чтобы лист не сливался с фоном.
+            elevation = context.dp(8).toFloat()
         }
 
         sheet.addView(TextView(context).apply {
@@ -102,6 +108,7 @@ object HelpSheet {
                 WindowManager.LayoutParams.WRAP_CONTENT
             )
             setGravity(Gravity.BOTTOM)
+            // Скрим под окном: полупрозрачный чёрный, лист не сливался с фоном.
             addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
             attributes = attributes.apply { dimAmount = 0.5f }
         }
