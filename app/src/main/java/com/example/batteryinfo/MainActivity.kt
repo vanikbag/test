@@ -66,6 +66,13 @@ class MainActivity : BaseActivity(), BatteryStateMonitor.BatteryStateListener {
                     Intent(this, ToolsActivity::class.java)
                         .putExtra(ToolsActivity.EXTRA_GROUP, group)
                 )
+            },
+            onOpenTool = { group, tool ->
+                startActivity(
+                    Intent(this, ToolsActivity::class.java)
+                        .putExtra(ToolsActivity.EXTRA_GROUP, group)
+                        .putExtra(ToolsActivity.EXTRA_TOOL, tool)
+                )
             }
         )
 

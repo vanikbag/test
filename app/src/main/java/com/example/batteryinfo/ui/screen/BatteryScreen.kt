@@ -19,6 +19,8 @@ import com.example.batteryinfo.data.BatteryInfo
 import com.example.batteryinfo.data.BatteryStatus
 import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.AskAi
+import com.example.batteryinfo.ui.help.HelpTopic
+import com.example.batteryinfo.ui.help.attachHelp
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.Glass
 import com.example.batteryinfo.ui.theme.GlassRadius
@@ -27,13 +29,15 @@ import com.example.batteryinfo.ui.theme.chargeAccentColor
 import com.example.batteryinfo.ui.theme.dp
 import com.example.batteryinfo.ui.theme.matchWrap
 import com.example.batteryinfo.ui.theme.withAlpha
+import com.example.batteryinfo.ui.tools.ToolsActivity
 import com.example.batteryinfo.ui.views.BatteryGaugeView
 
 class BatteryScreen(
     private val context: Context,
     private val isDark: Boolean,
     private val onMetricClick: (String, String, String) -> Unit,
-    private val onOpenCategory: (String) -> Unit
+    private val onOpenCategory: (String) -> Unit,
+    private val onOpenTool: (String, String) -> Unit
 ) {
     private val palette: AppPalette = appPalette(context, isDark)
     private val valueViews = mutableMapOf<String, TextView>()
@@ -314,6 +318,8 @@ class BatteryScreen(
         row.setOnClickListener {
             onMetricClick(metric, label, valueView.text.toString())
         }
+        // Long-press на строке (кроме selectable valueView) открывает справку.
+        HelpTopic.forMetric(metric)?.let { row.attachHelp(label, it) }
 
         return row
     }
@@ -344,7 +350,8 @@ class BatteryScreen(
         // Charge
         statsRow.addView(createDashboardStat(
             context.getString(R.string.metric_level),
-            "${info.level}%"
+            "${info.level}%",
+            HelpTopic.LEVEL
         ))
 
         // Forecast
@@ -363,19 +370,22 @@ class BatteryScreen(
             }
             statsRow.addView(createDashboardStat(
                 context.getString(R.string.forecast_time_remaining),
-                forecastText
+                forecastText,
+                HelpTopic.FORECAST
             ))
         } else {
             statsRow.addView(createDashboardStat(
                 context.getString(R.string.forecast_time_remaining),
-                context.getString(R.string.chart_no_data)
+                context.getString(R.string.chart_no_data),
+                HelpTopic.FORECAST
             ))
         }
 
         // Temperature
         statsRow.addView(createDashboardStat(
             context.getString(R.string.metric_temperature),
-            "${info.temperature} °C"
+            "${info.temperature} °C",
+            HelpTopic.TEMPERATURE
         ))
 
         card.addView(statsRow)
@@ -422,7 +432,8 @@ class BatteryScreen(
             }
             stepsView.addView(createDashboardStat(
                 context.getString(R.string.steps_note),
-                context.getString(R.string.steps_count, steps)
+                context.getString(R.string.steps_count, steps),
+                HelpTopic.STEPS
             ))
             card.addView(stepsView)
         }
@@ -434,14 +445,29 @@ class BatteryScreen(
             setPadding(context.dp(8), context.dp(8), context.dp(8), context.dp(8))
         }
 
-        val buttonTitles = listOf(
-            R.string.tool_compass,
-            R.string.tool_flashlight,
-            R.string.tool_charge_alarm
+        val quickButtons = listOf(
+            Triple(R.string.tool_compass, HelpTopic.COMPASS) {
+                onOpenTool("device", ToolsActivity.TOOL_COMPASS)
+            },
+            Triple(R.string.tool_flashlight, HelpTopic.FLASHLIGHT) {
+                onOpenTool("utility", ToolsActivity.TOOL_FLASHLIGHT)
+            },
+            Triple(R.string.tool_charge_alarm, HelpTopic.CHARGE_ALARM) {
+                onOpenTool("utility", ToolsActivity.TOOL_CHARGE_ALARM)
+            }
         )
 
-        buttonTitles.forEach { label ->
-            buttonsRow.addView(createQuickButton(context.getString(label)))
+        quickButtons.forEachIndexed { index, (label, help, action) ->
+            buttonsRow.addView(
+                createQuickButton(context.getString(label), help, action),
+                LinearLayout.LayoutParams(
+                    0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    1f
+                ).apply {
+                    if (index > 0) marginStart = context.dp(6)
+                }
+            )
         }
         card.addView(buttonsRow)
 
@@ -449,11 +475,16 @@ class BatteryScreen(
     }
 
     /** Подпись — вторичным цветом, значение — основным. */
-    private fun createDashboardStat(label: String, value: String): LinearLayout {
+    private fun createDashboardStat(
+        label: String,
+        value: String,
+        help: HelpTopic? = null
+    ): LinearLayout {
         val row = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, context.dp(4), 0, context.dp(4))
         }
+        if (help != null) row.attachHelp(label, help)
         row.addView(TextView(context).apply {
             text = label
             textSize = 12f
@@ -496,12 +527,17 @@ class BatteryScreen(
         return row
     }
 
-    private fun createQuickButton(label: String): LinearLayout {
+    private fun createQuickButton(
+        label: String,
+        help: HelpTopic,
+        onClick: () -> Unit
+    ): LinearLayout {
         val button = Glass.pressableCard(context, palette, radius = 12).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             minimumWidth = context.dp(80)
             setPadding(context.dp(12), context.dp(8), context.dp(12), context.dp(8))
+            setOnClickListener { onClick() }
         }
         button.addView(TextView(context).apply {
             text = label
@@ -509,6 +545,7 @@ class BatteryScreen(
             setTextColor(palette.textPrimary)
             gravity = Gravity.CENTER
         })
+        button.attachHelp(label, help)
         return button
     }
 
@@ -543,7 +580,10 @@ class BatteryScreen(
                 ).apply {
                     if (index > 0) leftMargin = context.dp(10)
                 }
-                row.addView(createTile(emoji, title) { onOpenCategory(id) }, params)
+                row.addView(
+                    createTile(emoji, title, tileHelp(id)) { onOpenCategory(id) },
+                    params
+                )
             }
             if (rowTiles.size == 1) {
                 row.addView(
@@ -557,13 +597,28 @@ class BatteryScreen(
         return grid
     }
 
-    private fun createTile(emoji: String, title: String, onClick: () -> Unit): LinearLayout =
+    private fun tileHelp(id: String): HelpTopic? = when (id) {
+        "device" -> HelpTopic.TOOLS_DEVICE
+        "utility" -> HelpTopic.TOOLS_UTILITY
+        "network" -> HelpTopic.TOOLS_NETWORK
+        "media" -> HelpTopic.TOOLS_MEDIA
+        "data" -> HelpTopic.TOOLS_DATA
+        else -> null
+    }
+
+    private fun createTile(
+        emoji: String,
+        title: String,
+        help: HelpTopic?,
+        onClick: () -> Unit
+    ): LinearLayout =
         Glass.pressableCard(context, palette, radius = GlassRadius.TILE).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             minimumHeight = context.dp(108)
             setPadding(context.dp(12), context.dp(18), context.dp(12), context.dp(18))
             setOnClickListener { onClick() }
+            if (help != null) attachHelp(title, help)
 
             addView(TextView(context).apply {
                 text = emoji

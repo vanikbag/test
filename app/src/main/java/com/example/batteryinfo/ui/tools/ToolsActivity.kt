@@ -12,6 +12,8 @@ import android.widget.TextView
 import android.widget.Toast
 import com.example.batteryinfo.R
 import com.example.batteryinfo.ui.BaseActivity
+import com.example.batteryinfo.ui.help.HelpTopic
+import com.example.batteryinfo.ui.help.attachHelp
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.Glass
 import com.example.batteryinfo.ui.theme.ThemeHelper
@@ -43,8 +45,18 @@ class ToolsActivity : BaseActivity() {
         if (group != null) {
             openedWithGroup = true
             showGroup(group)
+            intent.getStringExtra(EXTRA_TOOL)?.let { openTool(it) }
         } else {
             showHub()
+        }
+    }
+
+    /** Открывает конкретный инструмент по id (быстрые кнопки на главном экране). */
+    private fun openTool(id: String) {
+        when (id) {
+            TOOL_COMPASS -> showCompass()
+            TOOL_FLASHLIGHT -> showFlashlight()
+            TOOL_CHARGE_ALARM -> showChargeAlarm()
         }
     }
 
@@ -144,15 +156,21 @@ class ToolsActivity : BaseActivity() {
         val card = card()
         group.items.forEachIndexed { index, tool ->
             if (index > 0) card.addView(divider())
-            card.addView(row(tool.first, tool.second))
+            card.addView(row(tool.title, tool.open, tool.help))
         }
         return card
     }
 
+    data class ToolItem(
+        val title: String,
+        val help: HelpTopic?,
+        val open: () -> Unit
+    )
+
     data class ToolGroup(
         val id: String,
         val title: String,
-        val items: List<Pair<String, () -> Unit>>
+        val items: List<ToolItem>
     )
 
     private fun groups(): List<ToolGroup> = listOf(
@@ -160,50 +178,83 @@ class ToolsActivity : BaseActivity() {
             "device",
             getString(R.string.tools_group_device),
             listOf(
-                getString(R.string.tool_device_info) to { showDeviceInfo() },
-                getString(R.string.tool_sensors) to { showSensors() },
-                getString(R.string.tool_hardware) to { showHardwareTest() },
-                getString(R.string.tool_compass) to { showCompass() },
-                getString(R.string.tool_level) to { showLevel() },
-                getString(R.string.tool_steps) to { showSteps() }
+                ToolItem(
+                    getString(R.string.tool_device_info),
+                    HelpTopic.DEVICE_INFO
+                ) { showDeviceInfo() },
+                ToolItem(getString(R.string.tool_sensors), HelpTopic.SENSORS) { showSensors() },
+                ToolItem(
+                    getString(R.string.tool_hardware),
+                    HelpTopic.HARDWARE
+                ) { showHardwareTest() },
+                ToolItem(getString(R.string.tool_compass), HelpTopic.COMPASS) { showCompass() },
+                ToolItem(getString(R.string.tool_level), HelpTopic.LEVEL_TOOL) { showLevel() },
+                ToolItem(getString(R.string.tool_steps), HelpTopic.STEPS) { showSteps() }
             )
         ),
         ToolGroup(
             "utility",
             getString(R.string.tools_group_utility),
             listOf(
-                getString(R.string.tool_password) to { showPasswordGenerator() },
-                getString(R.string.tool_notes) to { showNotes() },
-                getString(R.string.tool_calculator) to { showCalculator() },
-                getString(R.string.tool_shopping) to { showShoppingList() },
-                getString(R.string.tool_flashlight) to { showFlashlight() },
-                getString(R.string.tool_charge_alarm) to { showChargeAlarm() }
+                ToolItem(
+                    getString(R.string.tool_password),
+                    HelpTopic.PASSWORD
+                ) { showPasswordGenerator() },
+                ToolItem(getString(R.string.tool_notes), HelpTopic.NOTES) { showNotes() },
+                ToolItem(
+                    getString(R.string.tool_calculator),
+                    HelpTopic.CALCULATOR
+                ) { showCalculator() },
+                ToolItem(
+                    getString(R.string.tool_shopping),
+                    HelpTopic.SHOPPING
+                ) { showShoppingList() },
+                ToolItem(
+                    getString(R.string.tool_flashlight),
+                    HelpTopic.FLASHLIGHT
+                ) { showFlashlight() },
+                ToolItem(
+                    getString(R.string.tool_charge_alarm),
+                    HelpTopic.CHARGE_ALARM
+                ) { showChargeAlarm() }
             )
         ),
         ToolGroup(
             "network",
             getString(R.string.tools_group_network),
             listOf(
-                getString(R.string.tool_network) to { showNetwork() },
-                getString(R.string.tool_weather) to { showWeather() }
+                ToolItem(getString(R.string.tool_network), HelpTopic.NETWORK) { showNetwork() },
+                ToolItem(getString(R.string.tool_weather), HelpTopic.WEATHER) { showWeather() }
             )
         ),
         ToolGroup(
             "media",
             getString(R.string.tools_group_media),
             listOf(
-                getString(R.string.tool_recorder) to { showVoiceRecorder() },
-                getString(R.string.tool_stopwatch) to { showStopwatch() },
-                getString(R.string.tool_breathing) to { showBreathing() }
+                ToolItem(
+                    getString(R.string.tool_recorder),
+                    HelpTopic.RECORDER
+                ) { showVoiceRecorder() },
+                ToolItem(
+                    getString(R.string.tool_stopwatch),
+                    HelpTopic.STOPWATCH
+                ) { showStopwatch() },
+                ToolItem(
+                    getString(R.string.tool_breathing),
+                    HelpTopic.BREATHING
+                ) { showBreathing() }
             )
         ),
         ToolGroup(
             "data",
             getString(R.string.tools_group_data),
             listOf(
-                getString(R.string.tool_export_csv) to { exportBatteryCsv() },
-                getString(R.string.tool_backup) to { createBackup() },
-                getString(R.string.tool_restore) to { pickBackup() }
+                ToolItem(
+                    getString(R.string.tool_export_csv),
+                    HelpTopic.EXPORT_CSV
+                ) { exportBatteryCsv() },
+                ToolItem(getString(R.string.tool_backup), HelpTopic.BACKUP) { createBackup() },
+                ToolItem(getString(R.string.tool_restore), HelpTopic.RESTORE) { pickBackup() }
             )
         )
     )
@@ -243,7 +294,7 @@ class ToolsActivity : BaseActivity() {
         setPadding(dp(4), dp(16), dp(4), dp(8))
     }
 
-    fun row(label: String, onClick: () -> Unit): LinearLayout {
+    fun row(label: String, onClick: () -> Unit, help: HelpTopic? = null): LinearLayout {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -252,6 +303,7 @@ class ToolsActivity : BaseActivity() {
             isClickable = true
             setOnClickListener { onClick() }
         }
+        if (help != null) row.attachHelp(label, help)
         row.addView(TextView(this).apply {
             text = label
             textSize = 15f
@@ -299,6 +351,10 @@ class ToolsActivity : BaseActivity() {
 
     companion object {
         const val EXTRA_GROUP = "group"
+        const val EXTRA_TOOL = "tool"
+        const val TOOL_COMPASS = "compass"
+        const val TOOL_FLASHLIGHT = "flashlight"
+        const val TOOL_CHARGE_ALARM = "charge_alarm"
         const val REQUEST_STEPS = 20
         const val REQUEST_MIC = 21
         const val REQUEST_RESTORE = 22

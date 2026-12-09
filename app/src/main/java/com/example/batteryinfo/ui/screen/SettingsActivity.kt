@@ -1,10 +1,16 @@
 package com.example.batteryinfo.ui.screen
 
+import android.Manifest
 import android.app.AlertDialog
+import android.app.NotificationManager
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.Typeface
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.text.Editable
 import android.text.InputType
 import android.text.TextWatcher
@@ -24,6 +30,8 @@ import com.example.batteryinfo.alerts.WifiMonitor
 import com.example.batteryinfo.data.AppSettings
 import com.example.batteryinfo.ui.BaseActivity
 import com.example.batteryinfo.ui.WhatsNew
+import com.example.batteryinfo.ui.help.HelpTopic
+import com.example.batteryinfo.ui.help.attachHelp
 import com.example.batteryinfo.ui.theme.AppPalette
 import com.example.batteryinfo.ui.theme.Glass
 import com.example.batteryinfo.ui.theme.GlassRadius
@@ -43,6 +51,8 @@ class SettingsActivity : BaseActivity() {
     private lateinit var modelValue: TextView
     private lateinit var apiGuideValue: TextView
     private lateinit var apiKeyField: EditText
+    private lateinit var notifPermissionValue: TextView
+    private lateinit var batteryOptValue: TextView
     private var fetchedModels: List<String> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,6 +81,26 @@ class SettingsActivity : BaseActivity() {
         super.onPause()
     }
 
+    override fun onResume() {
+        super.onResume()
+        // Статусы могли измениться, пока пользователь был в системных настройках.
+        if (::notifPermissionValue.isInitialized) {
+            notifPermissionValue.text = notificationPermissionStatus()
+            batteryOptValue.text = batteryOptimizationStatus()
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == REQUEST_NOTIFICATIONS && ::notifPermissionValue.isInitialized) {
+            notifPermissionValue.text = notificationPermissionStatus()
+        }
+    }
+
     private fun buildUi() {
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -82,13 +112,19 @@ class SettingsActivity : BaseActivity() {
         themeValue = addRow(
             themeCard,
             getString(R.string.settings_theme),
-            themeLabel(ThemePrefs.getThemeMode(this))
+            themeLabel(ThemePrefs.getThemeMode(this)),
+            HelpTopic.THEME
         ) {
             showThemeDialog()
         }
         if (ThemePrefs.getThemeMode(this) == ThemePrefs.THEME_SCHEDULE) {
             addDivider(themeCard)
-            addRow(themeCard, getString(R.string.settings_schedule), scheduleLabel()) {
+            addRow(
+                themeCard,
+                getString(R.string.settings_schedule),
+                scheduleLabel(),
+                HelpTopic.THEME_SCHEDULE
+            ) {
                 showScheduleDialog()
             }
         }
@@ -96,7 +132,8 @@ class SettingsActivity : BaseActivity() {
         addRow(
             themeCard,
             getString(R.string.settings_theme_by_charge),
-            onOff(AppSettings.themeByCharge(this))
+            onOff(AppSettings.themeByCharge(this)),
+            HelpTopic.THEME_BY_CHARGE
         ) {
             AppSettings.setThemeByCharge(this, !AppSettings.themeByCharge(this))
             recreate()
@@ -108,7 +145,8 @@ class SettingsActivity : BaseActivity() {
         addRow(
             languageCard,
             getString(R.string.settings_language),
-            LanguagePrefs.label(LanguagePrefs.get(this))
+            LanguagePrefs.label(LanguagePrefs.get(this)),
+            HelpTopic.LANGUAGE
         ) {
             showLanguageDialog()
         }
@@ -119,7 +157,8 @@ class SettingsActivity : BaseActivity() {
         addRow(
             updateCard,
             getString(R.string.settings_check_updates),
-            getString(R.string.version_label, BuildConfig.VERSION_NAME)
+            getString(R.string.version_label, BuildConfig.VERSION_NAME),
+            HelpTopic.UPDATES
         ) {
             UpdateChecker.check(this, silentIfUpToDate = false, force = true)
         }
@@ -127,7 +166,8 @@ class SettingsActivity : BaseActivity() {
         addRow(
             updateCard,
             getString(R.string.settings_beta_updates),
-            onOff(AppSettings.betaUpdatesEnabled(this))
+            onOff(AppSettings.betaUpdatesEnabled(this)),
+            HelpTopic.BETA_UPDATES
         ) {
             AppSettings.setBetaUpdatesChoice(
                 this,
@@ -139,7 +179,8 @@ class SettingsActivity : BaseActivity() {
         addRow(
             updateCard,
             getString(R.string.settings_whats_new),
-            getString(R.string.settings_latest_updates)
+            getString(R.string.settings_latest_updates),
+            HelpTopic.WHATS_NEW
         ) {
             WhatsNew.show(this)
         }
@@ -150,7 +191,8 @@ class SettingsActivity : BaseActivity() {
         addRow(
             notificationsCard,
             getString(R.string.settings_notifications),
-            onOff(AppSettings.notificationsEnabled(this))
+            onOff(AppSettings.notificationsEnabled(this)),
+            HelpTopic.NOTIFICATIONS
         ) {
             AppSettings.setNotificationsEnabled(this, !AppSettings.notificationsEnabled(this))
             recreate()
@@ -159,7 +201,8 @@ class SettingsActivity : BaseActivity() {
         addRow(
             notificationsCard,
             getString(R.string.settings_low_level),
-            getString(R.string.value_percent, AppSettings.lowBatteryLevel(this))
+            getString(R.string.value_percent, AppSettings.lowBatteryLevel(this)),
+            HelpTopic.LOW_LEVEL
         ) {
             showNumberDialog(
                 getString(R.string.settings_low_level),
@@ -173,7 +216,8 @@ class SettingsActivity : BaseActivity() {
         addRow(
             notificationsCard,
             getString(R.string.settings_high_temp),
-            getString(R.string.value_celsius, AppSettings.highTemperature(this))
+            getString(R.string.value_celsius, AppSettings.highTemperature(this)),
+            HelpTopic.HIGH_TEMP
         ) {
             showNumberDialog(
                 getString(R.string.settings_high_temp),
@@ -187,7 +231,8 @@ class SettingsActivity : BaseActivity() {
         addRow(
             notificationsCard,
             getString(R.string.settings_charge_reminders),
-            onOff(AppSettings.chargeRemindersEnabled(this))
+            onOff(AppSettings.chargeRemindersEnabled(this)),
+            HelpTopic.CHARGE_REMINDERS
         ) {
             AppSettings.setChargeRemindersEnabled(
                 this,
@@ -199,25 +244,30 @@ class SettingsActivity : BaseActivity() {
         addRow(
             notificationsCard,
             getString(R.string.settings_wifi_monitor),
-            onOff(AppSettings.wifiMonitorEnabled(this))
+            onOff(AppSettings.wifiMonitorEnabled(this)),
+            HelpTopic.WIFI_MONITOR
         ) {
             val enabled = !AppSettings.wifiMonitorEnabled(this)
             AppSettings.setWifiMonitorEnabled(this, enabled)
             if (enabled) WifiMonitor.start(this) else WifiMonitor.stop()
             recreate()
         }
+        addDivider(notificationsCard)
         addRow(
             notificationsCard,
             getString(R.string.night_charge_enabled),
-            onOff(AppSettings.nightChargeEnabled(this))
+            onOff(AppSettings.nightChargeEnabled(this)),
+            HelpTopic.NIGHT_CHARGE
         ) {
             AppSettings.setNightChargeUser(this, !AppSettings.nightChargeUser(this))
             recreate()
         }
+        addDivider(notificationsCard)
         addRow(
             notificationsCard,
             getString(R.string.night_charge_limit),
-            getString(R.string.value_percent, AppSettings.nightChargeLimit(this))
+            getString(R.string.value_percent, AppSettings.nightChargeLimit(this)),
+            HelpTopic.NIGHT_LIMIT
         ) {
             showNumberDialog(
                 getString(R.string.night_charge_limit),
@@ -227,10 +277,12 @@ class SettingsActivity : BaseActivity() {
                 recreate()
             }
         }
+        addDivider(notificationsCard)
         addRow(
             notificationsCard,
             getString(R.string.night_start),
-            AppSettings.nightStart(this)
+            AppSettings.nightStart(this),
+            HelpTopic.NIGHT_WINDOW
         ) {
             showNumberDialog(
                 getString(R.string.night_start),
@@ -243,10 +295,12 @@ class SettingsActivity : BaseActivity() {
                 recreate()
             }
         }
+        addDivider(notificationsCard)
         addRow(
             notificationsCard,
             getString(R.string.night_end),
-            AppSettings.nightEnd(this)
+            AppSettings.nightEnd(this),
+            HelpTopic.NIGHT_WINDOW
         ) {
             showNumberDialog(
                 getString(R.string.night_end),
@@ -259,15 +313,52 @@ class SettingsActivity : BaseActivity() {
                 recreate()
             }
         }
+        addDivider(notificationsCard)
+        notifPermissionValue = addRow(
+            notificationsCard,
+            getString(R.string.settings_notif_permission),
+            notificationPermissionStatus(),
+            HelpTopic.NOTIFICATION_PERMISSION
+        ) {
+            requestOrOpenNotificationSettings()
+        }
+        addDivider(notificationsCard)
+        batteryOptValue = addRow(
+            notificationsCard,
+            getString(R.string.settings_battery_optimization),
+            batteryOptimizationStatus(),
+            HelpTopic.BATTERY_OPTIMIZATION
+        ) {
+            requestIgnoreBatteryOptimization()
+        }
+        addDivider(notificationsCard)
+        addRow(
+            notificationsCard,
+            getString(R.string.settings_xos_title),
+            getString(R.string.settings_xos_short),
+            HelpTopic.XOS_POWER
+        ) {
+            showXosDialog()
+        }
         content.addView(notificationsCard, matchWrap(bottom = 8))
 
         addSection(content, getString(R.string.section_ai))
         val aiCard = createCard()
-        providerValue = addRow(aiCard, getString(R.string.settings_provider), currentProvider().title) {
+        providerValue = addRow(
+            aiCard,
+            getString(R.string.settings_provider),
+            currentProvider().title,
+            HelpTopic.AI_PROVIDER
+        ) {
             showProviderDialog()
         }
         addDivider(aiCard)
-        modelValue = addRow(aiCard, getString(R.string.settings_model), currentModel()) {
+        modelValue = addRow(
+            aiCard,
+            getString(R.string.settings_model),
+            currentModel(),
+            HelpTopic.AI_MODEL
+        ) {
             showModelDialog()
         }
         addDivider(aiCard)
@@ -320,7 +411,8 @@ class SettingsActivity : BaseActivity() {
         apiGuideValue = addRow(
             aiCard,
             getString(R.string.settings_how_to_get_key),
-            currentProvider().title
+            currentProvider().title,
+            HelpTopic.API_GUIDE
         ) {
             showApiKeyGuideDialog()
         }
@@ -328,7 +420,8 @@ class SettingsActivity : BaseActivity() {
         addRow(
             aiCard,
             getString(R.string.settings_api_help),
-            getString(R.string.settings_all_providers)
+            getString(R.string.settings_all_providers),
+            HelpTopic.API_HELP
         ) {
             startActivity(Intent(this, ApiKeysHelpActivity::class.java))
         }
@@ -538,6 +631,75 @@ class SettingsActivity : BaseActivity() {
             .show()
     }
 
+    private fun notificationsGranted(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+                PackageManager.PERMISSION_GRANTED
+
+    private fun notificationsEnabled(): Boolean =
+        getSystemService(NotificationManager::class.java)?.areNotificationsEnabled() ?: true
+
+    private fun notificationPermissionStatus(): String =
+        onOff(notificationsGranted() && notificationsEnabled())
+
+    private fun requestOrOpenNotificationSettings() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !notificationsGranted()) {
+            requestPermissions(
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                REQUEST_NOTIFICATIONS
+            )
+        } else {
+            openNotificationSettings()
+        }
+    }
+
+    private fun openNotificationSettings() {
+        val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                .putExtra(Settings.EXTRA_APP_PACKAGE, packageName)
+        } else {
+            Intent(
+                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                Uri.parse("package:$packageName")
+            )
+        }
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.link_open_failed), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun ignoringBatteryOptimizations(): Boolean =
+        getSystemService(PowerManager::class.java)
+            ?.isIgnoringBatteryOptimizations(packageName) ?: false
+
+    private fun batteryOptimizationStatus(): String = onOff(ignoringBatteryOptimizations())
+
+    private fun requestIgnoreBatteryOptimization() {
+        val intent = if (ignoringBatteryOptimizations()) {
+            Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)
+        } else {
+            Intent(
+                Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS,
+                Uri.parse("package:$packageName")
+            )
+        }
+        try {
+            startActivity(intent)
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.link_open_failed), Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun showXosDialog() {
+        AlertDialog.Builder(this)
+            .setTitle(getString(R.string.settings_xos_title))
+            .setMessage(getString(R.string.settings_xos_message))
+            .setPositiveButton(getString(R.string.close), null)
+            .show()
+    }
+
     private fun showApiKeyGuideDialog() {
         val provider = currentProvider()
         val guide = ApiKeyGuides.byProvider(provider.id)
@@ -587,6 +749,7 @@ class SettingsActivity : BaseActivity() {
         card: LinearLayout,
         label: String,
         value: String,
+        help: HelpTopic? = null,
         onClick: () -> Unit
     ): TextView {
         val row = LinearLayout(this).apply {
@@ -597,6 +760,7 @@ class SettingsActivity : BaseActivity() {
             isClickable = true
             setOnClickListener { onClick() }
         }
+        if (help != null) row.attachHelp(label, help)
 
         val labelView = TextView(this).apply {
             text = label
@@ -631,5 +795,9 @@ class SettingsActivity : BaseActivity() {
 
     private fun addDivider(card: LinearLayout) {
         card.addView(Glass.divider(this, palette))
+    }
+
+    private companion object {
+        const val REQUEST_NOTIFICATIONS = 11
     }
 }

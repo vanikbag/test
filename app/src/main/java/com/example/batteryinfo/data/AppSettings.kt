@@ -302,9 +302,12 @@ object AppSettings {
     fun setNightChargeUser(context: Context, value: Boolean) =
         writeBool(context, KEY_NIGHT_CHARGE_USER, value)
 
-    /** Работает, только если включены и админский флаг, и личный переключатель. */
-    fun nightChargeEnabled(context: Context): Boolean =
-        nightChargeDefault(context) && nightChargeUser(context)
+    /**
+     * Ночной контроль включён, если включён личный переключатель.
+     * Админский флаг только задаёт значение по умолчанию при инициализации
+     * (см. [nightChargeUser]) и не блокирует переключатель.
+     */
+    fun nightChargeEnabled(context: Context): Boolean = nightChargeUser(context)
 
     fun nightChargeLimit(context: Context): Int =
         readInt(context, KEY_NIGHT_CHARGE_LIMIT, 80).coerceIn(1, 100)

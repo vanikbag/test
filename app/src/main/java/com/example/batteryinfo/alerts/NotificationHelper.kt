@@ -11,6 +11,7 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.SystemClock
+import android.util.Log
 import com.example.batteryinfo.MainActivity
 import com.example.batteryinfo.R
 import com.example.batteryinfo.data.AppSettings
@@ -20,17 +21,22 @@ object NotificationHelper {
     const val CHANNEL_ID = "battery_alerts"
     const val CHANNEL_ALARM_ID = "charge_alarm"
     const val CHANNEL_WIFI_ID = "wifi_monitor"
+    const val CHANNEL_NIGHT_ID = "night_charge"
     const val ACTION_CHECK_ALERTS = "com.example.batteryinfo.action.CHECK_ALERTS"
     const val LOW_LEVEL = 15
     const val HIGH_TEMPERATURE = 45f
 
+    private const val TAG = "NotificationHelper"
     private const val PREFS_NAME = "battery_alerts"
     private const val KEY_LAST_LOW = "last_low"
     private const val KEY_LAST_HOT = "last_hot"
     private const val KEY_NOTIFIED_80 = "notified_80"
     private const val KEY_NOTIFIED_100 = "notified_100"
     private const val KEY_ALARM_DONE = "charge_alarm_done"
-    private const val KEY_NIGHT_DONE = "night_charge_done"
+    // Ключ ночной сессии (дата+время начала окна), а не boolean:
+    // старая булева запись осталась под своим именем и просто удаляется.
+    private const val KEY_NIGHT_SESSION = "night_charge_session"
+    private const val KEY_NIGHT_DONE_LEGACY = "night_charge_done"
     private const val COOLDOWN_MS = 30 * 60 * 1000L
     private const val INTERVAL_MS = 15 * 60 * 1000L
     private const val ID_LOW = 1001
@@ -79,25 +85,63 @@ object NotificationHelper {
                 description = context.getString(R.string.notif_wifi_channel_description)
             }
             manager?.createNotificationChannel(wifiChannel)
+
+            val nightChannel = NotificationChannel(
+                CHANNEL_NIGHT_ID,
+                context.getString(R.string.notif_night_channel_name),
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = context.getString(R.string.notif_night_channel_description)
+            }
+            manager?.createNotificationChannel(nightChannel)
         }
     }
 
-    /** Периодическая проверка каждые 15 минут, даже когда приложение закрыто. */
+    /**
+     * Самоперепланирующийся одноразовый аларм каждые 15 минут.
+     * ELAPSED_REALTIME_WAKEUP будит устройство в Doze — иначе ночью
+     * проверка не срабатывает. Следующий аларм ставится в
+     * [BatteryAlertReceiver] после каждой проверки.
+     */
     fun scheduleChecks(context: Context) {
         val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
-        val pending = PendingIntent.getBroadcast(
+        val pending = checkPendingIntent(context)
+        val trigger = SystemClock.elapsedRealtime() + INTERVAL_MS
+        try {
+            when {
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+                        alarmManager.canScheduleExactAlarms() ->
+                    alarmManager.setExactAndAllowWhileIdle(
+                        AlarmManager.ELAPSED_REALTIME_WAKEUP, trigger, pending
+                    )
+                Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ->
+                    alarmManager.setAndAllowWhileIdle(
+                        AlarmManager.ELAPSED_REALTIME_WAKEUP, trigger, pending
+                    )
+                else -> alarmManager.set(
+                    AlarmManager.ELAPSED_REALTIME_WAKEUP, trigger, pending
+                )
+            }
+        } catch (_: SecurityException) {
+            // Точные алармы запрещены настройками системы — ставим обычный WAKEUP.
+            alarmManager.set(AlarmManager.ELAPSED_REALTIME_WAKEUP, trigger, pending)
+        }
+    }
+
+    fun cancelChecks(context: Context) {
+        val alarmManager = context.getSystemService(AlarmManager::class.java) ?: return
+        val pending = checkPendingIntent(context)
+        alarmManager.cancel(pending)
+        pending.cancel()
+    }
+
+    private fun checkPendingIntent(context: Context): PendingIntent =
+        PendingIntent.getBroadcast(
             context,
             0,
             Intent(context, BatteryAlertReceiver::class.java).setAction(ACTION_CHECK_ALERTS),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        alarmManager.setInexactRepeating(
-            AlarmManager.ELAPSED_REALTIME,
-            SystemClock.elapsedRealtime() + INTERVAL_MS,
-            INTERVAL_MS,
-            pending
-        )
-    }
 
     fun checkAndNotify(context: Context, info: BatteryInfo) {
         if (!AppSettings.notificationsEnabled(context)) return
@@ -179,13 +223,20 @@ object NotificationHelper {
     /** «Разбуди, когда зарядится»: один раз за сессию зарядки. */
     private fun checkChargeAlarm(context: Context, info: BatteryInfo) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        if (!AppSettings.chargeAlarmEnabled(context) || !info.isCharging) {
+        val enabled = AppSettings.chargeAlarmEnabled(context)
+        val target = AppSettings.chargeAlarmLevel(context).coerceIn(1, 100)
+        if (!enabled || !info.isCharging) {
             prefs.edit().remove(KEY_ALARM_DONE).apply()
+            Log.d(
+                TAG,
+                "alarm enabled=$enabled charging=${info.isCharging} level=${info.level} " +
+                        "target=$target posted=false"
+            )
             return
         }
-        val target = AppSettings.chargeAlarmLevel(context).coerceIn(1, 100)
+        var posted = false
         if (info.level >= target && !prefs.getBoolean(KEY_ALARM_DONE, false)) {
-            val posted = post(
+            posted = post(
                 context,
                 ID_ALARM,
                 context.getString(R.string.notif_alarm_title, info.level),
@@ -194,6 +245,11 @@ object NotificationHelper {
             )
             if (posted) prefs.edit().putBoolean(KEY_ALARM_DONE, true).apply()
         }
+        Log.d(
+            TAG,
+            "alarm enabled=$enabled charging=${info.isCharging} level=${info.level} " +
+                    "target=$target posted=$posted"
+        )
     }
 
     /** Уведомление монитора сети: online = true — интернет вернулся. */
@@ -241,24 +297,70 @@ object NotificationHelper {
     /** Ночной контроль: один раз за ночь при достижении лимита заряда. */
     private fun checkNightCharge(context: Context, info: BatteryInfo) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        if (!AppSettings.nightChargeEnabled(context) || !isNight(context)) {
+        val enabled = AppSettings.nightChargeEnabled(context)
+        val limit = AppSettings.nightChargeLimit(context).coerceIn(1, 100)
+        if (!enabled || !isNight(context)) {
             // Ночь закончилась или функция выключена — сбрасываем состояние.
-            prefs.edit().remove(KEY_NIGHT_DONE).apply()
+            prefs.edit()
+                .remove(KEY_NIGHT_SESSION)
+                .remove(KEY_NIGHT_DONE_LEGACY)
+                .apply()
+            Log.d(
+                TAG,
+                "night enabled=$enabled charging=${info.isCharging} level=${info.level} " +
+                        "limit=$limit posted=false"
+            )
             return
         }
-        if (!info.isCharging) return
 
-        val limit = AppSettings.nightChargeLimit(context).coerceIn(1, 100)
-        if (info.level < limit) return
-        if (prefs.getBoolean(KEY_NIGHT_DONE, false)) return
+        // Одна сессия = одна ночь (окно может пересекать полночь).
+        val session = nightSessionKey(context)
+        val doneSession = prefs.getString(KEY_NIGHT_SESSION, null)
+        if (doneSession != null && doneSession != session) {
+            prefs.edit().remove(KEY_NIGHT_SESSION).apply()
+        }
 
-        val posted = post(
-            context,
-            ID_NIGHT,
-            context.getString(R.string.notif_night_title, info.level),
-            context.getString(R.string.notif_night_text)
+        var posted = false
+        if (info.isCharging && info.level >= limit && doneSession != session) {
+            posted = post(
+                context,
+                ID_NIGHT,
+                context.getString(R.string.notif_night_title, info.level),
+                context.getString(R.string.notif_night_text),
+                CHANNEL_NIGHT_ID
+            )
+            if (posted) prefs.edit().putString(KEY_NIGHT_SESSION, session).apply()
+        }
+        Log.d(
+            TAG,
+            "night enabled=$enabled charging=${info.isCharging} level=${info.level} " +
+                    "limit=$limit posted=$posted session=$session"
         )
-        if (posted) prefs.edit().putBoolean(KEY_NIGHT_DONE, true).apply()
+    }
+
+    /**
+     * Ключ текущей ночной сессии: дата и время начала окна.
+     * Если окно пересекает полночь и сейчас раньше его конца,
+     * значит сессия началась вчера.
+     */
+    private fun nightSessionKey(context: Context): String {
+        val start = parseMinutes(AppSettings.nightStart(context), 22 * 60)
+        val end = parseMinutes(AppSettings.nightEnd(context), 7 * 60)
+        val now = java.util.Calendar.getInstance()
+        val nowMinutes = now.get(java.util.Calendar.HOUR_OF_DAY) * 60 +
+                now.get(java.util.Calendar.MINUTE)
+        val sessionStart = (now.clone() as java.util.Calendar).apply {
+            set(java.util.Calendar.HOUR_OF_DAY, start / 60)
+            set(java.util.Calendar.MINUTE, start % 60)
+            set(java.util.Calendar.SECOND, 0)
+            set(java.util.Calendar.MILLISECOND, 0)
+        }
+        val crossesMidnight = start >= end
+        if (crossesMidnight && nowMinutes < end) {
+            sessionStart.add(java.util.Calendar.DAY_OF_YEAR, -1)
+        }
+        val format = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.US)
+        return format.format(sessionStart.time)
     }
 
     /** Ночной интервал из конфига; корректно обрабатывает переход через полночь. */
