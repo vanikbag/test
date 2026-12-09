@@ -11,10 +11,8 @@ android {
         applicationId = "com.example.batteryinfo"
         minSdk = 24
         targetSdk = 34
-        versionCode = 35
-        versionName = "0.0.2-beta.8"
-
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        versionCode = 36
+        versionName = "0.0.2-beta.9"
     }
 
     signingConfigs {
@@ -57,4 +55,5 @@ android {
 }
 
 dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

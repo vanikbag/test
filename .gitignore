@@ -1,0 +1,30 @@
+# Секреты и подписи — никогда не коммитить
+credentials/
+*.jks
+*.keystore
+password.txt
+*credentials*.txt
+local.properties
+
+# Gradle / Android
+.gradle/
+build/
+app/build/
+captures/
+.cxx/
+.externalNativeBuild/
+*.apk
+*.aab
+*.ap_
+*.dex
+
+# IDE
+.idea/
+*.iml
+.vscode/
+*.hprof
+
+# ОС и логи
+.DS_Store
+Thumbs.db
+*.log
