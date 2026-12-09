@@ -44,8 +44,6 @@ fun Context.matchWrap(bottom: Int = 0): LinearLayout.LayoutParams =
 fun withAlpha(color: Int, alpha: Int): Int =
     (color and 0x00FFFFFF) or ((alpha and 0xFF) shl 24)
 
-fun Int.withAlpha(alpha: Int): Int = withAlpha(this, alpha)
-
 /**
  * Фабрика «стеклянных» поверхностей в стиле liquid glass.
  * Все размеры принимаются в dp, фон рисует [GlassDrawable].
