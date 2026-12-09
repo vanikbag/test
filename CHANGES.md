@@ -29,6 +29,18 @@
 
 ## Лог изменений (новые сверху)
 
+### 0.0.2-beta.4 — бета (09.12.2026)
+
+- versionCode 30 → 31, versionName 0.0.2-beta.3 → 0.0.2-beta.4.
+- Liquid glass редизайн: стеклянные карточки и панели, aurora-фон,
+  edge-to-edge окно и навигация, стеклянный виджет, обновлённые
+  кастомные View (гейдж заряда, график) и палитры инструментов.
+- Фиксы CI: атрибут `android:enforceNavigationBarContrast` в values-v29
+  themes (ошибка aapt2) и удаление конфликтующего расширения
+  `Int.withAlpha` (JVM signature clash в Glass.kt).
+- В зашифрованный app-config.json добавлено пользовательское описание
+  беты в дорожную карту.
+
 ### 0.0.2-beta.3 — бета (10.12.2026)
 
 - versionCode 29 → 30, versionName 0.0.2-beta.2 → 0.0.2-beta.3.
